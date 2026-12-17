@@ -1,3 +1,5 @@
+import {quotes} from './quotes.js';
+import {financeTools} from './finance.js';
 import {business} from './business.js';
-export const additions=[...business];
+export const additions=[...business,...quotes,...financeTools];
 export const expandedRoutes=new Map(additions.map(t=>[t.path,t]));

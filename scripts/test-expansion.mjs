@@ -25,10 +25,34 @@ const cases=[
  [1470,{rate:0},1850],
  ['GBP 782.10',{amount:100},'GBP 77.22'],
  [4,{portions:4},8],
+ [125,{hours:0},45],
+ ['2026-05-01',{length:5},'2026-04-06'],
+ null, // The signature pad has a browser test, no financial formula.
+ [240,{lines:[{name:'Labour',plan:1,used:2,price:5,actual:7}]},9,'Over budget (negative means saving)'],
+ [190,{minimum:250},265],
+ [138,{screens:0},120],
+ [100,{visits:1},110],
+ [400,{limit:3},2,'Minimum trips'],
+ [560,{coats:1},330],
+ ['18 lb',{weight:21.01},'22 lb'],
+ [110,{bills:[{name:'Materials',due:'2026-01-01',value:30,cycle:'Once'}]},0],
+ [8000,{days:30},200,'Total fees'],
+ [1032.8,{rate:0},1000],
+ ['17.97%',{payment:1000},'0%'],
+ [2,{stock:0},1.5],
+ ['40%',{assets:10000},'200%'],
+ [70,{goal:1},51],
+ [92000,{team:1},46000],
+ [9000,{ending:0},10500],
+ [8,{cut:100},50,'Popularity cutoff in units'],
+ ['GBP 20.00',{mode:'Before VAT'},'GBP 24.00'],
+ [245,{exempt:0},215],
+ [54879.74,{growth:0},40000],
 ];
 assert.equal(cases.length,additions.length);
 
 for(const t of additions){
+  if(t.custom){assert.equal(t.id,22);continue;}
   const [expected,change,alt,key]=cases[t.id-1];
   const run=values=>evaluate(t.fields,t.calc,{...defaults(t.fields),...values});
   const match=(actual,x)=>assert.equal(actual,typeof actual==='string'&&typeof x==='number'?usd(x):x);
@@ -85,4 +109,26 @@ test('cent rounding and reverse processing fees',()=>{
   assert.equal(run(12,{} )['Invoice for target'],usd(100.31));
   assert.equal(run(14,{sales:1.005,low:100}).Commission,usd(1.01));
   assert.equal(run(10,{} )['Total tax'],usd(12));
+});
+
+test('cost and price boundaries enforce meaningful estimates',()=>{
+  assert.throws(()=>run(21,{length:1}));
+  assert.throws(()=>run(36,{price:20}));
+  assert.throws(()=>run(38,{ending:7001}));
+  assert.equal(run(27,{volume:0,weight:0})['Minimum trips'],0);
+  assert.equal(run(26,{crew:3})['Minutes per person'],50);
+  assert.equal(run(29,{system:'cm / kg',l:30,w:25,h:20,divisor:5000,weight:1,step:0.5})['Billable weight'],'3 kg');
+});
+test('finance periods, cent settlement and inverse rates',()=>{
+  assert.equal(run(31,{days:31})['Total fees'],usd(400));
+  assert.equal(run(31,{days:30})['Settlement after fees'],usd(1800));
+  assert.equal(run(32,{price:100,down:0,months:3,rate:0})['Total instalments'],usd(100));
+  assert.match(Object.values(run(32,{price:100,down:0,months:3,rate:0})).at(-1),/33\.34.*0\.00$/);
+  assert.equal(run(33,{principal:12000,months:12,payment:1032.8})['Nominal annual rate'],'6%');
+  assert.throws(()=>run(33,{payment:999}));
+  assert.equal(run(42,{start:100,deposit:0,years:1,growth:10,inflation:10})['In today’s money'],usd(100));
+});
+test('VAT extraction and tax rounding',()=>{
+  assert.equal(run(40,{amount:0.06})['Net price'],'GBP 0.05');
+  assert.equal(run(41,{base:0.10,state:5,local:0,exempt:0})['Sales tax'],usd(0.01));
 });

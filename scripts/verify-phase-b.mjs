@@ -27,7 +27,7 @@ const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).p
 assert.equal(sitemap.length,34+toolPaths.length);
 assert.equal(new Set(sitemap).size,34+toolPaths.length);
 assert.equal(categories.length,8);
-assert.equal(toolPaths.length,81);
+assert.equal(toolPaths.length,104);
 assert.equal(new Set(toolPaths).size,toolPaths.length);
 const urls = new Set([...previous.keys(),...sitemap]);
 const pages = {}, graph = new Map(), rows = [];

@@ -71,6 +71,11 @@ def exercise(page, path):
     # Readonly controls can update via the value property without a DOM mutation.
     changes = page.evaluate("""action => {
         const main = document.querySelector('main')
+        if(main.querySelector('#ink')){
+          const name=main.querySelector('#signed-name')
+          name.value='Example'; name.dispatchEvent(new Event('input'))
+          return !main.querySelector('#save-ink').disabled
+        }
         const work=main.querySelector('#workspace')
         if(work){
           work.requestSubmit()
@@ -208,6 +213,28 @@ with sync_playwright() as pw:
                 page.fill("#t-waste","0")
                 page.click('button[onclick="calcTileUI()"]')
                 assert "14400" in page.inner_text("#diy-results")
+        page.goto(origin + "/tools/electronic-signature-maker")
+        page.fill("#signed-name","Sample")
+        with page.expect_download() as download:
+            page.click("#save-ink")
+        png=download.value.path().read_bytes()
+        assert png[:8] == bytes.fromhex("89504e470d0a1a0a")
+        assert int.from_bytes(png[16:20],"big")==900 and int.from_bytes(png[20:24],"big")==300
+        def ink():
+            return page.evaluate("""()=>{
+              const px=document.querySelector('#ink').getContext('2d').getImageData(0,0,900,300).data;
+              return px.filter((a,i)=>i%4===3 && a>0).length
+            }""")
+        assert 0<ink()<900*300
+        page.click("#clear-ink")
+        assert not ink() and page.locator("#save-ink").is_disabled()
+        page.locator("#ink").scroll_into_view_if_needed()
+        rect=page.locator("#ink").bounding_box()
+        page.mouse.move(rect["x"]+20,rect["y"]+20)
+        page.mouse.down()
+        page.mouse.move(rect["x"]+90,rect["y"]+55,steps=10)
+        page.mouse.up()
+        assert ink()>100 and page.locator("#save-ink").is_enabled()
         page.goto(origin + "/templates")
         assert page.locator("main button").count()==3
         page.evaluate("""() => {

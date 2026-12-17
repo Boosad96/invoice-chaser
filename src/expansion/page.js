@@ -103,7 +103,7 @@ export function expansionPage(t){
     applicationCategory:t.group>=5?'UtilitiesApplication':'BusinessApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}});
   const questions=schema({'@type':'FAQPage',mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
   const doc=t.document || fields.issuer;
-  const input=`<form class="card workbench" id="workspace" autocomplete="off">
+  const input=t.custom?t.custom():`<form class="card workbench" id="workspace" autocomplete="off">
       <p class="fine">Example values are editable. ${t.group>=5?'Check coverage, prices and local building rules before ordering.':'Check default rates, fees and local rules before relying on the result.'}</p>
       <div class="inputs">${controls(fields,defaults(fields))}</div>
       <div class="inline"><button class="btn" type="submit">${doc?'Prepare document':'Calculate'}</button>
@@ -114,7 +114,7 @@ export function expansionPage(t){
     <script>(${client.toString()})(${JSON.stringify(fields).replaceAll('<','\\u003c')},${evaluate.toString()},${t.calc.toString()},${JSON.stringify(title)})</script>`;
   return layout(title,`<section class="hero"><p class="eyebrow">Free ${doc?'document tool':'calculator'}</p>
     <h1>${esc(title)}</h1><p class="lead">${esc(short)}</p></section>
-    ${t.custom?t.custom():input}
+    ${input}
     <section class="method"><h2>How to use this tool</h2><ol>${steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol></section>
     <h2>${doc?'How the document is prepared':'How it works'}</h2><p class="formula">${esc(formula)}</p>
     <h2>Worked example</h2><p class="worked">${esc(example)}</p>
