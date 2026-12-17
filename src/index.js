@@ -14,16 +14,19 @@ import {
 } from './email.js';
 import {
   layout, homePage, howItWorksPage, pricingPage, templatesPage, faqPage,
-  aboutPage, contactPage, privacyPage, termsPage, loginPage, signupPage, payPage,
-  blogIndexPage, articlePaymentReminderEmail, articleClientNotPaying, articleLateFee,
+  aboutPage, contactPage, privacyPage, loginPage, signupPage, payPage,
+  blogIndexPage, articlePaymentReminderEmail, articleClientNotPaying, articleReminderTemplates, articleLateFee,
   reminderEmailGeneratorPage, invoiceTemplatePage, lateFeeCalculatorPage, usLateFeeCalculatorPage, invoiceReminderEmailTemplatePage, cashFlowForecastPage, irregularIncomeBudgetPage, expenseTrackerPage,
 } from './pages.js';
 import { appPage } from './app.js';
+import { diyIndexPage, DIY_ROUTES, DIY_PATHS } from './diy.js';
 import { OG_IMAGE_B64 } from './og-image.js';
-import { FAVICON_PNG_B64, FAVICON_ICO_B64 } from './favicon.js';
+import { FAVICON_B64 } from './favicon.js';
+import { buildLlmsTxt, buildLlmsFullTxt } from './llms.js';
 import {
   USDT_BEP20, PAY_TO, PLAN_PRICES, planUnits, formatUsdt, validTxHash, verifyUsdtPayment,
 } from './verify.js';
+import { handleMcpRequest, openaiAppsChallengeResponse } from './mcp.js';
 
 const PLAN_LIMITS = { free: 3, starter: 25, pro: 100 };
 
@@ -53,9 +56,9 @@ const REDIRECTS = {
   '/team': '/about',
   '/help': '/faq',
   '/legal': '/privacy',
+  '/terms': '/privacy',
   '/impressum': '/about',
   '/imprint': '/about',
-  '/blog/invoice-reminder-templates': '/invoice-reminder-email-template',
 };
 
 function json(data, status = 200, headers = {}) {
@@ -65,12 +68,29 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
+// Q9: security headers on every response. X-Frame-Options is deliberately
+// omitted: ?embed=1 lets other sites iframe the calculators.
+const SEC_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
 function html(body, status = 200, headers = {}) {
   return new Response(body, {
     status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', ...SEC_HEADERS, 'Cache-Control': status === 200 ? 'public, max-age=300' : 'no-store', ...headers },
   });
 }
+
+// Q11: robots.txt — keep the existing training-crawler allowances and add
+// explicit Allow groups for the search-citability crawlers (OAI-SearchBot,
+// Claude-SearchBot, Googlebot, Applebot) and the AI chat user-agents
+// (ChatGPT-User, Claude-User, Perplexity-User). /app, /api/ and /pay stay
+// disallowed for everyone.
+const ROBOTS_TXT = ['*', 'GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'Applebot-Extended', 'PerplexityBot', 'OAI-SearchBot', 'Claude-SearchBot', 'Googlebot', 'Applebot', 'ChatGPT-User', 'Claude-User', 'Perplexity-User']
+  .map((ua) => 'User-agent: ' + ua + '\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /pay\n')
+  .join('\n') + '\nSitemap: https://paychaserhq.com/sitemap.xml\n';
 
 function redirect(location, cookie) {
   const headers = { Location: location };
@@ -209,113 +229,35 @@ const INDEXNOW_KEY = '45ca874b411d2d66d815e908ec12ef1f';
 // llms.txt — a clean Markdown summary of the site for AI answers
 // (ChatGPT, Perplexity, Google AI Overviews and other generative engines).
 // Every fact here is also stated on the site's own pages.
-const LLMS_TXT = `# Invoice Chaser
 
-> Invoice Chaser is automatic invoice-reminder software for freelancers and solo trades. It sends polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due. Free plan: 3 active invoices. Paid plans: Starter 19 USDT for 25 invoices and Pro 49 USDT for 100 invoices, each for 30 days, paid in USDT (BEP-20) on BNB Smart Chain and renewed manually.
-
-## Free tools (no sign-up)
-
-- [Reminder email generator](https://paychaserhq.com/reminder-email-generator): Generate a day 7, 14 or 30 invoice reminder email.
-- [Invoice template](https://paychaserhq.com/invoice-template): Build a professional invoice in the browser.
-- [Late fee calculator](https://paychaserhq.com/late-fee-calculator): Work out the late fee on an overdue invoice.
-- [US late fee calculator](https://paychaserhq.com/us-late-fee-calculator): Work out the late fee, check your state's cap, copy a late-fee clause and generate the reminder email.
-- [Invoice reminder email templates](https://paychaserhq.com/invoice-reminder-email-template): 9 free reminder templates plus a formal letter sample.
-- [Small business cash flow forecast](https://paychaserhq.com/small-business-cash-flow-forecast-template): Free 13-week cash flow planner with CSV download.
-- [Irregular income budget template](https://paychaserhq.com/irregular-income-budget-template-excel): Budget from your lowest month, tax first, 50/30/20 split, spreadsheet download.
-- [Business expense tracker](https://paychaserhq.com/business-expense-tracker-excel): Log expenses mapped to IRS Schedule C lines, spreadsheet download.
-
-## Key facts
-
-- Reminders run at day 7 (polite), day 14 (firmer) and day 30 (final) after the due date.
-- Marking an invoice paid stops its reminders immediately; any invoice can be paused.
-- Invoice Chaser never touches clients' money: clients pay through the freelancer's own payment link.
-- Paid plans last 30 days, are paid in USDT (BEP-20) on BNB Smart Chain, are verified on-chain before the plan activates, and are renewed manually.
-- All free tools run entirely in the browser; nothing is uploaded and no sign-up is needed.
-
-## Pages
-
-- [Home](https://paychaserhq.com/)
-- [How it works](https://paychaserhq.com/how-it-works)
-- [Pricing](https://paychaserhq.com/pricing)
-- [Sample reminder templates](https://paychaserhq.com/templates)
-- [FAQ](https://paychaserhq.com/faq)
-- [Guides](https://paychaserhq.com/blog)
-- [Terms](https://paychaserhq.com/terms)
-
-## Related free tools from the same maker
-
-- [Income Tax Act 2025 Section Mapper](https://tax.paychaserhq.com/): old section to new section, TDS codes.
-- [e-Jagriti & RERA Complaint Generator](https://complaints.paychaserhq.com/): find your forum, fee and steps.
-- [Succession Certificate & Legal Heir Helper](https://succession.paychaserhq.com/): which certificate, petition draft and court fees.
-`;
-
-const LLMS_FULL_TXT = `# Invoice Chaser — full site summary
-
-> Invoice Chaser is automatic invoice-reminder software for freelancers and solo trades. It sends polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due, so freelancers stop losing money to forgotten follow-ups without the awkward phone call.
-
-## What Invoice Chaser is
-
-- One workflow: add an invoice, reminders run themselves, marking it paid stops them.
-- Invoices are typed in or imported from a CSV (client name, client email, amount, due date, optional pay link).
-- Every reminder template is plain text the user can rewrite, with placeholders for client, amount, due date, pay link and business name.
-- Reminders are sent by email, from the user's own business. Replies go to the user's inbox.
-- Every reminder is recorded as sent the moment it goes out, so a retry can never double-send it.
-- Invoice Chaser never holds client funds or takes a cut. Clients pay through the freelancer's own payment link or bank details. The only payment Invoice Chaser itself takes is the plan subscription.
-
-## Pricing
-
-- Free: 3 active invoices, $0, full reminder sequence and templates included.
-- Starter: 19 USDT for 25 active invoices, for 30 days.
-- Pro: 49 USDT for 100 active invoices, for 30 days.
-- Paid plans last 30 days and do not renew by themselves. Payment is in USDT (BEP-20) on BNB Smart Chain to the wallet on the payment page; the exact amount is verified on-chain and the plan activates automatically. When a plan expires the account falls back to the free plan unless you pay again.
-
-## Free tools (no sign-up, run in the browser)
-
-- [Reminder email generator](https://paychaserhq.com/reminder-email-generator): Fill in the invoice and generate a day 7, 14 or 30 reminder email, or a formal letter version.
-- [Invoice template](https://paychaserhq.com/invoice-template): Build a professional invoice in the browser.
-- [Late fee calculator](https://paychaserhq.com/late-fee-calculator): Work out the late fee on an overdue invoice.
-- [US late fee calculator](https://paychaserhq.com/us-late-fee-calculator): Work out the late fee on an overdue US invoice, check the state's cap and statutory rate, copy a late-fee clause and generate the reminder email. 1% to 2% per month is the normal range, with 1.5% a month the most common term. A late fee can usually only be charged if it was in the agreed payment terms before the work started. Interest is simple, never compounded, and is calculated on the original invoice amount.
-- [Invoice reminder email templates](https://paychaserhq.com/invoice-reminder-email-template): 9 free templates — before the due date, day 7 polite, day 14 firmer, day 30 final, with a late fee, partial payment, disputed invoice, retainer, and a short text/WhatsApp version — plus a formal late payment reminder letter sample.
-- [Sample reminder templates](https://paychaserhq.com/templates): The three default templates (day 7, day 14, day 30) with guidance on when to send each, subject lines, adapting them for different clients, and what to do if the client replies.
-- [Small business cash flow forecast](https://paychaserhq.com/small-business-cash-flow-forecast-template): Free 13-week planner. Enter starting cash, invoices owed with due dates, weekly bills and one-off bills; it flags the week the balance goes negative. Downloadable as CSV. It assumes every invoice is paid on its due date, so treat it as the best case.
-- [Irregular income budget template](https://paychaserhq.com/irregular-income-budget-template-excel): Budget from the lowest of the last six months, set tax aside first (25% is the usual US freelancer rule of thumb: 15.3% self-employment tax plus income tax), split the rest 50/30/20 between needs, wants and savings. Downloadable as a spreadsheet.
-- [Business expense tracker](https://paychaserhq.com/business-expense-tracker-excel): Log expenses with date, description, category and amount; each one is mapped to its IRS Schedule C line, with business meals counted at 50% automatically. Totals by category and by month, downloadable as a spreadsheet.
-
-## Guides
-
-- [How to write a payment reminder email](https://paychaserhq.com/blog/payment-reminder-email)
-- [What to do when a client is not paying](https://paychaserhq.com/blog/client-not-paying)
-- [Overdue invoice email templates](https://paychaserhq.com/invoice-reminder-email-template): 9 copy-and-paste reminders and a letter sample. The older templates guide redirects here.
-- [Late fees explained](https://paychaserhq.com/blog/late-fee)
-
-## Frequently asked questions (short answers)
-
-- Does Invoice Chaser touch my money? No, for clients' money. It never holds client funds. The only payment it takes is the plan subscription, in USDT.
-- What happens when a client pays? Mark the invoice paid and every pending reminder for it stops immediately.
-- Can I pause chasing one client? Yes. Paused invoices send nothing until resumed.
-- Do I need accounting software? No. Invoices are typed in or imported from a CSV.
-- Can a reminder be sent twice by mistake? No. Each reminder is recorded as sent and the daily job only picks up reminders still marked pending.
-- Can I use the free tools without signing up? Yes. All eight free tools run in the browser with no sign-up.
-
-## Related free tools from the same maker
-
-- [Income Tax Act 2025 Section Mapper](https://tax.paychaserhq.com/): old section to new section, TDS codes.
-- [e-Jagriti & RERA Complaint Generator](https://complaints.paychaserhq.com/): find your forum, fee and steps.
-- [Succession Certificate & Legal Heir Helper](https://succession.paychaserhq.com/): which certificate, petition draft and court fees.
-`;
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const method = request.method;
-    // www is a duplicate of the apex. Redirect only that host, and keep the
-    // path and query. POST and other methods use 308 so the method survives;
-    // GET and HEAD use 301. The apex host is never redirected, so this cannot loop.
-    const host = url.hostname.toLowerCase();
-    if (host === 'www.paychaserhq.com') {
-      const location = 'https://paychaserhq.com' + url.pathname + url.search;
-      const status = (method === 'GET' || method === 'HEAD') ? 301 : 308;
-      return new Response(null, { status, headers: { Location: location } });
+    // Q1: www served the full site with no redirect — 301 www to the apex,
+    // same path and query.
+    if (url.hostname === 'www.paychaserhq.com') {
+      return new Response(null, { status: 301, headers: { Location: 'https://paychaserhq.com' + url.pathname + url.search, 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } });
+    }
+    // Q4: HEAD used to 404 — treat HEAD like GET (the edge strips the body).
+    const method = request.method === 'HEAD' ? 'GET' : request.method;
+    // Subdomain moves: the tax, complaints and succession hubs live on their
+    // own subdomains now. Main-domain /tax/*, /complaints/* and /succession/*
+    // paths are dead 404s in Search Console (56 of 61 discovered-not-indexed,
+    // 12 Nov 2026) — 301 them to the matching subdomain page, preserving the
+    // path and query. Placed before trailing-slash canonicalisation so /tax/
+    // goes straight to the subdomain in one hop.
+    const SUBDOMAIN_MOVES = {
+      '/tax': 'https://tax.paychaserhq.com',
+      '/complaints': 'https://complaints.paychaserhq.com',
+      '/succession': 'https://succession.paychaserhq.com',
+    };
+    if (method === 'GET' || method === 'HEAD') {
+      for (const [prefix, origin] of Object.entries(SUBDOMAIN_MOVES)) {
+        if (url.pathname === prefix || url.pathname.startsWith(prefix + '/')) {
+          return new Response(null, { status: 301, headers: { Location: origin + url.pathname.slice(prefix.length) + url.search } });
+        }
+      }
     }
     // Trailing-slash canonicalisation: /templates/ -> /templates (301).
     // GET/HEAD only, never /api/ (the dashboard API) and never the root '/'.
@@ -324,6 +266,11 @@ export default {
       return new Response(null, { status: 301, headers: { Location: rawPath.replace(/\/+$/, '') + url.search } });
     }
     const path = rawPath.replace(/\/+$/, '') || '/';
+    // Q2: the mulch calculator was removed 2026-11-23 (DIY line stopped) —
+    // serve 410 Gone so search engines drop it, not 404.
+    if (method === 'GET' && path === '/diy/mulch-calculator') {
+      return html(layout('Gone', '<h1>This calculator was removed</h1><p>The mulch calculator is no longer available. <a href="/diy">See all DIY calculators</a>.</p>', '/diy/mulch-calculator', { robots: 'noindex, follow' }), 410);
+    }
     const db = env.DB;
 
     // Public pages
@@ -343,50 +290,57 @@ export default {
     if (method === 'GET' && path === '/small-business-cash-flow-forecast-template') return html(cashFlowForecastPage());
     if (method === 'GET' && path === '/irregular-income-budget-template-excel') return html(irregularIncomeBudgetPage());
     if (method === 'GET' && path === '/business-expense-tracker-excel') return html(expenseTrackerPage());
+    if (method === 'GET' && path === '/diy') return html(diyIndexPage());
+    if (method === 'GET' && DIY_ROUTES[path]) return html(DIY_ROUTES[path]({ embed: url.searchParams.get('embed') === '1' }));
     if (method === 'GET' && path === '/blog') return html(blogIndexPage());
     if (method === 'GET' && path === '/blog/payment-reminder-email') return html(articlePaymentReminderEmail());
     if (method === 'GET' && path === '/blog/client-not-paying') return html(articleClientNotPaying());
+    if (method === 'GET' && path === '/blog/invoice-reminder-templates') return html(articleReminderTemplates());
     if (method === 'GET' && path === '/blog/late-fee') return html(articleLateFee());
     if (method === 'GET' && path === '/faq') return html(faqPage());
     if (method === 'GET' && path === '/about') return html(aboutPage());
     if (method === 'GET' && path === '/contact') return html(contactPage());
     if (method === 'GET' && path === '/privacy') return html(privacyPage());
-    if (method === 'GET' && path === '/terms') return html(termsPage());
     if (method === 'GET' && path === '/login') return html(loginPage());
     if (method === 'GET' && path === '/signup') return html(signupPage());
     if (method === 'GET' && path === '/app') return html(appPage());
     if (method === 'GET' && path === '/robots.txt') {
-      return new Response('User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: GPTBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: ClaudeBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: PerplexityBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: Google-Extended\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: CCBot\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nUser-agent: Applebot-Extended\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nSitemap: https://paychaserhq.com/sitemap.xml\n', { headers: { 'Content-Type': 'text/plain' } });
+      return new Response(ROBOTS_TXT, { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/llms.txt') {
-      return new Response(LLMS_TXT, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response(buildLlmsTxt(DIY_PATHS), { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/llms-full.txt') {
-      return new Response(LLMS_FULL_TXT, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response(buildLlmsFullTxt(DIY_PATHS), { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/' + INDEXNOW_KEY + '.txt') {
-      return new Response(INDEXNOW_KEY + '\n', { headers: { 'Content-Type': 'text/plain' } });
+      return new Response(INDEXNOW_KEY + '\n', { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
+    }
+    // Q8: ads.txt — the AdSense publisher id, so the ad inventory verifies.
+    if (method === 'GET' && path === '/ads.txt') {
+      return new Response('google.com, pub-7184553836000476, DIRECT, f08c47fec0942fa0\n', { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
+    }
+    // Q10: favicon (generated, on-brand teal + white check).
+    if (method === 'GET' && path === '/favicon.ico') {
+      const bytes = Uint8Array.from(atob(FAVICON_B64), (c) => c.charCodeAt(0));
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/og-image.png') {
       const bytes = Uint8Array.from(atob(OG_IMAGE_B64), (c) => c.charCodeAt(0));
-      return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } });
-    }
-    if ((method === 'GET' || method === 'HEAD') && (path === '/favicon.png' || path === '/favicon.ico')) {
-      const isPng = path === '/favicon.png';
-      const bytes = Uint8Array.from(atob(isPng ? FAVICON_PNG_B64 : FAVICON_ICO_B64), (c) => c.charCodeAt(0));
-      return new Response(method === 'HEAD' ? null : bytes, {
-        headers: {
-          'Content-Type': isPng ? 'image/png' : 'image/x-icon',
-          'Content-Length': String(bytes.length),
-          'Cache-Control': 'public, max-age=86400',
-        },
-      });
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/sitemap.xml') {
-      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms'];
-      const urls = pages.map((p) => '  <url><loc>https://paychaserhq.com' + p + '</loc><lastmod>2026-11-10</lastmod></url>').join('\n');
-      return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>', { headers: { 'Content-Type': 'application/xml' } });
+      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', ...DIY_PATHS];
+      const urls = pages.map((p) => '  <url><loc>https://paychaserhq.com' + p + '</loc></url>').join('\n');
+      return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>', { headers: { 'Content-Type': 'application/xml', ...SEC_HEADERS } });
     }
+
+    // ChatGPT plugin — "Late Payment Chaser" MCP server (src/mcp.js).
+    // Public, no session, no storage: pure computation + text generation.
+    // Placed before the /api/ block below, which requires a session.
+    if (path === '/mcp') return handleMcpRequest(request, method);
+    // Plugin Directory domain verification (token empty until submission).
+    if (method === 'GET' && path === '/.well-known/openai-apps-challenge') return openaiAppsChallengeResponse();
 
     // Contact form (public, stores the message for the site owner)
     if (method === 'POST' && path === '/api/contact') {
@@ -639,7 +593,7 @@ export default {
       return json({ error: 'Not found.' }, 404);
     }
 
-    if ((method === 'GET' || method === 'HEAD') && REDIRECTS[path]) {
+    if (method === 'GET' && REDIRECTS[path]) {
       return new Response(null, { status: 301, headers: { Location: REDIRECTS[path] } });
     }
 
