@@ -48,6 +48,22 @@ const cases=[
  ['GBP 20.00',{mode:'Before VAT'},'GBP 24.00'],
  [245,{exempt:0},215],
  [54879.74,{growth:0},40000],
+ [1.8544,{waste:0},1.6858],
+ [62,{faces:1},31],
+ [3,{bag:50},2],
+ [14,{waste:0},12],
+ [6,{width:2},3],
+ [5,{length:7},3],
+ [4,{kerf:0},3],
+ [243,{openings:20},0],
+ [10,{waste:0},9],
+ [3,{bag:5},1],
+ [9,{waste:0},8],
+ [40,{waste:0},36],
+ [3,{fresh:0},1],
+ [1.5636,{waste:0},1.4215],
+ [840,{visits:10},700],
+ [53,{eff:100},30,'Mowing minutes'],
 ];
 assert.equal(cases.length,additions.length);
 
@@ -131,4 +147,26 @@ test('finance periods, cent settlement and inverse rates',()=>{
 test('VAT extraction and tax rounding',()=>{
   assert.equal(run(40,{amount:0.06})['Net price'],'GBP 0.05');
   assert.equal(run(41,{base:0.10,state:5,local:0,exempt:0})['Sales tax'],usd(0.01));
+});
+test('bed size, sheet laps and roof joints must leave usable coverage',()=>{
+  assert.throws(()=>run(43,{diameter:501}));
+  assert.throws(()=>run(47,{lap:2400}));
+  assert.equal(run(47,{length:9.3,width:2.4})['Sheets as entered'],2);
+  assert.throws(()=>run(48,{side:1000}));
+  assert.equal(run(48,{length:29.85})['Rolls required'],10);
+  assert.equal(run(48,{length:15})['End joints per course'],0);
+});
+test('material packs and full rolls round once at exact boundaries',()=>{
+  assert.equal(run(53,{waste:0,usage:1.4})['Bags to buy'],7);
+  assert.equal(run(54,{exclude:10,waste:0})['Full pallets'],1);
+  assert.equal(run(55,{fresh:0,existing:0})['Packs to buy'],0);
+  assert.throws(()=>run(56,{fabric:1.7}));
+  assert.throws(()=>run(56,{end:25000}));
+  assert.equal(run(56,{length:50})['Rolls required'],3);
+  assert.equal(run(56,{length:49.7,fabric:3.6})['Rolls required'],1);
+  assert.equal(run(56,{length:49.7})['Fabric used (m²)'],90);
+});
+test('service estimates round at visit level',()=>{
+  assert.equal(run(57,{hourly:0,salt:1.005})['Season at hourly rate'],usd(12.12));
+  assert.equal(run(58,{rate:0,machine:0,trip:1.005})['Schedule total'],usd(10.1));
 });
