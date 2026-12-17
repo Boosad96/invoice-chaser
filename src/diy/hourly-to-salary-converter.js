@@ -40,7 +40,7 @@ export function calcSalary(hourlyRate, hoursPerWeek, weeksPerYear, utilizationPc
   var wpy = Number(weeksPerYear); wpy = isNaN(wpy) ? 48 : Math.min(52, Math.max(0, wpy));
   var util = Number(utilizationPct); util = isNaN(util) ? 60 : Math.min(100, Math.max(0, util));
   if (rate <= 0 || hpw <= 0 || wpy <= 0 || util <= 0) return { hourlyRate: rate, billableHours: 0, annualRevenue: 0, monthly: 0, weekly: 0, equivSalary: 0 };
-  var billableHours = Math.round(hpw * wpy * util / 100);
+  var billableHours = hpw * wpy * util / 100;
   var annualRevenue = Math.round(rate * billableHours);
   var monthly = Math.round(annualRevenue / 12);
   var weekly = Math.round(rate * hpw * util / 100);

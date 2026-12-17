@@ -31,8 +31,8 @@
 // - Self-employment tax: 15.3% of 92.35% of net profit — 12.4% Social
 //   Security up to the $192,300 wage base, 2.9% Medicare on everything,
 //   0.9% extra Medicare over $200,000 single / $250,000 MFJ. Only when
-//   net earnings reach $400. Half of SE tax is deductible.
-// - Federal income tax: net - half SE tax - standard deduction - QBI
+//   net earnings reach $400. Deduct half of regular SE tax. Exclude Additional Medicare Tax.
+// - Federal income tax: net - half regular SE tax - standard deduction - QBI
 //   (20%, $400 minimum when business income is $1,000+, dropped
 //   entirely above the $208,300 single / $416,600 MFJ threshold — the
 //   real phase-out is gradual, so the estimate is conservative there).
@@ -77,9 +77,9 @@ export function calcQuarterly(lengthFt, spacingFt, heightFt, style, gates) {
     addMedTax = Math.round(0.009 * Math.max(0, seBase - ADD_MED_THRESHOLD));
     seTax = ssTax + medTax + addMedTax;
   }
-  var halfSe = Math.round(seTax / 2);
+  var halfSe = Math.round((ssTax + medTax) / 2); // Additional Medicare tax is not deductible.
 
-  // Federal income tax: net - half SE tax - standard deduction - QBI.
+  // Federal income tax: net - half regular SE tax - standard deduction - QBI.
   var taxableBeforeQbi = Math.max(0, income - halfSe - STD_DED);
   var qbiLimited = false;
   var qbiDeduction = 0;
@@ -170,7 +170,7 @@ export const quarterlyTaxPost = {
   formulaHtml:
     '<p>Five steps, all from your expected annual net self-employment income:</p><ul>'
     + '<li><b>Self-employment tax.</b> 15.3% of 92.35% of net income — 12.4% Social Security up to the 2027 wage base of $192,300, plus 2.9% Medicare on everything, plus 0.9% extra Medicare on earnings over $200,000 single or $250,000 joint. On $80,000: 92.35% is $73,880, so Social Security is $9,161 and Medicare is $2,143 — $11,304 in total. It only applies once net earnings reach $400.</li>'
-    + '<li><b>Half of SE tax is deductible.</b> $11,304 ÷ 2 = $5,652 comes off your income before any other deduction. Taxable income before QBI is then $80,000 − $5,652 − the $16,600 standard deduction (single, 2027) = $57,748. Married filing jointly uses the $33,200 standard deduction instead.</li>'
+    + '<li><b>Deduct half of regular SE tax. Exclude Additional Medicare Tax.</b> $11,304 ÷ 2 = $5,652 comes off your income before any other deduction. Taxable income before QBI is then $80,000 − $5,652 − the $16,600 standard deduction (single, 2027) = $57,748. Married filing jointly uses the $33,200 standard deduction instead.</li>'
     + '<li><b>QBI deduction — 20%, capped.</b> The qualified business income deduction is 20% of your taxable income before the deduction itself, not 20% of your whole net income — the IRS caps it at 20% of taxable income before QBI. On $80,000 that is 20% × $57,748 = $11,550. There is a $400 minimum when business income is at least $1,000. Above $208,300 of taxable income (single) or $416,600 (joint) the deduction phases out, and this calculator drops it entirely there, so the estimate is conservative at high incomes.</li>'
     + '<li><b>Federal income tax.</b> Worked out on what is left — $57,748 − $11,550 = $46,198 of taxable income — using the 2027 brackets: 10% to $12,800, then 12% to $52,025, 22% to $109,125, 24% to $208,325, 32% to $264,550, 35% to $661,375, and 37% above that (double the thresholds for married filing jointly). On $46,198: 10% × $12,800 = $1,280 plus 12% × $33,398 = $4,008, for $5,288.</li>'
     + '<li><b>State tax.</b> Your state rate × your federal taxable income. On $46,198 at 5% that is $2,310. This is a simplification — most states tax their own version of adjusted gross income with their own brackets — so treat the state line as an estimate and check your state rate.</li></ul>'
@@ -265,7 +265,7 @@ export const quarterlyTaxPost = {
     { name: 'single $60,000, no QBI deduction', input: { lengthFt: 60000, spacingFt: 5, heightFt: 1, style: 0, gates: 0 }, expected: { income: 60000, seBase: 55410, ssTax: 6871, medTax: 1607, addMedTax: 0, seTax: 8478, halfSe: 4239, stdDed: 16600, qbiDeduction: 0, qbiLimited: false, federalTaxable: 39161, federalTax: 4443, stateTax: 1958, totalTax: 14879, effectivePct: 24.8, quarterly: 3720, alreadyPaid: 0, remaining: 14879 } },
     { name: 'single $60,000, $5,000 already paid', input: { lengthFt: 60000, spacingFt: 5, heightFt: 1, style: 1, gates: 5000 }, expected: { income: 60000, totalTax: 13547, alreadyPaid: 5000, remaining: 8547, quarterly: 3387, effectivePct: 22.6 } },
     { name: 'single $80,000, no QBI — worked-example cross-check for the $2,535 claim', input: { lengthFt: 80000, spacingFt: 5, heightFt: 1, style: 0, gates: 0 }, expected: { income: 80000, seTax: 11304, federalTaxable: 57748, federalTax: 7246, stateTax: 2887, totalTax: 21437, effectivePct: 26.8, quarterly: 5359, remaining: 21437 } },
-    { name: 'single $250,000 — Social Security cap, extra Medicare, QBI phased out', input: { lengthFt: 250000, spacingFt: 5, heightFt: 1, style: 1, gates: 0 }, expected: { income: 250000, seBase: 230875, ssTax: 23845, medTax: 6695, addMedTax: 278, seTax: 30818, halfSe: 15409, stdDed: 16600, qbiDeduction: 0, qbiLimited: true, federalTaxable: 217991, federalTax: 45450, stateTax: 10900, totalTax: 87168, effectivePct: 34.9, quarterly: 21792, alreadyPaid: 0, remaining: 87168 } },
+    { name: 'single $250,000 — Social Security cap, extra Medicare, QBI phased out', input: { lengthFt: 250000, spacingFt: 5, heightFt: 1, style: 1, gates: 0 }, expected: { income: 250000, seBase: 230875, ssTax: 23845, medTax: 6695, addMedTax: 278, seTax: 30818, halfSe: 15270, stdDed: 16600, qbiDeduction: 0, qbiLimited: true, federalTaxable: 218130, federalTax: 45495, stateTax: 10907, totalTax: 87220, effectivePct: 34.9, quarterly: 21805, alreadyPaid: 0, remaining: 87220 } },
     { name: 'zero income', input: { lengthFt: 0, spacingFt: 5, heightFt: 1, style: 1, gates: 0 }, expected: { income: 0, seBase: 0, seTax: 0, federalTax: 0, stateTax: 0, totalTax: 0, effectivePct: 0, quarterly: 0, remaining: 0 } },
     { name: '$300 income — below the $400 self-employment threshold', input: { lengthFt: 300, spacingFt: 5, heightFt: 1, style: 1, gates: 0 }, expected: { income: 300, seBase: 277.05, seTax: 0, ssTax: 0, medTax: 0, federalTax: 0, stateTax: 0, totalTax: 0, effectivePct: 0, quarterly: 0, remaining: 0 } },
   ],

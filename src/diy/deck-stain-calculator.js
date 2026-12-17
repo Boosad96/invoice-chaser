@@ -8,7 +8,7 @@
 //              on weathered wood (150-250 sq ft/gal depending on wood
 //              condition; rough weathered boards drink more, smooth new
 //              wood stretches further). 384 / 200 = 1.92 gal.
-//  buy       = ceil(exact) — stain is sold by the whole gallon.
+//  buy       = ceil(unrounded gallons) — stain is sold by the whole gallon.
 //  Check case 16 x 12 ft, 2 coats, 200 sq ft/gal: area 192; total 384;
 //  exact 1.92 gal; buy 2 gal.
 //
@@ -45,7 +45,7 @@ export function calcDeckStain(lengthFt, spacingFt, heightFt, style, gates, coats
   var totalArea = Math.round(deckArea * ct * 100) / 100;
   if (totalArea <= 0) return { deckArea: deckArea, totalArea: 0, exact: 0, buy: 0 };
   var exact = Math.round(totalArea / cov * 100) / 100;
-  var buy = Math.ceil(exact);
+  var buy = Math.ceil(L * W * ct / cov - 1e-10);
   return { deckArea: deckArea, totalArea: totalArea, exact: exact, buy: buy };
 }
 

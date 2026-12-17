@@ -83,7 +83,7 @@ export function calcInsulation(lengthFt, spacingFt, heightFt, style, gates) {
   }
   var row = table[nearest];
   var area = Math.round(len * wid * 100) / 100;
-  var bags = Math.ceil(area * factor / row[1] - 1e-9);
+  var bags = Math.ceil(len * wid * factor / row[1] - 1e-9);
   return {
     area: area,
     targetR: targetR,

@@ -1,3 +1,4 @@
+import {walletPanel} from './payments/client.js';
 import { layout, SITE_URL, esc } from './site.js';
 import { icon } from './art.js';
 import { PLAN_PRICES } from './verify.js';
@@ -17,7 +18,15 @@ const styles = `
 .planSelect b,.planSelect small{display:block}.planSelect small{color:var(--muted)}
 .total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 0;border-top:1px solid var(--line);padding-top:18px}
 .paymentInfo{border-radius:12px;background:var(--wash);padding:18px;margin:16px 0}.paymentInfo h3{margin:6px 0}
-.paymentInfo p{margin:0}.paymentInfo .inline{color:var(--deep);font-weight:700}.cardOption{border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}
+.paymentInfo p{margin:0}
+.paymentInfo p:not(:empty)+p,.paymentInfo button{margin-top:12px}
+.paymentInfo #checkout-status{font-weight:700;color:var(--deep);margin-top:14px}
+#instructions{padding:16px;margin-top:16px;background:white;border:1px solid var(--line);border-radius:12px}
+#instructions strong,#instructions code{display:block}
+#instructions strong{font-size:1.45rem;margin-top:14px}
+#instructions button{margin:8px 0 16px}
+#qr{image-rendering:pixelated}
+.paymentInfo .inline{color:var(--deep);font-weight:700}.cardOption{border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}
 .panel h2{font-size:1.32rem;margin:0}.status{display:flex;align-items:flex-start;gap:12px;background:#fff8e7;border:1px solid #ecd8aa;border-radius:12px;padding:16px;color:#704800}
 .status svg{margin-top:2px}.status strong{display:block}.fine{font-size:var(--small)}
 @media(max-width:770px){.planRow,.checkGrid{grid-template-columns:1fr}.planRow .card,.checkGrid .panel{padding:18px}}
@@ -59,11 +68,11 @@ export function pricingPage(){
     <a class="link" href="/how-it-works">How Invoice Chaser works ${icon('arrow',18)}</a>`);
 }
 
-export function payPage(plan) {
+export function payPage(plan,active=false) {
   const id=plan==='pro'?'pro':'starter';
   const selected=plans[id];
   return layout(`${selected.name} checkout preview`,`
-    <p class="eyebrow">Invoice Chaser</p><h1>Checkout preview</h1>${pause}
+    <p class="eyebrow">Invoice Chaser</p><h1>Checkout${active?'':' preview'}</h1>${active?'':pause}
     <div class="checkGrid">
       <section class="panel"><h2>Choose a plan</h2>
         <nav class="planSelect" aria-label="Plan preview">${Object.entries(plans).map(([key,p])=>`<a href="/pay?plan=${key}" ${id===key?'aria-current="page"':''}>
@@ -73,7 +82,7 @@ export function payPage(plan) {
       </section>
       <section class="panel"><h2>Payment method</h2>
         <div class="paymentInfo"><div class="inline">${icon('lock',18)} USDT · BEP-20</div><h3>BNB Smart Chain</h3>
-          <p class="fine">No order has been created. The receiving address, QR code and payment window are unavailable.</p></div>
+          ${active?walletPanel(id):'<p class="fine">No order has been created. The receiving address, QR code and payment window are unavailable.</p>'}</div>
         <p class="fine">Only the exact amount on the correct network qualifies. Underpayments and overpayments require manual review. Funds sent on another network may be unrecoverable.</p>
         <div class="cardOption inline">${icon('card')} Card payments · unavailable</div>
       </section>

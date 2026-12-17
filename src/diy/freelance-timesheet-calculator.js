@@ -34,13 +34,13 @@ export function calcTimesheet(lengthFt, spacingFt, heightFt, style, gates) {
   var nonBillable = Math.max(0, Number(spacingFt) || 0);
   var rate = Math.max(0, Number(heightFt) || 0);
   var expenses = Number(style); expenses = isNaN(expenses) ? 0 : Math.max(0, expenses);
-  var total = Math.round((billable + nonBillable) * 100) / 100;
+  var total = billable + nonBillable;
   if (rate <= 0 || total <= 0) return { billableHours: 0, nonBillableHours: 0, totalHours: 0, billableAmount: 0, expenses: 0, invoiceTotal: 0, utilizationPct: 0, effectiveRate: 0 };
-  var billableAmount = Math.round(billable * rate * 100) / 100;
-  var exp = Math.round(expenses * 100) / 100;
+  var billableAmount = Math.round(billable * rate * 100 + 1e-9) / 100;
+  var exp = Math.round(expenses * 100 + 1e-9) / 100;
   var invoiceTotal = Math.round((billableAmount + exp) * 100) / 100;
   var utilizationPct = Math.round(billable / total * 1000) / 10;
-  var effectiveRate = Math.round(billableAmount / total * 100) / 100;
+  var effectiveRate = Math.round(billableAmount / total * 100 + 1e-9) / 100;
   return {
     billableHours: billable,
     nonBillableHours: nonBillable,

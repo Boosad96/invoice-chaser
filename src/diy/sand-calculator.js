@@ -59,11 +59,11 @@ export function calcSand(lengthFt, widthFt, depthIn, bagLb, wastePct, extra) {
   if (length <= 0 || width <= 0) return { areaSqFt: 0, cuFt: 0, cuFtWithWaste: 0, cuYd: 0, cuYdWithWaste: 0, tons: 0, bags: 0 };
   var areaSqFt = Math.round(length * width * 100) / 100;
   var cuFt = Math.round(areaSqFt * depth / 12 * 100) / 100;
-  var cuFtWithWaste = Math.round(cuFt * (1 + waste / 100) * 100) / 100;
+  var cuFtWithWaste = Math.round(length * width * depth / 12 * (1 + waste / 100) * 100) / 100;
   var cuYd = Math.round(cuFt / 27 * 100) / 100;
   var cuYdWithWaste = Math.round(cuFtWithWaste / 27 * 100) / 100;
   var tons = Math.round(cuYdWithWaste * 1.35 * 100) / 100;
-  var bags = Math.ceil(cuFtWithWaste / (bag / 100) - 1e-9);
+  var bags = Math.ceil(length * width * depth / 12 * (1 + waste / 100) / (bag / 100) - 1e-9);
   return {
     areaSqFt: areaSqFt,
     cuFt: cuFt,
@@ -171,7 +171,7 @@ export const sandCalculatorPost = {
     { name: 'negative width', input: { lengthFt: 10, spacingFt: -5, heightFt: 6, style: 50, gates: 10 }, expected: { areaSqFt: 0, cuFt: 0, cuFtWithWaste: 0, cuYd: 0, cuYdWithWaste: 0, tons: 0, bags: 0 } },
     { name: 'waste defaults to 10% when missing', input: { lengthFt: 10, spacingFt: 10, heightFt: 6, style: 50 }, expected: { areaSqFt: 100, cuFt: 50, cuFtWithWaste: 55, cuYd: 1.85, cuYdWithWaste: 2.04, tons: 2.75, bags: 110 } },
     { name: 'bag defaults to 50 lb when missing', input: { lengthFt: 10, spacingFt: 10, heightFt: 6, gates: 10 }, expected: { areaSqFt: 100, cuFt: 50, cuFtWithWaste: 55, cuYd: 1.85, cuYdWithWaste: 2.04, tons: 2.75, bags: 110 } },
-    { name: 'depth defaults to 2 in when missing', input: { lengthFt: 10, spacingFt: 10, style: 50, gates: 10 }, expected: { areaSqFt: 100, cuFt: 16.67, cuFtWithWaste: 18.34, cuYd: 0.62, cuYdWithWaste: 0.68, tons: 0.92, bags: 37 } },
+    { name: 'depth defaults to 2 in when missing', input: { lengthFt: 10, spacingFt: 10, style: 50, gates: 10 }, expected: { areaSqFt: 100, cuFt: 16.67, cuFtWithWaste: 18.33, cuYd: 0.62, cuYdWithWaste: 0.68, tons: 0.92, bags: 37 } },
     { name: 'waste clamps to 30% — 10x10, 6 in, 60% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 6, style: 50, gates: 60 }, expected: { areaSqFt: 100, cuFt: 50, cuFtWithWaste: 65, cuYd: 1.85, cuYdWithWaste: 2.41, tons: 3.25, bags: 130 } },
   ],
 };

@@ -1,3 +1,5 @@
+import {guide} from '../tool-guide.js';
+import {LLMS_ENTRIES} from '../llms.js';
 // Shared DIY document-generator page template — SEO, GEO and AEO built in,
 // same shell as the calculator template (src/diy/template.js), but for
 // form→output generators: a pure generator function turns form inputs into
@@ -34,7 +36,7 @@
 // generate path. Copy/print handlers may use them, guarded.
 
 import { layout } from '../pages.js';
-import { faqHtml, moreCalculatorsBlock } from './template.js';
+import { faqHtml } from './template.js';
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -63,24 +65,20 @@ export function diyGeneratorPage(def, opts) {
   const related = def.related.map((r) =>
     '<li><a href="' + esc(r.path) + '">' + esc(r.title) + '</a>' + (r.note ? ' — ' + esc(r.note) : '') + '</li>').join('');
   const body = '<section class="hero"><p class="eyebrow">Free document generator</p><h1>' + esc(def.h1) + '</h1>'
-    + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
-    + '<p style="font-size:19px">' + esc(def.intro) + '</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES[def.path].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + def.generatorHtml
     + '<p style="font-size:14px;color:#555">' + esc(def.disclaimer) + '</p>'
     + '</div></section>'
-    + '<section><div class="card" style="background:#f0f7ff;border:1px solid #bcd8f5">'
-    + '<p style="font-size:19px;margin-top:0"><strong>Waiting for payment?</strong> Track three invoices for free and preview reminders for days 7, 14 and 30. Automatic delivery is paused.</p>'
-    + '<p style="margin-bottom:0"><a href="/how-it-works">Explore Invoice Chaser</a></p>'
-    + '</div></section>'
-    + '<section><h2>' + esc(def.howItWorksH2) + '</h2>' + def.howItWorksHtml + '</section>'
-    + '<section><h2>' + esc(def.exampleH2) + '</h2>' + def.workedExampleHtml + '</section>'
+    + guide(def.path)
+    + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
+    + '<section><h2>' + esc(def.howItWorksH2) + '</h2><div class="formula">' + def.howItWorksHtml + '</div></section>'
+    + '<section><h2>' + esc(def.exampleH2) + '</h2><div class="worked">' + def.workedExampleHtml + '</div></section>'
     + embedBox
     + faqHtml(def)
     + '<section><h2>Where do the details come from?</h2><ul>' + sources + '</ul></section>'
     + '<section><h2>What other free tools go with this one?</h2><ul>' + related + '</ul>'
-    + '<p>See all of them on the <a href="/diy">DIY material calculators</a> page.</p></section>'
-    + moreCalculatorsBlock(def.path)
+    + '<p>See all of them on the <a href="/diy">tools and guides</a> page.</p></section>'
     + '<script>'
     + def.generatorFn.toString() + '\n'
     + def.glueScript

@@ -38,7 +38,7 @@ export function calcStairs(lengthFt, spacingFt, heightFt, style, gates) {
   if (totalRise <= 0) return { risers: 0, riserHeight: 0, treads: 0, totalRun: 0, stringerLength: 0 };
   var risers = Math.round(totalRise / target);
   if (risers < 1) risers = 1;
-  while (totalRise / risers > 7.75) risers++;
+  risers = Math.max(risers, Math.ceil(totalRise / 7.75));
   var riserHeight = Math.round(totalRise / risers * 100) / 100;
   var treads = risers - 1;
   var totalRun = Math.round(treads * tread * 100) / 100;

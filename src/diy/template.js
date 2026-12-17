@@ -1,3 +1,6 @@
+import {guide} from '../tool-guide.js';
+import {LLMS_ENTRIES} from '../llms.js';
+import {categoryFor} from '../catalogue.js';
 // Shared DIY calculator post template — SEO, GEO and AEO built in, not bolted on.
 // Every post rendered through diyToolPage() carries:
 //  SEO: title tag + H1 around the long-tail keyword, meta description under
@@ -167,27 +170,25 @@ export function diyToolPage(def, opts) {
   const related = def.related.map((r) =>
     '<li><a href="' + esc(r.path === '/diy/' ? '/diy' : r.path) + '">' + esc(r.title) + '</a>' + (r.note ? ' — ' + esc(r.note) : '') + '</li>').join('');
   const body = '<section class="hero"><p class="eyebrow">Free calculator</p><h1>' + esc(def.h1) + '</h1>'
-    + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
-    + '<p style="font-size:19px">' + esc(def.intro) + '</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES[def.path].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + def.calculatorHtml
-    + '<div id="diy-results"></div>'
-    + '<p style="font-size:14px;color:#555">Estimate only — check your supplier\'s current price and local code before ordering.</p>'
+    + '<div id="diy-results" aria-live="polite"></div>'
+    + (['building','finish','outdoor'].includes(categoryFor.get(def.path).icon)
+      ? '<p style="font-size:14px;color:#555">Estimate only — check your supplier\'s current price and local code before ordering.</p>'
+      : '<p class="fine">Estimate only. Rates are defaults. Check your local rules and tax year before relying on the result.</p>')
     + '</div></section>'
-    + '<section><div class="card" style="background:#f0f7ff;border:1px solid #bcd8f5">'
-    + '<p style="font-size:19px;margin-top:0"><strong>Waiting for payment?</strong> Track three invoices for free and preview reminders for days 7, 14 and 30. Automatic delivery is paused.</p>'
-    + '<p style="margin-bottom:0"><a href="/how-it-works">Explore Invoice Chaser</a></p>'
-    + '</div></section>'
-    + '<section><h2>' + esc(def.formulaH2) + '</h2>' + def.formulaHtml + '</section>'
-    + '<section><h2>' + esc(def.exampleH2) + '</h2>' + def.workedExampleHtml + '</section>'
+    + guide(def.path)
+    + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
+    + '<section><h2>' + esc(def.formulaH2) + '</h2><div class="formula">' + def.formulaHtml + '</div></section>'
+    + '<section><h2>' + esc(def.exampleH2) + '</h2><div class="worked">' + def.workedExampleHtml + '</div></section>'
     + '<section><h2>' + esc(def.coverageH2) + '</h2>' + coverageTableHtml(def) + '</section>'
     + '<section><h2>' + esc(def.costH2) + '</h2>' + def.costHtml + '</section>'
     + embedBox
     + faqHtml(def)
     + '<section><h2>Where do the numbers come from?</h2><ul>' + sources + '</ul></section>'
-    + '<section><h2>What other DIY calculators are there?</h2><ul>' + related + '</ul>'
-    + '<p>See all of them on the <a href="/diy">DIY material calculators</a> page.</p></section>'
-    + moreCalculatorsBlock(def.path)
+    + '<section><h2>Which guides and tools can help?</h2><ul>' + related + '</ul>'
+    + '<p>See all of them on the <a href="/diy">tools and guides</a> page.</p></section>'
     + '<script>'
     + def.calcFn.toString() + '\n'
     + def.glueScript

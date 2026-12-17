@@ -34,13 +34,13 @@ export function calcFee(value, upworkPct, fiverrPct, style, gates) {
     style = o.style != null ? o.style : o.bagLb;
     gates = o.gates != null ? o.gates : o.wastePct;
   }
-  var val = Math.max(0, Number(value) || 0);
+  var val = Math.round(Math.max(0, Number(value) || 0) * 100 + 1e-9) / 100;
   var up = Number(upworkPct); up = isNaN(up) ? 10 : Math.min(15, Math.max(0, up));
   var fv = Number(fiverrPct); fv = isNaN(fv) ? 20 : Math.min(30, Math.max(0, fv));
   if (val <= 0) return { value: 0, upworkFee: 0, upworkKeep: 0, fiverrFee: 0, fiverrKeep: 0, difference: 0, upworkList: 0, fiverrList: 0 };
-  var upworkFee = Math.round(val * up / 100 * 100) / 100;
+  var upworkFee = Math.round(1e-9 + val * up / 100 * 100) / 100;
   var upworkKeep = Math.round((val - upworkFee) * 100) / 100;
-  var fiverrFee = Math.round(val * fv / 100 * 100) / 100;
+  var fiverrFee = Math.round(1e-9 + val * fv / 100 * 100) / 100;
   var fiverrKeep = Math.round((val - fiverrFee) * 100) / 100;
   var difference = Math.round((upworkKeep - fiverrKeep) * 100) / 100;
   var upworkList = Math.round(val / (1 - up / 100) * 100) / 100;

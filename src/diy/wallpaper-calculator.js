@@ -59,8 +59,8 @@ export function calcWallpaper(lengthFt, spacingFt, heightFt, style, gates, rollW
   var netWidthIn = Math.max(0, (2 * (L + W) - (doors + windows) * 3)) * 12;
   var strips = Math.ceil(netWidthIn / rw);
   var stripLengthIn = Math.round(H * 12 + 4 + rep);
-  var stripsPerRoll = Math.max(1, Math.floor(rl * 12 / stripLengthIn));
-  var rolls = Math.ceil(strips / stripsPerRoll);
+  var stripsPerRoll = Math.floor(rl * 12 / stripLengthIn);
+  var rolls = stripsPerRoll ? Math.ceil(strips / stripsPerRoll) : 0;
   var cost = Math.round(rolls * pr);
   return { wallArea: wallArea, openings: openings, netArea: netArea, strips: strips, stripLengthIn: stripLengthIn, stripsPerRoll: stripsPerRoll, rolls: rolls, cost: cost };
 }
@@ -92,7 +92,7 @@ export const wallpaperPost = {
     + 'function calcWallpaperUI(){'
     + 'var L=pnum("w-length",12);var res=document.getElementById("diy-results");'
     + 'if(!L||L<=0||!pnum("w-width",15)||pnum("w-width",15)<=0||!pnum("w-height",8)||pnum("w-height",8)<=0){res.innerHTML="<p>Enter your room length, width and wall height to calculate your wallpaper.</p>";return;}'
-    + 'var r=calcWallpaper(L,pnum("w-width",15),pnum("w-height",8),pnum("w-doors",1),pnum("w-windows",2),pnum("w-rollwidth",20.5),pnum("w-rolllength",33),pnum("w-repeat",21),pnum("w-price",50));'
+    + 'var r=calcWallpaper(L,pnum("w-width",15),pnum("w-height",8),pnum("w-doors",1),pnum("w-windows",2),pnum("w-rollwidth",20.5),pnum("w-rolllength",33),pnum("w-repeat",21),pnum("w-price",50));if(r.stripsPerRoll===0){res.textContent="One strip will not fit. Check the wall height and choose a longer roll.";return;}'
     + 'var html="<h3>Your wallpaper</h3><p style=\\"font-size:22px\\"><b>Buy "+r.rolls+" roll"+(r.rolls===1?"":"s")+" — $"+r.cost.toLocaleString()+"</b></p><p>Strips needed: <b>"+r.strips+"</b> at "+r.stripLengthIn+" inches each<br>Strips per roll: <b>"+r.stripsPerRoll+"</b><br>Wall area: <b>"+r.wallArea.toLocaleString()+" sq ft</b><br>Minus doors and windows: <b>"+r.openings.toLocaleString()+" sq ft</b><br>Net area to paper: <b>"+r.netArea.toLocaleString()+" sq ft</b></p><p style=\\"font-size:14px\\">Wallpaper is sold by the whole roll, so the buy figure rounds the strips up. That covers the walls only — and it is a minimum: order one spare roll for bad cuts, mistakes and future patches, and buy every roll from the same dye lot so the colour matches.</p>";'
     + 'res.innerHTML=html;}'
     + 'calcWallpaperUI();',

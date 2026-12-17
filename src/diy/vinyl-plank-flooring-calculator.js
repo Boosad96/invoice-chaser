@@ -44,9 +44,9 @@ export function calcVinylPlank(lengthFt, spacingFt, heightFt, style, gates) {
   if (L <= 0 || W <= 0) return { floorArea: 0, withWaste: 0, boxes: 0, planks: 0, underlaymentRolls: 0, cost: 0 };
   var floorArea = L * W;
   var withWaste = Math.round(floorArea * (1 + waste / 100) * 100) / 100;
-  var boxes = Math.ceil(withWaste / cov - 1e-9);
+  var boxes = Math.ceil(floorArea * (1 + waste / 100) / cov - 1e-9);
   var planks = boxes * 7;
-  var underlaymentRolls = Math.ceil(withWaste / 100 - 1e-9);
+  var underlaymentRolls = Math.ceil(floorArea * (1 + waste / 100) / 100 - 1e-9);
   var cost = Math.round(boxes * pr);
   return { floorArea: floorArea, withWaste: withWaste, boxes: boxes, planks: planks, underlaymentRolls: underlaymentRolls, cost: cost };
 }

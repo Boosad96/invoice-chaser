@@ -37,11 +37,15 @@ export function generateContract(inputs) {
     ? 'Freelancer will charge a fixed fee of ' + rateStr + ' for the project.'
     : 'Freelancer will charge ' + rateStr + ' per hour.';
   var deposit = String(o.depositPct == null ? '' : o.depositPct).trim();
-  var depositStr = deposit ? deposit + '%' : '[Deposit %]';
   var paymentTerms = String(o.paymentTerms == null ? '' : o.paymentTerms).trim().toLowerCase();
+  if (deposit && (!/^\d+(?:\.\d+)?$/.test(deposit) || Number(deposit)>100))
+    return 'Use a deposit between 0 and 100 percent.';
+  if (paymentTerms === 'on-completion') deposit='0';
+  if (paymentTerms === '50-upfront' && !deposit) deposit='50';
+  var depositStr = deposit ? deposit + '%' : '[Deposit %]';
   var termsSentence = '';
   if (paymentTerms === 'on-completion') termsSentence = 'The full fee is due on completion of the work.';
-  else if (paymentTerms === '50-upfront') termsSentence = '50% of the fee is due before work starts and the balance is due on completion.';
+  else if (paymentTerms === '50-upfront') termsSentence = 'Any remaining balance is due on completion.';
   else if (paymentTerms === 'net-14') termsSentence = 'Invoices are due within 14 days of the invoice date (net 14).';
   else if (paymentTerms === 'net-30') termsSentence = 'Invoices are due within 30 days of the invoice date (net 30).';
   else termsSentence = 'Payment terms: [Payment Terms].';
@@ -63,7 +67,7 @@ export function generateContract(inputs) {
   lines.push('');
   lines.push('3. Payment Terms');
   lines.push(rateSentence);
-  lines.push('Client will pay a deposit of ' + depositStr + ' of the total fee before work starts.');
+  lines.push(deposit && Number(deposit)===0 ? 'No deposit required.' : 'Client will pay a deposit of ' + depositStr + ' of the total fee before work starts.');
   lines.push(termsSentence);
   lines.push('Payment is due by bank transfer or another method agreed by both sides.');
   lines.push('');
@@ -118,7 +122,7 @@ export const freelanceContractGeneratorPost = {
     + '<span style="display:flex;gap:8px"><label style="flex:1">Rate<br><span style="display:flex;gap:8px"><select id="c-currency" style="padding:10px"><option value="$" selected>$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
     + '<input id="c-rate" aria-label="Rate or flat fee" type="text" value="75" style="flex:1;padding:10px;margin:0"></span></label>'
     + '<label style="flex:1">Rate type<br><select id="c-rate-type" style="width:100%;padding:10px;margin:6px 0 12px"><option value="hourly" selected>Per hour</option><option value="fixed">Fixed fee</option></select></label></span>'
-    + '<span style="display:flex;gap:8px"><label style="flex:1">Payment terms<br><select id="c-payment" style="width:100%;padding:10px;margin:6px 0 12px"><option value="on-completion">On completion</option><option value="50-upfront">50% upfront, balance on completion</option><option value="net-14" selected>Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
+    + '<span style="display:flex;gap:8px"><label style="flex:1">Payment terms<br><select id="c-payment" style="width:100%;padding:10px;margin:6px 0 12px"><option value="on-completion">On completion</option><option value="50-upfront">Selected deposit, balance on completion</option><option value="net-14" selected>Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
     + '<label style="flex:1">Late fee (% per month)<br><input id="c-late-fee" type="text" value="1.5" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Deposit (%)<br><input id="c-deposit" type="text" value="50" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Start date<br><input id="c-start" type="date" value="2026-12-01" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
@@ -142,7 +146,8 @@ export const freelanceContractGeneratorPost = {
     { name: 'all inputs empty — bracket fallbacks, no throw', inputs: { 'c-freelancer': '', 'c-freelancer-addr': '', 'c-client': '', 'c-client-addr': '', 'c-project': '', 'c-scope': '', 'c-rate': '', 'c-rate-type': '', 'c-currency': '', 'c-payment': '', 'c-late-fee': '', 'c-deposit': '', 'c-start': '', 'c-end': '' }, expect: ['[Freelancer Name]', '[Client Name]', '[Project Title]', '[Scope of Work]', '[Rate]', '[Start Date]'] },
   ],
   howItWorksH2: 'How does the freelance contract generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to signed contract:</p><ol>'
+  howItWorksHtml: '<p>An hourly fee equals the agreed rate times the hours worked. For a fixed fee, use the agreed project total. Choosing payment on completion removes the deposit.</p>'
+    + '<p>Four steps, from blank form to signed contract:</p><ol>'
     + '<li><b>Fill in the two sides.</b> Your name and address as the freelancer, and the client name and address. These become the Parties clause, so spell names exactly as they appear on invoices.</li>'
     + '<li><b>Describe the work and the rate.</b> A one-line project title, a plain description of the scope, your rate and whether it is hourly or a fixed fee, plus the currency.</li>'
     + '<li><b>Set the money terms.</b> Pick the payment terms, the deposit percentage and the late fee per month. The late fee clause says the fee applies only if agreed in advance.</li>'

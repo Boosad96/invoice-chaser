@@ -39,7 +39,7 @@ export function calcHomeOffice(lengthFt, spacingFt, heightFt, style, gates) {
   var expenses = Math.max(0, Number(heightFt) || 0);
   var r2 = function (x) { return Math.round(x * 100) / 100; };
   if (office <= 0 || total <= 0) return { simplifiedDeduction: 0, businessUsePct: 0, regularDeduction: 0 };
-  var simplified = r2(Math.min(office, 300) * 5);
+  var simplified = r2(Math.min(office, total, 300) * 5);
   var share = Math.min(office, total) / total;
   var pct = r2(share * 100);
   var regular = r2(share * expenses);

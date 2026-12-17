@@ -45,7 +45,7 @@ export function calcRate(salary, benefitsPct, hoursPerWeek, weeksPerYear, utiliz
   var base = sal + benefits;
   var seAllowance = Math.round(0.153 * 0.9235 * base);
   var annualNeed = base + seAllowance + Math.round(costs);
-  var billableHours = Math.round(hpw * wpy * util / 100);
+  var billableHours = hpw * wpy * util / 100;
   if (billableHours <= 0) return { salary: sal, benefits: benefits, seAllowance: seAllowance, annualNeed: annualNeed, billableHours: 0, hourly: 0, dayRate: 0, monthly: 0 };
   var hourly = Math.round(annualNeed / billableHours * 100) / 100;
   var dayRate = Math.round(annualNeed / billableHours * 8);

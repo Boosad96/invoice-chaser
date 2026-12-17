@@ -49,7 +49,7 @@ export function calcMileage(lengthFt, spacingFt, heightFt, style, gates) {
   var businessMiles = Number(spacingFt); businessMiles = isNaN(businessMiles) ? 0 : Math.max(0, businessMiles);
   var pct = Number(heightFt); pct = isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
   var rateCents = Number(style); rateCents = isNaN(rateCents) ? 76 : Math.max(0, rateCents);
-  var r2 = function (x) { return Math.round(x * 100) / 100; };
+  var r2 = function (x) { return Math.round(x * 100 + 1e-9) / 100; };
   if (total <= 0) return { totalMiles: 0, businessMiles: 0, personalMiles: 0, deduction: 0, effectivePerMile: 0, rateCents: 0 };
   if (businessMiles <= 0 && pct > 0) businessMiles = r2(total * pct / 100);
   businessMiles = Math.min(total, r2(businessMiles));

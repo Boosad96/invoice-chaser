@@ -39,7 +39,9 @@ function generateReceipt(inputs) {
     if (isNaN(qty) || qty < 0) qty = 0;
     var rate = parseFloat(it.rate);
     if (isNaN(rate) || rate < 0) rate = 0;
-    var amt = qty * rate;
+    if (!Number.isFinite(qty * rate) || qty * rate > 1e12) return 'Check the quantities and rates.';
+    rate = Math.round(rate * 100 + 1e-9) / 100;
+    var amt = Math.round(qty * rate * 100 + 1e-9) / 100;
     total += amt;
     lines.push('  ' + desc + ' — ' + qty + ' x ' + cur + rate.toFixed(2) + ' = ' + cur + amt.toFixed(2));
   }
@@ -107,7 +109,8 @@ export const receiptMakerPost = {
     + 'box.appendChild(row);}'
     + 'generateReceiptUI();',
   howItWorksH2: 'How do you make a receipt with this tool?',
-  howItWorksHtml: '<p>Three steps, all in your browser — nothing is uploaded or stored:</p><ol>'
+  howItWorksHtml: '<p>For each item, multiply quantity by the unit price in cents. Round to the nearest cent and add the lines to get the receipt total.</p>'
+    + '<p>Three steps, all in your browser — nothing is uploaded or stored:</p><ol>'
     + '<li><b>Fill in the form.</b> Your business name and contact, the buyer, the receipt number and date, how they paid, and up to 4 items with a quantity and a rate each. The form starts filled with the worked example below, so press Generate my receipt to see it work, then replace the values with your own. Need a fifth item? Press Add item for another row.</li>'
     + '<li><b>Generate the receipt.</b> Press Generate my receipt and the tool writes the receipt into the box: seller and buyer, receipt number and date, one line per item with quantity times rate, then the subtotal and the total paid. Every amount is shown to two decimal places, so the numbers always add up on the page.</li>'
     + '<li><b>Copy or print it.</b> Copy receipt puts the text on your clipboard to paste into an email or a message. Print / Save as PDF opens your browser print dialog, where you can save it as a PDF or print a paper copy for your records.</li></ol>'

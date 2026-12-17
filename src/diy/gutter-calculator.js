@@ -69,7 +69,7 @@ export function calcGutter(lengthFt, spacingFt, heightFt, style, gates) {
   var sections = Math.ceil(gutterFt / 10);
   var areaPerDownspout = size === 6 ? 1200 : 600;
   var bySpacing = Math.ceil(gutterFt / spacing);
-  var byArea = Math.ceil(slopedArea / areaPerDownspout);
+  var byArea = Math.ceil(len * wid * factor / areaPerDownspout - 1e-9);
   var downspouts = Math.max(bySpacing, byArea);
   return {
     perimeter: perimeter,

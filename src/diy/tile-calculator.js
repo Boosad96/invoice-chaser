@@ -34,8 +34,8 @@ export function calcTile(lengthFt, widthFt, tileLengthIn, tileWidthIn, wastePct,
   var perBox = Number(tilesPerBox); perBox = isNaN(perBox) ? 10 : Math.max(1, Math.floor(perBox));
   if (len <= 0 || wid <= 0 || tLen <= 0 || tWid <= 0) return { area: 0, tileArea: 0, tiles: 0, boxes: 0, thinsetBags: 0 };
   var area = len * wid;
-  var tileArea = Math.round(tLen * tWid / 144 * 100) / 100;
-  var tiles = Math.ceil(area / tileArea * (1 + waste / 100) - 1e-9);
+  var tileArea = tLen * tWid / 144;
+  var tiles = Math.ceil(area * 144 / (tLen * tWid) * (1 + waste / 100) - 1e-9);
   var boxes = Math.ceil(tiles / perBox - 1e-9);
   var thinsetBags = Math.ceil(area / 50 - 1e-9);
   return { area: area, tileArea: tileArea, tiles: tiles, boxes: boxes, thinsetBags: thinsetBags };
@@ -66,7 +66,7 @@ export const tilePost = {
     + 'var len=tnum("t-length",10);var wid=tnum("t-width",10);var res=document.getElementById("diy-results");'
     + 'if(!len||len<=0||!wid||wid<=0){res.innerHTML="<p>Enter a room length and width in feet to calculate.</p>";return;}'
     + 'var r=calcTile(len,wid,tnum("t-tile-len",12),tnum("t-tile-wid",12),tnum("t-waste",10),tnum("t-perbox",10));'
-    + 'var html="<h3>Your tile</h3><p>Floor area: <b>"+r.area+" sq ft</b><br>One tile: <b>"+r.tileArea+" sq ft</b><br>Tiles needed: <b>"+r.tiles+"</b><br>Boxes to buy: <b>"+r.boxes+"</b><br>Thinset (50 lb bags): <b>"+r.thinsetBags+"</b></p><p style=\\"font-size:14px\\">Buy the full boxes from the same batch — dye lots vary, and a box bought later almost never matches.</p>";'
+    + 'var html="<h3>Your tile</h3><p>Floor area: <b>"+r.area+" sq ft</b><br>One tile: <b>"+Number(r.tileArea.toPrecision(6))+" sq ft</b><br>Tiles needed: <b>"+r.tiles+"</b><br>Boxes to buy: <b>"+r.boxes+"</b><br>Thinset (50 lb bags): <b>"+r.thinsetBags+"</b></p><p style=\\"font-size:14px\\">Buy the full boxes from the same batch — dye lots vary, and a box bought later almost never matches.</p>";'
     + 'res.innerHTML=html;}'
     + 'calcTileUI();',
   formulaH2: 'How do you calculate how many tiles you need?',

@@ -1,3 +1,4 @@
+import {math} from './finance.js';
 // ChatGPT plugin — "Late Payment Chaser" MCP server.
 // Streamable HTTP, JSON-RPC 2.0, stateless (no Mcp-Session-Id management).
 // Hand-rolled in plain JS: no npm SDK, no new dependencies.
@@ -75,11 +76,8 @@ function validDateStr(s) {
 // Cap check (page's uShowCap): rate*12 > cap warns the excess may not be
 // enforced; rate > 2%/mo warns it is unusual.
 function calculateFee(row, amount, daysOverdue, rate, flat, grace, method) {
-  const chargeable = Math.max(0, daysOverdue - grace);
-  const intDaily = amount * (rate / 100) * (chargeable / 30);
-  const monthsStarted = chargeable > 0 ? Math.ceil(chargeable / 30) : 0;
-  const intMonthly = amount * (rate / 100) * monthsStarted;
-  const flatFee = chargeable > 0 ? flat : 0;
+  const {chargeable,intDaily,monthsStarted,intMonthly,fee:flatFee}=math.late(amount,daysOverdue,rate,flat,grace);
+  amount=math.cents(amount)/100;
   const interest = method === 'monthly' ? intMonthly : intDaily;
   const lateCharges = interest + flatFee;
   const totalDue = amount + lateCharges;
@@ -472,7 +470,12 @@ export async function handleMcpRequest(request, method) {
         return rpcError(id, -32602, 'Invalid params: tools/call needs a tool name.', CORS);
       }
       const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
-      const out = callTool(params.name, args);
+      let out;
+      try { out = callTool(params.name, args); }
+      catch(err) {
+        if(!(err instanceof RangeError)) throw err;
+        out={error:'Numeric input or result is outside the supported range.'};
+      }
       if (out.error) return rpcError(id, -32602, out.error, CORS);
       return rpcResult(id, {
         content: [{ type: 'text', text: out.text }],

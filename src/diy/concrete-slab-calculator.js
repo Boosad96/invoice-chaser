@@ -12,7 +12,7 @@
 //              45 x 80 lb bags per cubic yard, 60 x 60 lb.
 //  cost      = bags x rough Nov 2026 US typical price: 80 lb $6.50,
 //              60 lb $4.60. Labelled rough on the page; never a quote.
-//  Check case 10x10x4 in, 10% waste: 33.33 cu ft, 36.66 with waste,
+//  Check case 10x10x4 in, 10% waste: 33.33 cu ft, 36.67 with waste,
 //  1.36 cu yd, 62 x 80 lb bags (82 x 60 lb), $403. Matches the
 //  independent worked examples in the sources below exactly.
 //  Past ~1 cu yd (45 x 80 lb bags) ready-mix is usually cheaper —
@@ -46,10 +46,10 @@ export function calcSlab(lengthFt, widthFt, thicknessIn, bagLb, wastePct) {
   if (len <= 0 || wid <= 0) return { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, bags80: 0, bags60: 0, bags: 0, cost: 0, shopping: [] };
   var area = len * wid;
   var cuFt = Math.round(area * thick / 12 * 100) / 100;
-  var cuFtWaste = Math.round(cuFt * (1 + waste / 100) * 100) / 100;
+  var cuFtWaste = Math.round(area * thick / 12 * (1 + waste / 100) * 100) / 100;
   var cuYd = Math.round(cuFtWaste / 27 * 100) / 100;
-  var bags80 = Math.ceil(cuFtWaste / 0.6 - 1e-9);
-  var bags60 = Math.ceil(cuFtWaste / 0.45 - 1e-9);
+  var bags80 = Math.ceil(area * thick / 12 * (1 + waste / 100) / 0.6 - 1e-9);
+  var bags60 = Math.ceil(area * thick / 12 * (1 + waste / 100) / 0.45 - 1e-9);
   var bags = bag === 60 ? bags60 : bags80;
   var price = bag === 60 ? 4.6 : 6.5;
   var cost = Math.round(bags * price);
@@ -96,15 +96,15 @@ export const slabPost = {
     + '<li><b>Volume.</b> Length × width × thickness, all in feet. Thickness in inches ÷ 12 first. 10 × 10 × (4 ÷ 12) = 33.33 cu ft.</li>'
     + '<li><b>Cubic yards.</b> Divide cubic feet by 27 — one cubic yard is 3 ft × 3 ft × 3 ft. 33.33 ÷ 27 = 1.23 cu yd.</li>'
     + '<li><b>Bags.</b> Divide cubic feet by the yield printed on the bag — 0.60 cu ft for an 80 lb bag, 0.45 cu ft for a 60 lb bag — and round up. 33.33 ÷ 0.60 = 55.6, so 56 bags of 80 lb mix, or 75 bags of 60 lb.</li>'
-    + '<li><b>Waste.</b> Add 10% for spills and an uneven base before dividing. 33.33 × 1.10 = 36.66 cu ft, so 62 bags of 80 lb or 82 of 60 lb. Buy the extra — an unopened bag goes back, a short pour does not.</li></ul>'
+    + '<li><b>Waste.</b> Add 10% for spills and an uneven base before dividing. (100 ÷ 3) × 1.10 = 36.67 cu ft, so 62 bags of 80 lb or 82 of 60 lb. Buy the extra — an unopened bag goes back, a short pour does not.</li></ul>'
     + '<p>Thickness: 4 in is standard for a patio, walkway or shed floor; 5–6 in for a driveway or anything a vehicle parks on. Pouring 6 in instead of 4 adds 50% more concrete to the same footprint.</p>',
   exampleH2: 'How many bags of concrete for a 10×10 slab?',
   workedExampleHtml: '<p>A 10×10 ft patio slab, 4 in thick, using 80 lb bags with a 10% waste allowance:</p><ul>'
     + '<li>Area: 10 × 10 = <b>100 sq ft</b></li>'
     + '<li>Volume: 100 × (4 ÷ 12) = <b>33.33 cu ft</b> = 1.23 cu yd</li>'
-    + '<li>With 10% waste: 33.33 × 1.10 = <b>36.66 cu ft</b> = 1.36 cu yd</li>'
-    + '<li>80 lb bags: 36.66 ÷ 0.60 = 61.1 → <b>62 bags</b></li>'
-    + '<li>60 lb bags: 36.66 ÷ 0.45 = 81.5 → <b>82 bags</b></li>'
+    + '<li>With 10% waste: (100 ÷ 3) × 1.10 = <b>36.67 cu ft</b> = 1.36 cu yd</li>'
+    + '<li>80 lb bags: 36.67 ÷ 0.60 = 61.1 → <b>62 bags</b></li>'
+    + '<li>60 lb bags: 36.67 ÷ 0.45 = 81.5 → <b>82 bags</b></li>'
     + '<li>Rough material cost: 62 bags × $6.50 = <b>$403</b></li></ul>'
     + '<p>Sixty-two bags weigh nearly 5,000 lb — a pallet and a half. Past about 45 bags of 80 lb mix (one cubic yard) a ready-mix truck is usually cheaper and far less work than mixing by hand.</p>',
   coverageH2: 'How many bags for common slab sizes?',
@@ -147,7 +147,7 @@ export const slabPost = {
   // calcSlab positionally (lengthFt, spacingFt, heightFt, style, gates)
   // and fails the deploy if any listed value differs.
   tests: [
-    { name: 'known check — 10×10, 4 in, 80 lb, 10% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 4, style: 80, gates: 10 }, expected: { area: 100, cuFt: 33.33, cuFtWaste: 36.66, cuYd: 1.36, bags80: 62, bags60: 82, bags: 62, cost: 403 } },
+    { name: 'known check — 10×10, 4 in, 80 lb, 10% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 4, style: 80, gates: 10 }, expected: { area: 100, cuFt: 33.33, cuFtWaste: 36.67, cuYd: 1.36, bags80: 62, bags60: 82, bags: 62, cost: 403 } },
     { name: '10×10, 4 in, 80 lb, no waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 4, style: 80, gates: 0 }, expected: { area: 100, cuFt: 33.33, cuYd: 1.23, bags80: 56, bags60: 75, bags: 56, cost: 364 } },
     { name: '12×12, 4 in, 80 lb, 10% waste', input: { lengthFt: 12, spacingFt: 12, heightFt: 4, style: 80, gates: 10 }, expected: { area: 144, cuFt: 48, cuYd: 1.96, bags80: 88, bags60: 118, cost: 572 } },
     { name: '20×20, 4 in, 80 lb, 10% waste', input: { lengthFt: 20, spacingFt: 20, heightFt: 4, style: 80, gates: 10 }, expected: { area: 400, cuFt: 133.33, cuYd: 5.43, bags80: 245, bags60: 326, cost: 1593 } },

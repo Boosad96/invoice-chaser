@@ -1,3 +1,5 @@
+import {guide} from './tool-guide.js';
+import {finance} from './finance.js';
 // Legacy tools and guides share the PayChaser shell.
 import { LLMS_ENTRIES } from './llms.js';
 import { layout, SITE_URL, esc } from './site.js';
@@ -26,13 +28,28 @@ export function templatesPage() {
     ],
   });
   return layout('Sample reminder templates', `
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sample reminder templates","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://paychaserhq.com/templates","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <h1>Sample reminder templates</h1>
+  <p class="lead">Copy a polite, firm or final reminder and replace the placeholders with your invoice details.</p>
   <p>These are the three editable Invoice Chaser reminders — a polite nudge at day 7, a firmer follow-up at day 14, and a final notice at day 30. They are free to copy, work for any freelancer or small business, and use placeholders for the client, amount, due date, payment link and business name.</p>
   <p>These are the three default templates every account starts with. You can rewrite all of them. Placeholders: <code>{{client}}</code>, <code>{{amount}}</code>, <code>{{due_date}}</code>, <code>{{pay_link}}</code>, <code>{{business_name}}</code>.</p>
   <p>Want the reasoning behind each one — when to send it and what to change? Read the <a href="/blog/invoice-reminder-templates">invoice reminder templates guide</a>, or browse all <a href="/blog">guides for getting paid</a>.</p>
   <div class="card"><h3>Day 7 — Polite nudge</h3><p><strong>Subject:</strong> Friendly reminder: invoice {{amount}} was due {{due_date}}</p><p>Hi {{client}},<br><br>Just a friendly nudge — invoice {{amount}} was due on {{due_date}} and we have not seen the payment yet.<br><br>If you have already paid, please ignore this message. Otherwise you can pay here:<br>{{pay_link}}<br><br>Thanks so much,<br>{{business_name}}</p></div>
   <div class="card"><h3>Day 14 — Firmer follow-up</h3><p><strong>Subject:</strong> Second reminder: invoice {{amount}} is now overdue</p><p>Hi {{client}},<br><br>This is a second reminder that invoice {{amount}}, due on {{due_date}}, is still unpaid.<br><br>Please arrange payment as soon as you can, or reply to this email if there is an issue with the invoice:<br>{{pay_link}}<br><br>Thanks,<br>{{business_name}}</p></div>
   <div class="card"><h3>Day 30 — Final notice</h3><p><strong>Subject:</strong> Final notice: invoice {{amount}} overdue since {{due_date}}</p><p>Hi {{client}},<br><br>This is a final notice for invoice {{amount}}, which was due on {{due_date}} and remains unpaid.<br><br>Please pay now or contact us urgently to agree a payment plan:<br>{{pay_link}}<br><br>{{business_name}}</p></div>
+  <script>
+  document.querySelectorAll('main .card').forEach(card=>{
+    const text=Array.from(card.querySelectorAll('p'),p=>p.innerText).join('\\n\\n');
+    const button=document.createElement('button');
+    button.className='btn';
+    button.textContent='Copy '+card.querySelector('h3').textContent;
+    button.onclick=async()=>{
+      try{await navigator.clipboard.writeText(text);button.textContent='Copied';}
+      catch{button.textContent='Select and copy the text above';}
+    };
+    card.append(button);
+  });
+  </script>
   <h2>When to send each template</h2>
   <p><strong>Day 7 — polite nudge.</strong> Send it a week after the due date. Assume the payment was forgotten, not refused: most late payments are an invoice that slipped down the client's inbox. Keep it short, friendly, and give the payment link.</p>
   <p><strong>Day 14 — firmer follow-up.</strong> Two weeks overdue is no longer a slip. State plainly that the invoice is overdue, ask for payment or a reply, and invite the client to flag any problem with the invoice now rather than later.</p>
@@ -216,7 +233,7 @@ export function articleLateFee() {
 export function reminderEmailGeneratorPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser Reminder Email Generator',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -225,8 +242,8 @@ export function reminderEmailGeneratorPage() {
     description: 'Generate a polite day 7, firmer day 14 or final day 30 invoice reminder email in seconds. Free, no sign-up, runs in your browser.',
   });
   const body = '<section class="hero"><p class="eyebrow">Free tool</p><h1>Invoice reminder email generator</h1>'
-    + '<div class="note"><b>Quick answer:</b> Send three reminders: a polite nudge 7 days after the due date, a firmer follow-up at day 14, and a final notice at day 30. Each one states the invoice number, amount, due date and one payment link. Fill in the details below, pick a day, and copy the ready-to-send email.</div>'
-    + '<p style="font-size:19px">Fill in the invoice, pick day 7, 14 or 30, and get a ready-to-send reminder email. Free, no sign-up, nothing leaves your browser.</p></section>'
+
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/reminder-email-generator'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + '<label>Your business name<br><input id="g-biz" type="text" placeholder="e.g. Abhi Designs" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Client name<br><input id="g-client" type="text" placeholder="e.g. Priya Sharma" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
@@ -243,6 +260,7 @@ export function reminderEmailGeneratorPage() {
     + '<p><button class="btn" onclick="copyEmail()">Copy email</button> <button class="btn" onclick="copySubject()">Copy subject</button></p>'
     + '<p id="g-copied" style="color:#0b6b5e"></p>'
     + '</div>'
+    + guide('/reminder-email-generator')
     + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Need the invoice itself first? Use the <a href="/invoice-template">free invoice template</a>. Charging a late fee? Work it out with the <a href="/late-fee-calculator">free late fee calculator</a>. Prefer copy-paste text? See the <a href="/invoice-reminder-email-template">invoice reminder email templates</a>.</p></section>'
     + '<section><h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This generator writes the email; you copy it and send it. Automatic delivery is paused in Invoice Chaser.</p><h2>Frequently asked questions</h2><h3>Should I send a reminder before the due date?</h3><p>A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30.</p><h3>What if the client replies to my reminder?</h3><p>Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email.</p><h3>How many reminders should I send?</h3><p>Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot.</p><h3>Does this tool send the email for me?</h3><p>No. It generates the text for you to copy into your own mail app. Automatic delivery is paused in Invoice Chaser.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I send a reminder before the due date?","acceptedAnswer":{"@type":"Answer","text":"A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30."}},{"@type":"Question","name":"What if the client replies to my reminder?","acceptedAnswer":{"@type":"Answer","text":"Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email."}},{"@type":"Question","name":"How many reminders should I send?","acceptedAnswer":{"@type":"Answer","text":"Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot."}},{"@type":"Question","name":"Does this tool send the email for me?","acceptedAnswer":{"@type":"Answer","text":"No. It generates the text for you to copy into your own mail app. Automatic delivery is paused in Invoice Chaser."}}]}</script></section>'
     + '<script>'
@@ -275,8 +293,8 @@ export function reminderEmailGeneratorPage() {
 export function invoiceTemplatePage() {
   const body = '<style>@media print{header,footer,.no-print{display:none !important}main{padding:0}.inv{border:none;box-shadow:none}}</style>'
     + '<section class="hero no-print"><p class="eyebrow">Free tool</p><h1>Free invoice template</h1>'
-    + '<div class="note"><b>Quick answer:</b> A good invoice needs five things: your business name and contact, the client\'s name and contact, an invoice number, issue and due dates, and itemised work with quantities and rates. Add your payment details and one clear way to pay. Fill in the form below and print it to PDF or download it — free, no sign-up.</div>'
-    + '<p style="font-size:19px">Fill it in below, then print it to PDF or download it as a file. Free, no sign-up, nothing leaves your browser.</p></section>'
+
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/invoice-template'].short) + '</p></section>'
     + '<section class="no-print"><div class="card" style="max-width:720px">'
     + '<label>Your business name<br><input id="t-biz" type="text" placeholder="e.g. Abhi Designs" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Your address / contact<br><input id="t-bizaddr" type="text" placeholder="e.g. Baharampur, West Bengal · you@example.com" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
@@ -293,11 +311,12 @@ export function invoiceTemplatePage() {
     + '<p><button class="btn" onclick="window.print()">Print / Save as PDF</button> <button class="btn" onclick="downloadInvoice()">Download as file</button></p>'
     + '</div></section>'
     + '<section><div class="card inv" id="t-preview" style="max-width:720px"></div>'
+    + guide('/invoice-template')
     + '<p class="no-print" style="margin-top:16px">Invoice sent? If it goes unpaid, generate the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a> — or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>.</p></section>'
     + '<section><h2>What a good invoice includes</h2><p>A good invoice has five things: your business name and contact, the client name and contact, an invoice number, issue and due dates, and itemised work with quantities and rates. Add your payment details and one clear instruction for how to pay: bank transfer, payment link, or both. The template above builds all of this in your browser; print it to PDF or download it as a file.</p><p>Two additions prevent most late payments. First, payment terms on the invoice itself: a due date and, if you charge them, a late-fee clause. Work out the fee with the <a href="/late-fee-calculator">free late fee calculator</a> and paste the clause into your terms. Second, a payment link: invoices with one link get paid faster than invoices that ask the client to work out how to pay. If the invoice still goes unpaid, generate the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a>.</p><h2>Frequently asked questions</h2><h3>Do I need to register a business to use this invoice?</h3><p>No. Freelancers and sole traders can invoice under their own name. Tax registration rules, such as GST or VAT, depend on where you are and how much you earn, so check your local rules.</p><h3>What payment terms should I put on my invoice?</h3><p>Net 14 or Net 30 are the most common. Shorter terms get you paid sooner. Whatever you choose, print the due date on the invoice, not just the term.</p><h3>Should I include a late fee clause?</h3><p>Yes, if you intend to charge one. A late fee can usually only be enforced if it was in your agreed terms before the work started. Add the clause now, not after the invoice is already late.</p><h3>Can I use this template for tax invoices?</h3><p>It covers the standard fields, but tax invoices have specific requirements that vary by country. Check what your tax authority requires before relying on it for a tax invoice.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to register a business to use this invoice?","acceptedAnswer":{"@type":"Answer","text":"No. Freelancers and sole traders can invoice under their own name. Tax registration rules, such as GST or VAT, depend on where you are and how much you earn, so check your local rules."}},{"@type":"Question","name":"What payment terms should I put on my invoice?","acceptedAnswer":{"@type":"Answer","text":"Net 14 or Net 30 are the most common. Shorter terms get you paid sooner. Whatever you choose, print the due date on the invoice, not just the term."}},{"@type":"Question","name":"Should I include a late fee clause?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you intend to charge one. A late fee can usually only be enforced if it was in your agreed terms before the work started. Add the clause now, not after the invoice is already late."}},{"@type":"Question","name":"Can I use this template for tax invoices?","acceptedAnswer":{"@type":"Answer","text":"It covers the standard fields, but tax invoices have specific requirements that vary by country. Check what your tax authority requires before relying on it for a tax invoice."}}]}</script></section>'
     + '<section><h2>Related free tools</h2><p>If the invoice goes unpaid, work out the charge with the <a href="/us-late-fee-calculator">US late fee calculator</a> (with state caps) or the <a href="/late-fee-calculator">late fee calculator</a>, then send the follow-up with the <a href="/reminder-email-generator">reminder email generator</a> or the ready-made <a href="/invoice-reminder-email-template">reminder email templates</a>. Planning the money? Try the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a>.</p></section>'
-    + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Invoice Chaser Invoice Template","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://paychaserhq.com/invoice-template","description":"Free invoice template for freelancers: build an invoice with live preview, print to PDF or download.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>'
-    + '<script>'
+    + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Invoice Chaser Invoice Template","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://paychaserhq.com/invoice-template","description":"Free invoice template for freelancers: build an invoice with live preview, print to PDF or download.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
     + 'function addRow(d,q,r){var tb=document.getElementById("t-items");var tr=document.createElement("tr");'
     + 'tr.innerHTML="<td><input aria-label=\\"Item description\\" class=\\"it-desc\\" type=\\"text\\" placeholder=\\"Work done\\" value=\\""+(d||"")+"\\" style=\\"width:100%;padding:8px\\"></td>"'
@@ -307,10 +326,10 @@ export function invoiceTemplatePage() {
     + 'tb.appendChild(tr);tr.querySelectorAll("input").forEach(function(el){el.addEventListener("input",recalc);});recalc();}'
     + 'function money(n){var c=document.getElementById("t-cur").value;return c+Number(n).toFixed(2);}'
     + 'function recalc(){var rows=document.querySelectorAll("#t-items tr");var sub=0,itemsHtml="";'
-    + 'for(var i=1;i<rows.length;i++){var d=rows[i].querySelector(".it-desc").value;var q=parseFloat(rows[i].querySelector(".it-qty").value)||0;var r=parseFloat(rows[i].querySelector(".it-rate").value)||0;var a=q*r;sub+=a;'
+    + 'for(var i=1;i<rows.length;i++){var d=rows[i].querySelector(".it-desc").value;var q=parseFloat(rows[i].querySelector(".it-qty").value)||0;var r=parseFloat(rows[i].querySelector(".it-rate").value)||0;if(q<0||r<0||q>1e12||r>1e12||q*r>1e12){document.getElementById("t-preview").textContent="Check line amounts and quantities.";return;}r=pc.cents(r)/100;var a=pc.line(q,r)/100;sub+=a;'
     + 'rows[i].querySelector(".it-amt").textContent=money(a);'
     + 'itemsHtml+="<tr><td style=\\"padding:8px;border-top:1px solid #e5e8ec\\">"+escHtml(d)+"</td><td style=\\"padding:8px;border-top:1px solid #e5e8ec\\">"+q+"</td><td style=\\"padding:8px;border-top:1px solid #e5e8ec\\">"+money(r)+"</td><td style=\\"padding:8px;border-top:1px solid #e5e8ec\\">"+money(a)+"</td></tr>";}'
-    + 'var tax=parseFloat(document.getElementById("t-tax").value)||0;var taxAmt=sub*tax/100;var total=sub+taxAmt;'
+    + 'var tax=parseFloat(document.getElementById("t-tax").value)||0;if(tax<0||tax>100||sub>1e12){document.getElementById("t-preview").textContent="Check the tax percentage and subtotal.";return;}var taxAmt=pc.portion(pc.cents(sub),tax)/100;var total=sub+taxAmt;'
     + 'var p=document.getElementById("t-preview");'
     + 'p.innerHTML="<h2 style=\\"margin-top:0\\">INVOICE</h2><p><b>"+escHtml(document.getElementById("t-biz").value||"Your Business")+"</b><br>"+escHtml(document.getElementById("t-bizaddr").value)+"</p>"'
     + '+ "<p>Bill to:<br><b>"+escHtml(document.getElementById("t-client").value||"Client")+"</b><br>"+escHtml(document.getElementById("t-clientaddr").value)+"</p>"'
@@ -333,7 +352,7 @@ export function invoiceTemplatePage() {
 export function lateFeeCalculatorPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser Late Fee Calculator',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -342,7 +361,7 @@ export function lateFeeCalculatorPage() {
     description: 'Work out the late fee on an overdue invoice: enter the amount, due date and your rate to see the fee and total now due. Free, no sign-up.',
   });
   const body = '<section class="hero"><p class="eyebrow">Free tool</p><h1>Late fee calculator</h1>'
-    + '<p style="font-size:19px">Work out what a late-paying client owes. Enter the invoice amount, due date and your late-fee terms — free, no sign-up, nothing leaves your browser.</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/late-fee-calculator'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + '<label>Invoice amount<br><span style="display:flex;gap:8px"><select id="l-cur" aria-label="Currency" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
     + '<input id="l-amt" aria-label="Invoice amount" type="number" min="0" placeholder="e.g. 2500" style="flex:1;padding:10px;margin:0"></span></label>'
@@ -356,19 +375,20 @@ export function lateFeeCalculatorPage() {
     + '<p><button class="btn" onclick="copyClause()">Copy clause</button> <span id="l-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This calculator does the arithmetic only — it is not legal or financial advice. A late fee can usually only be charged if it was in your agreed terms before the work started, and many places cap the rate, so check the limits where you and your client are.</p>'
     + '</div>'
+    + guide('/late-fee-calculator')
     + '<p style="margin-top:16px">Fee worked out? Send the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a>, or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Charging a US client? Use the <a href="/us-late-fee-calculator">US late fee calculator with state caps and a built-in reminder email</a>.</p></section>'
     + '<section><h2>How a late fee is calculated</h2><p>Most freelance late fees have two parts: a monthly percentage on the unpaid balance and, sometimes, a flat fee for being late at all. This calculator charges the monthly rate pro-rated by day: a $2,000 invoice at 1.5% a month that is 45 days late accrues $45 in interest. The flat fee is added once, only if the invoice is past its grace period. Interest here is simple, never compounded: it is always charged on the original invoice amount, never on earlier fees.</p><p>The most common small-business term is 1.5% a month, about 18% a year, often with a flat $25 to $50 on top. Whatever you choose, it only works if it was in your agreed terms before the work started. A fee invented after the invoice is already late usually creates a dispute about the fee instead of payment of the invoice. Caps and statutory interest rules vary by country and, in the US, by state, so check the limits where you and your client are.</p><h2>Frequently asked questions</h2><h3>What is a standard late fee for a freelancer?</h3><p>1.5% per month is the most common term, often with a flat fee of $25 to $50 on top. Some contracts use 1% a month. Higher rates risk being unenforceable where caps apply.</p><h3>Can I charge a late fee if it was not in my terms?</h3><p>Usually not as a contract fee. If your terms said nothing about late fees, ask for payment first and add the term to your next invoice. Some places give statutory interest by law even without a term, so check the rules where you are.</p><h3>Does the late fee compound?</h3><p>In this calculator, no. Interest is simple and always calculated on the original invoice amount. If your contract says interest compounds, the real figure will be higher.</p><h3>What if the client pays part of the invoice?</h3><p>This calculator assumes the whole invoice is unpaid. For a partial payment, enter the remaining balance as the invoice amount to work out the fee on what is still owed.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a standard late fee for a freelancer?","acceptedAnswer":{"@type":"Answer","text":"1.5% per month is the most common term, often with a flat fee of $25 to $50 on top. Some contracts use 1% a month. Higher rates risk being unenforceable where caps apply."}},{"@type":"Question","name":"Can I charge a late fee if it was not in my terms?","acceptedAnswer":{"@type":"Answer","text":"Usually not as a contract fee. If your terms said nothing about late fees, ask for payment first and add the term to your next invoice. Some places give statutory interest by law even without a term, so check the rules where you are."}},{"@type":"Question","name":"Does the late fee compound?","acceptedAnswer":{"@type":"Answer","text":"In this calculator, no. Interest is simple and always calculated on the original invoice amount. If your contract says interest compounds, the real figure will be higher."}},{"@type":"Question","name":"What if the client pays part of the invoice?","acceptedAnswer":{"@type":"Answer","text":"This calculator assumes the whole invoice is unpaid. For a partial payment, enter the remaining balance as the invoice amount to work out the fee on what is still owed."}}]}</script></section>'
-    + '<script>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'function lnum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
     + 'function lmoney(n){var c=document.getElementById("l-cur").value;return c+Number(n).toFixed(2);}'
     + 'function calcLate(){'
     + 'var amt=lnum("l-amt",0);var rate=lnum("l-rate",1.5);var flat=lnum("l-flat",0);var grace=Math.max(0,Math.floor(lnum("l-grace",0)));'
     + 'var dueStr=document.getElementById("l-due").value;var res=document.getElementById("l-results");'
-    + 'if(!amt||!dueStr){res.innerHTML="<p>Enter an invoice amount and a due date to calculate.</p>";return;}'
+    + 'if(amt<=0||amt>1e12||rate<0||rate>100||flat<0||flat>1e12||!dueStr){res.innerHTML="<p>Check the amount, due date and fees. Use a monthly rate from 0 to 100%.</p>";return;}'
     + 'var due=new Date(dueStr+"T00:00:00Z");var today=new Date();today.setUTCHours(0,0,0,0);'
     + 'var daysOver=Math.floor((today-due)/86400000);'
-    + 'var chargeable=Math.max(0,daysOver-grace);'
-    + 'var interest=amt*(rate/100)*(chargeable/30);var fee=chargeable>0?flat:0;var total=amt+interest+fee;'
+    + 'amt=pc.cents(amt)/100;var {chargeable,intDaily,intMonthly,monthsStarted,fee}=pc.late(amt,daysOver,rate,flat,grace);'
+    + 'var interest=intDaily;var total=amt+interest+fee;'
     + 'var html="<p>Days overdue: <b>"+daysOver+"</b><br>Chargeable days (after "+grace+" grace day(s)): <b>"+chargeable+"</b><br>Interest at "+rate+"% per month, pro-rated daily: <b>"+lmoney(interest)+"</b><br>Flat late fee: <b>"+lmoney(fee)+"</b><br>Total late charges: <b>"+lmoney(interest+fee)+"</b><br><b>Total now due: "+lmoney(total)+"</b></p>";'
     + 'if(daysOver<=0){html="<p>This invoice is not overdue yet — it is due on "+dueStr+".</p>"+html;}'
     + 'res.innerHTML=html;'
@@ -516,7 +536,7 @@ function stateNameCell(s) {
 export function usLateFeeCalculatorPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser US Late Fee Calculator',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -529,7 +549,7 @@ export function usLateFeeCalculatorPage() {
     '@type': 'FAQPage',
     mainEntity: [
       { '@type': 'Question', name: 'Can I charge a late fee on an overdue invoice in the US?', acceptedAnswer: { '@type': 'Answer', text: 'Usually yes, if the late fee was in your agreed payment terms before the work started. A fee invented after the invoice is already late is hard to enforce. Some states also give statutory interest by law even without a term — check your state in the table below.' } },
-      { '@type': 'Question', name: 'What is a normal late fee for a freelancer in the US?', acceptedAnswer: { '@type': 'Answer', text: '1% to 2% per month is the normal range, with 1.5% a month the most common term, often with a flat $25 to $50 fee on top. Above 2% a month is unusual and may not be enforceable in states with caps.' } },
+      { '@type': 'Question', name: 'What is a normal late fee for a freelancer in the US?', acceptedAnswer: { '@type': 'Answer', text: 'The calculator starts at 1.5% a month as an example. Use only a rate allowed by the agreement and applicable law. Check your state rules before billing.' } },
       { '@type': 'Question', name: 'How is the late fee calculated — pro-rated or per month?', acceptedAnswer: { '@type': 'Answer', text: 'Both methods exist. Pro-rated daily divides the monthly rate by 30 and charges for each day late. Per month started charges a full month for any part of a month — a $2,400 invoice at 1.5% a month that is 40 days late costs $48 pro-rated but $72 per month started. Your contract should say which one applies; this calculator shows both.' } },
       { '@type': 'Question', name: 'What is my state\'s late fee cap?', acceptedAnswer: { '@type': 'Answer', text: 'Caps vary by state and many states have no late-fee-specific cap — the contract rate governs, subject to general interest limits. Pick your state in the calculator above to see its cap and statutory rate, or read the full state table below.' } },
       { '@type': 'Question', name: 'Does the late fee compound?', acceptedAnswer: { '@type': 'Answer', text: 'In this calculator, no. Interest is simple and always calculated on the original invoice amount, never on earlier fees. If your contract says interest compounds, the real figure will be higher.' } },
@@ -543,8 +563,8 @@ export function usLateFeeCalculatorPage() {
     ? '<tr><td colspan="5">State caps are being verified against official sources and will appear here shortly.</td></tr>'
     : US_STATE_CAPS.map((s) => '<tr><td>' + stateNameCell(s) + '</td><td>' + (s.cap == null ? '—' : s.cap + '%/yr') + '</td><td>' + (s.statutory == null ? '—' : s.statutory + '%/yr') + '</td><td>' + s.note + (s.status !== 'verified' ? ' <i>(' + s.status + ')</i>' : '') + '</td>' + statuteCell(s.code) + '</tr>').join('');
   const body = '<section class="hero"><p class="eyebrow">Free tool · United States</p><h1>Late fee calculator (US)</h1>'
-    + '<div class="note"><b>Quick answer:</b> A US freelancer can usually charge 1% to 2% per month on an overdue invoice — 1.5% a month is the most common term — but only if the fee was in the agreed payment terms before the work started. This calculator works out the fee, checks your state\'s cap, and copies a late-fee clause for your terms.</div>'
-    + '<p style="font-size:19px">Enter your invoice below to work out the fee, check your state\'s cap, copy a late-fee clause and generate the reminder email. No sign-up, nothing leaves your browser.</p></section>'
+
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/us-late-fee-calculator'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + '<label>Invoice amount (USD)<br><input id="u-amt" type="number" min="0" placeholder="e.g. 2400" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Due date<br><input id="u-due" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
@@ -566,10 +586,10 @@ export function usLateFeeCalculatorPage() {
     + '<p><button class="btn" onclick="copyEmailUS()">Copy email</button> <span id="u-ecopied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This calculator does the arithmetic only — it is not legal or financial advice. A late fee can usually only be charged if it was in your agreed terms before the work started, and many states cap the rate, so check the table below for where you and your client are.</p>'
     + '</div>'
+    + guide('/us-late-fee-calculator')
     + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Prefer the plain calculator without state caps? Use the <a href="/late-fee-calculator">free late fee calculator</a>.</p></section>'
-    + '<section><h2>How to use this calculator</h2><ol><li><strong>Enter the invoice amount and due date.</strong> Type in the unpaid invoice amount in USD and the date it was due.</li><li><strong>Set your late fee rate.</strong> 1.5% a month is the usual term — plus any flat fee and grace days from your payment terms.</li><li><strong>Pick your state to check the cap.</strong> Choose your state to see its maximum contract rate and statutory rate, and whether your rate is above the cap.</li><li><strong>Calculate, copy the clause and generate the email.</strong> Calculate the fee, copy the late-fee clause into your payment terms, and generate the reminder email to send to the client.</li></ol></section>'
     + '<section><h2>How a late fee is calculated</h2><p>Most US freelance late fees have two parts: a monthly percentage on the unpaid balance and, sometimes, a flat fee for being late at all. This calculator shows both common methods. Pro-rated daily divides the monthly rate by 30 and charges for each day late: a $2,400 invoice at 1.5% a month that is 40 days late accrues $48. Per month started charges a full month for any part of a month, so the same invoice costs $72 — that is the method BillGrid uses in its worked example. Interest here is simple, never compounded: it is always charged on the original invoice amount, never on earlier fees. The flat fee is added once, only if the invoice is past its grace period.</p><p>The most common small-business term is 1.5% a month, about 18% a year, often with a flat $25 to $50 on top. Whatever you choose, it only works if it was in your agreed terms before the work started. A fee invented after the invoice is already late usually creates a dispute about the fee instead of payment of the invoice. Caps and statutory interest rules vary by state — pick your state above to check yours.</p>'
-    + '<h2>Late fee rules in the most-searched states</h2><p><strong>Florida:</strong> no cap on a flat late fee, and interest is capped at 18% a year (25% is the criminal threshold on loans over $500,000); a 5% delinquency charge is allowed on commercial installment contracts. <strong>Georgia:</strong> up to 1.5% a month (18% a year) on commercial-account balances 30+ days overdue. <strong>Indiana:</strong> no late-fee cap — the interest caps there cover consumer credit only, so a business invoice rate is governed by the contract. Every other state is in the table below, with its cap, statutory rate and what it means.</p>'
+    + '<h2>Examples of state late fee rules</h2><p><strong>Florida:</strong> no cap on a flat late fee, and interest is capped at 18% a year (25% is the criminal threshold on loans over $500,000); a 5% delinquency charge is allowed on commercial installment contracts. <strong>Georgia:</strong> up to 1.5% a month (18% a year) on commercial-account balances 30+ days overdue. <strong>Indiana:</strong> no late-fee cap — the interest caps there cover consumer credit only, so a business invoice rate is governed by the contract. Every other state is in the table below, with its cap, statutory rate and what it means.</p>'
     + '<h2>Late fee guides by state</h2><p>Eight states have a full late-fee guide on this site — the exact cap or rate, the statute it comes from, and a worked example. Every other state is in the table below.</p><ul>'
     + '<li><a href="/diy/late-fees-virginia">Virginia</a> — the 5% one-time late charge, 6% open-account interest from day 61, and the 7-day grace rule</li>'
     + '<li><a href="/diy/late-fees-new-jersey">New Jersey</a> — no flat-fee cap, the 16% loan-interest ceiling, and 6% if the contract is silent</li>'
@@ -583,8 +603,8 @@ export function usLateFeeCalculatorPage() {
     + '<h2>Late fee caps by state</h2><p>US states set their own limits. Some cap the contract rate itself; others only set a statutory rate that applies when no rate was agreed, and a few have no specific late-fee cap at all — then the contract rate governs, subject to general interest limits. “—” in the contract-rate column means the state sets no ceiling on business invoices; “—” in the statutory column means no fixed rate exists (Delaware uses a floating formula; Maine has no automatic rate). State caps last checked 6 November 2026.</p>'
     + '<div style="overflow-x:auto"><table><thead><tr><th>State</th><th>Max contract rate</th><th>Statutory rate (no term agreed)</th><th>What it means</th><th>Statute</th></tr></thead><tbody>' + capRows + '</tbody></table></div>'
     + '<p style="font-size:14px;color:#555">Sources: every figure in this table is tied to its statute in the Statute column — the eight states with a guide link to the statute text or the guide, and the rest link to the <a href="https://www.law.cornell.edu/states">Cornell LII state-law pages</a> for that state\'s code. Figures are for commercial, non-consumer debts; consumer debts and loans often have different caps. In most states the figure shown is a cap on agreed interest, not a cap on a late fee itself — a late fee must be a reasonable estimate of loss, not a penalty. This table is general information, not legal advice — check your state\'s current statute before relying on a figure.</p>'
-    + '<h2>Frequently asked questions</h2><h3>Can I charge a late fee on an overdue invoice in the US?</h3><p>Usually yes, if the late fee was in your agreed payment terms before the work started. A fee invented after the invoice is already late is hard to enforce. Some states also give statutory interest by law even without a term — check your state in the table above.</p><h3>What is a normal late fee for a freelancer in the US?</h3><p>1% to 2% per month is the normal range, with 1.5% a month the most common term, often with a flat $25 to $50 fee on top. Above 2% a month is unusual and may not be enforceable in states with caps.</p><h3>How is the late fee calculated — pro-rated or per month?</h3><p>Both methods exist. Pro-rated daily divides the monthly rate by 30 and charges for each day late. Per month started charges a full month for any part of a month — a $2,400 invoice at 1.5% a month that is 40 days late costs $48 pro-rated but $72 per month started. Your contract should say which one applies; this calculator shows both.</p><h3>What is my state\'s late fee cap?</h3><p>Caps vary by state and many states have no late-fee-specific cap — the contract rate governs, subject to general interest limits. Pick your state in the calculator above to see its cap and statutory rate, or read the full state table above.</p><h3>Does the late fee compound?</h3><p>In this calculator, no. Interest is simple and always calculated on the original invoice amount. If your contract says interest compounds, the real figure will be higher.</p><h3>What if the client pays part of the invoice?</h3><p>This calculator assumes the whole invoice is unpaid. For a partial payment, enter the remaining balance as the invoice amount to work out the fee on what is still owed.</p><h3>Can I charge a late fee if my contract says nothing about one?</h3><p>Some states give statutory interest by law even without an agreed term — check your state in the table above. But a late fee agreed with the client in advance is far easier to enforce than one invented after the invoice is already late.</p><h3>What is a grace period?</h3><p>The days after the due date before the late fee starts. With a 5-day grace period, an invoice 3 days late accrues no fee; on day 6 the fee starts. Grace days are optional in this calculator and default to 0.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Planning ahead? Run the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a> to see the next quarter, budget with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
-    + '<script>'
+    + '<h2>Frequently asked questions</h2>' + renderAnswers(faqJsonld) + '<script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Planning ahead? Run the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a> to see the next quarter, budget with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'var US_CAPS=' + JSON.stringify(US_STATE_CAPS) + ';'
     + 'function unum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
     + 'function umoney(n){return "$"+Number(n).toFixed(2);}'
@@ -600,14 +620,10 @@ export function usLateFeeCalculatorPage() {
     + 'var amt=unum("u-amt",0);var rate=unum("u-rate",1.5);var flat=unum("u-flat",0);var grace=Math.max(0,Math.floor(unum("u-grace",0)));'
     + 'var dueStr=document.getElementById("u-due").value;var res=document.getElementById("u-results");'
     + 'uShowCap();'
-    + 'if(!amt||!dueStr){res.innerHTML="<p>Enter an invoice amount and a due date to calculate.</p>";return;}'
+    + 'if(amt<=0||amt>1e12||rate<0||rate>100||flat<0||flat>1e12||!dueStr){res.innerHTML="<p>Check the amount, due date and fees. Use a monthly rate from 0 to 100%.</p>";return;}'
     + 'var due=new Date(dueStr+"T00:00:00Z");var today=new Date();today.setUTCHours(0,0,0,0);'
     + 'var daysOver=Math.floor((today-due)/86400000);'
-    + 'var chargeable=Math.max(0,daysOver-grace);'
-    + 'var intDaily=amt*(rate/100)*(chargeable/30);'
-    + 'var monthsStarted=chargeable>0?Math.ceil(chargeable/30):0;'
-    + 'var intMonthly=amt*(rate/100)*monthsStarted;'
-    + 'var fee=chargeable>0?flat:0;'
+    + 'amt=pc.cents(amt)/100;var {chargeable,intDaily,intMonthly,monthsStarted,fee}=pc.late(amt,daysOver,rate,flat,grace);'
     + 'var method=document.getElementById("u-method").value;'
     + 'var interest=method==="monthly"?intMonthly:intDaily;'
     + 'var total=amt+interest+fee;'
@@ -618,7 +634,7 @@ export function usLateFeeCalculatorPage() {
     + 'var clause="Payment due within 30 days of the invoice date. Invoices unpaid after the due date incur a late fee of "+rate+"% per month ("+methodText+")"+(flat>0?(" plus a flat fee of "+umoney(flat)):"")+" after a grace period of "+grace+" day(s).";'
     + 'document.getElementById("u-clause").value=clause;document.getElementById("u-copied").textContent="";}'
     + 'function copyClauseUS(){var el=document.getElementById("u-clause");el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("u-copied").textContent="Clause copied — paste it into your payment terms.";}'
-    + 'function genReminderUS(){'
+    + 'function genReminderUS(){calcLateUS();'
     + 'var amt=unum("u-amt",0);var dueStr=document.getElementById("u-due").value;var inv=document.getElementById("u-inv").value||"[invoice number]";'
     + 'var stage=document.getElementById("u-stage").value;var res=document.getElementById("u-results").innerText||"";'
     + 'var totalLine="";var m=res.match(/Total now due: \\$[0-9,.]+/);if(m){totalLine=m[0]+". ";}'
@@ -642,7 +658,7 @@ export function usLateFeeCalculatorPage() {
 export function invoiceReminderEmailTemplatePage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser Invoice Reminder Email Templates',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -665,7 +681,7 @@ export function invoiceReminderEmailTemplatePage() {
   });
   const tpl = (n, title, subject, body) => '<div class="card"><h3>' + n + '. ' + title + '</h3><p><strong>Subject:</strong> ' + subject + '</p><p id="tpl-' + n + '">' + body + '</p><p><button class="btn ghost" onclick="copyTpl(\'tpl-' + n + '\')">Copy template ' + n + '</button></p></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · Templates + generator</p><h1>Invoice reminder email templates</h1>'
-    + '<p style="font-size:19px">An invoice reminder email should state the invoice number, amount and due date, and give one clear action — a single payment link. These 9 free templates cover every stage, from a friendly heads-up before the due date to a final notice at day 30, plus a formal letter sample. Fill in your invoice details and copy, or generate one instantly — no sign-up, nothing leaves your browser.</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/invoice-reminder-email-template'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
     + '<label>Your business name<br><input id="t-biz" type="text" placeholder="e.g. Abhi Designs" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Client name<br><input id="t-client" type="text" placeholder="e.g. Priya Sharma" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
@@ -686,8 +702,8 @@ export function invoiceReminderEmailTemplatePage() {
     + '<label>Your reminder letter — copy and send or print<br><textarea id="t-letter" rows="14" readonly style="width:100%;padding:10px;margin:6px 0 12px;background:#f4f6f8"></textarea></label>'
     + '<p><button class="btn" onclick="copyTplField(\'t-letter\',\'Letter copied — paste it into your document and print.\')">Copy letter</button></p>'
     + '</div>'
+    + guide('/invoice-reminder-email-template')
     + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>.</p></section>'
-    + '<section><h2>How to use these templates</h2><ol><li><strong>Fill in your invoice details.</strong> Enter your business name, the client name, invoice number, amount, due date and payment link.</li><li><strong>Pick the stage.</strong> Choose before the due date, day 7 polite, day 14 firmer, or day 30 final — or copy any of the 9 templates below.</li><li><strong>Copy the email and subject.</strong> Copy the generated email and subject line, check the amount and date, then paste them into your mail app.</li><li><strong>Send it and stop when paid.</strong> Send the reminder. When the client pays, mark the invoice paid so no further reminders go out.</li></ol></section>'
     + '<section><h2>The templates</h2><p>Placeholders: <code>{{client}}</code> is the client name, <code>{{invoice_number}}</code> is the invoice number, <code>{{amount}}</code> is the invoice amount, <code>{{due_date}}</code> is the original due date, <code>{{pay_link}}</code> is your payment link, <code>{{business_name}}</code> is your business name, <code>{{late_fee}}</code> is the late fee, <code>{{total_due}}</code> is the total now due. Replace every placeholder before sending — a reminder with the wrong amount destroys your credibility for the whole chase.</p><p id="t-tpl-copied" style="color:#0b6b5e"></p>'
     + tpl(1, 'Before the due date — friendly heads-up', 'Heads-up: invoice {{invoice_number}} for {{amount}} due {{due_date}}', 'Hi {{client}},<br><br>Just a quick heads-up that invoice {{invoice_number}} for {{amount}} is due on {{due_date}}.<br><br>You can pay here: {{pay_link}}<br><br>Thanks so much,<br>{{business_name}}')
     + tpl(2, 'Day 7 — polite nudge', 'Friendly reminder: invoice {{invoice_number}} for {{amount}} due {{due_date}}', 'Hi {{client}},<br><br>Just a friendly reminder that invoice {{invoice_number}} for {{amount}} was due on {{due_date}}.<br><br>If you have already sent payment, please ignore this note — and thank you. If not, you can settle it here: {{pay_link}}<br><br>Thanks so much,<br>{{business_name}}')
@@ -702,7 +718,7 @@ export function invoiceReminderEmailTemplatePage() {
     + '<div class="card" id="tpl-letter"><p>{{business_name}}<br>[Your address]<br>[City, State ZIP]<br>[Email] | [Phone]</p><p>[Date]</p><p>{{client}}<br>[Client address]</p><p><strong>Re: Overdue invoice {{invoice_number}} — {{amount}} due {{due_date}}</strong></p><p>Dear {{client}},</p><p>I am writing about invoice {{invoice_number}} for {{amount}}, which was due on {{due_date}} and remains unpaid. Under our payment terms a late fee of {{late_fee}} applies, bringing the total now due to {{total_due}}.</p><p>Please arrange payment in full within 14 days of this letter. If payment has already been sent, please disregard this letter and accept my thanks.</p><p>If there is a problem with the invoice, please contact me straight away so we can resolve it.</p><p>Yours sincerely,<br><br>[Your name]<br>{{business_name}} | [Phone] | [Email]</p><p><button class="btn ghost" onclick="copyTpl(\'tpl-letter\')">Copy letter sample</button></p></div>'
     + '<h2>What to do when a client ignores your reminder</h2><p>Three reminders with no reply usually means one of three things: the client never saw the invoice, they have a query, or they are stalling. First, re-send the invoice attached to the reminder and double-check the email address — a reminder about an invoice the client never saw reads as a mistake. Second, call: a phone call resolves what email cannot, and a promised payment date is worth more than a fourth email. Third, send the formal letter sample above — it creates a paper trail and is the right step for larger amounts. If that still gets nothing, say so in the final notice: no further work until the balance is paid.</p>'
     + '<h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Before the due date is a heads-up that assumes nothing is wrong. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This page writes the email or letter; you copy it and send it. Automatic delivery is paused in Invoice Chaser.</p>'
-    + '<h2>Frequently asked questions</h2><h3>What should an invoice reminder email say?</h3><p>Put the facts in one place — invoice number, amount and due date — and give one clear action, a single payment link. Match the tone to the stage: a polite nudge at day 7, firmer at day 14, final at day 30.</p><h3>How many reminder emails should I send?</h3><p>Three written reminders is the standard: day 7, day 14 and day 30. If the third gets no reply, call. A phone call resolves what email cannot.</p><h3>Should I mention a late fee in the reminder?</h3><p>Only if the late fee was in your agreed payment terms before the work started. Work out the fee with the <a href="/us-late-fee-calculator">US late fee calculator</a> and state the total now due.</p><h3>Is a letter better than an email for chasing an invoice?</h3><p>Email is faster and works for most reminders. A formal letter is right when email gets no reply, for larger amounts, or when you need a paper trail. The sample letter above covers that case.</p><h3>Do these templates work outside the US?</h3><p>Yes — replace the placeholders with your details. Late-fee rules differ by country and, in the US, by state, so check your local rules before adding a fee.</p><h3>When should I send the first reminder?</h3><p>Send a friendly heads-up before the due date, then a polite nudge at day 7 if it is still unpaid, a firmer follow-up at day 14 and a final notice at day 30. If the third gets no reply, call.</p><h3>What if the client says they never got the invoice?</h3><p>Re-send the invoice attached to the reminder, and double-check the email address you have for them. A reminder that references an invoice the client never saw reads as a mistake, not a chase.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Short on cash while you wait? Run the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a> to see when money runs short, or budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>.</p></section>'
+    + '<h2>Frequently asked questions</h2>' + renderAnswers(faqJsonld) + '<script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Short on cash while you wait? Run the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a> to see when money runs short, or budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>.</p></section>'
     + '<script>'
     + 'function tval(id){return document.getElementById(id).value.trim();}'
     + 'function genTpl(stage){'
@@ -740,7 +756,7 @@ export function invoiceReminderEmailTemplatePage() {
 export function cashFlowForecastPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser 13-Week Cash Flow Forecast',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -764,7 +780,7 @@ export function cashFlowForecastPage() {
   const invRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Invoice or client" type="text" placeholder="Invoice / client" style="flex:2;padding:10px;margin:0"><input aria-label="Invoice amount in dollars" type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input aria-label="Invoice due date" type="date" style="flex:1;padding:10px;margin:0"><button aria-label="Remove invoice" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const outRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Bill description" type="text" placeholder="Bill / what it is" style="flex:2;padding:10px;margin:0"><input aria-label="Bill amount in dollars" type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input aria-label="Bill due date" type="date" style="flex:1;padding:10px;margin:0"><button aria-label="Remove bill" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · 13-week planner</p><h1>Small business cash flow forecast template</h1>'
-    + '<p style="font-size:19px">A 13-week cash flow forecast shows whether your business will run short of cash in the next quarter. Enter your starting cash, the invoices clients owe you and the bills you have to pay, and this free planner flags the week your balance goes negative. No sign-up, nothing leaves your browser.</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/small-business-cash-flow-forecast-template'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:760px">'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Starting cash in the bank ($)<br><input id="c-cash" type="number" min="0" placeholder="e.g. 5000" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Other income per week ($)<br><input id="c-income" type="number" min="0" value="0" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
@@ -783,43 +799,39 @@ export function cashFlowForecastPage() {
     + '<p><button class="btn ghost" onclick="downloadFlowCSV()">Download CSV</button> <button class="btn ghost" onclick="copyFlowSummary()">Copy summary</button> <span id="c-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This is a planning estimate, not financial advice. It assumes every invoice is paid on its due date — in real life some are late, so treat the forecast as the best case and keep a buffer.</p>'
     + '</div>'
+    + guide('/small-business-cash-flow-forecast-template')
     + '<p style="margin-top:16px">An invoice in the forecast is only money if the client pays it. Chase it with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>.</p></section>'
-    + '<section><h2>How to use this forecast</h2><ol><li><strong>Enter your starting cash.</strong> Type in the cash in the bank today, plus any other weekly income.</li><li><strong>Add the invoices clients owe you.</strong> Add each unpaid invoice with its amount and due date — the due date decides which week the money lands in.</li><li><strong>Add your weekly bills and one-off bills.</strong> Add rent, payroll and other weekly bills, plus one-off bills like tax bills or annual subscriptions with their dates.</li><li><strong>Forecast and find the shortfall week.</strong> Run the forecast, read the week your balance goes negative, and download the CSV to reuse next week.</li></ol></section>'
     + '<section><h2>How the 13-week forecast works</h2><p>Thirteen weeks is one quarter. You start with the cash in the bank today. Every invoice you add lands in the week its due date falls in; every weekly bill repeats for all 13 weeks; every one-off bill lands in the week its date falls in. The running balance is last week\'s balance plus this week\'s money in, minus this week\'s money out. A week that ends below zero is flagged — that is the week you run short, and the whole point of the forecast is to see it coming while you can still do something about it.</p><p><strong>Worked example.</strong> Starting cash $5,000. One invoice of $2,400 due in week 2, another of $1,800 due in week 5. Rent $400 a week and pay $900 a week, so $1,300 goes out every week. Week 1 ends at $3,700. Week 2 adds $2,400 and ends at $4,800. Week 5 adds $1,800 and ends at $2,700. By week 7 the balance is $100, and week 8 ends at −$1,200 — the shortfall week. Seeing that in week 1 gives you seven weeks to chase the week-2 invoice early, delay a one-off bill, or arrange a buffer.</p>'
     + '<h2>Frequently asked questions</h2><h3>Why 13 weeks?</h3><p>Thirteen weeks is one quarter: short enough to forecast accurately, long enough to catch the next rent and payroll cycles and the invoices due after them. Re-run it weekly and it stays current.</p><h3>What counts as money in?</h3><p>Invoices due in that week, using the due date — not the invoice date — plus any other income. Overdue invoices land in week 1: that money should already be in your account, so chase it now.</p><h3>What if my balance goes negative?</h3><p>That is the point of the forecast: it flags the week before it happens. Chase the invoice due before that week, delay a one-off bill, or arrange a short-term buffer before the week arrives.</p><h3>Does this replace my accountant\'s forecast?</h3><p>No. This is a quick check for freelancers and small businesses. For tax or loan decisions, use your books and your accountant.</p><h3>Can I download the forecast?</h3><p>Yes — the Download CSV button saves the 13-week table as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every week.</p><h3>How often should I re-run the forecast?</h3><p>Weekly. Invoices get paid, new bills appear and due dates move — re-run it every week with fresh numbers and it stays current.</p><h3>What if an invoice is paid late?</h3><p>The forecast assumes every invoice is paid on its due date, so treat it as the best case. If a client pays late, the shortfall week arrives sooner — chase the invoice with the <a href="/invoice-reminder-email-template">reminder email templates</a> or track follow-ups in Invoice Chaser.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
-    + '<script>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'var cCSV="";var cSummary="";'
     + 'function cmoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function cnum(el,def){var v=parseFloat(el.value);return isNaN(v)?def:v;}'
     + 'function cAddRow(id,kind){var d=document.createElement("div");d.innerHTML=(kind==="inv"?'
     + JSON.stringify(invRow) + ':' + JSON.stringify(outRow)
     + ');document.getElementById(id).appendChild(d.firstChild);}'
-    + 'function cWeekOf(dateStr,today){var d=new Date(dateStr+"T00:00:00");var diff=Math.floor((d-today)/86400000);if(diff<0)return 0;var w=Math.floor(diff/7);return w>12?-1:w;}'
     + 'function cRows(id){var out=[];var rows=document.getElementById(id).querySelectorAll(".c-row");for(var i=0;i<rows.length;i++){var ins=rows[i].querySelectorAll("input");var label=ins[0].value.trim();var amt=parseFloat(ins[1].value);var date=ins[2].value;if(!isNaN(amt)&&amt>0&&date){out.push({label:label||"Item",amt:amt,date:date});}}return out;}'
-    + 'function calcFlow(){'
+    + 'function calcFlow(){cCSV=cSummary="";'
     + 'var cash=cnum(document.getElementById("c-cash"),0);var income=cnum(document.getElementById("c-income"),0);'
     + 'var rent=cnum(document.getElementById("c-rent"),0);var payroll=cnum(document.getElementById("c-payroll"),0);var other=cnum(document.getElementById("c-other"),0);'
     + 'var invs=cRows("c-invoices");var outs=cRows("c-outflows");'
     + 'var res=document.getElementById("c-results");'
-    + 'if(cash===0&&invs.length===0&&income===0){res.innerHTML="<p>Enter your starting cash or add at least one invoice to forecast.</p>";return;}'
+    + 'if(cash===0&&invs.length===0&&income===0&&outs.length===0&&rent+payroll+other===0){res.innerHTML="<p>Enter your starting cash or add at least one invoice to forecast.</p>";return;}'
     + 'var today=new Date();today.setHours(0,0,0,0);'
-    + 'var weeks=[];for(var w=0;w<13;w++){weeks.push({inn:income,out:rent+payroll+other});}'
-    + 'var ignored=0;'
-    + 'for(var i=0;i<invs.length;i++){var wi=cWeekOf(invs[i].date,today);if(wi<0){ignored++;continue;}weeks[wi].inn+=invs[i].amt;}'
-    + 'for(var j=0;j<outs.length;j++){var wo=cWeekOf(outs[j].date,today);if(wo<0){ignored++;continue;}weeks[wo].out+=outs[j].amt;}'
+    + 'var {weeks,ignored}=pc.forecast(today,income,[rent,payroll,other],invs,outs);cash=pc.cents(cash)/100;'
     + 'var running=cash;var lowest=cash;var lowestWeek=0;var firstShort=-1;var totIn=0;var totOut=0;'
     + 'var html="<div style=\\"overflow-x:auto\\"><table><thead><tr><th>Week</th><th>Week ending</th><th>Money in</th><th>Money out</th><th>Net</th><th>Balance</th></tr></thead><tbody>";'
     + 'var csv="Week,Week ending,Money in,Money out,Net,Running balance\\n";'
-    + 'for(var k=0;k<13;k++){var net=weeks[k].inn-weeks[k].out;running+=net;totIn+=weeks[k].inn;totOut+=weeks[k].out;'
+    + 'for(var k=0;k<13;k++){var net=weeks[k].inn-weeks[k].out;running=Math.round((running+net)*100)/100;totIn+=weeks[k].inn;totOut+=weeks[k].out;'
     + 'if(running<lowest){lowest=running;lowestWeek=k+1;}if(firstShort<0&&running<0){firstShort=k+1;}'
-    + 'var end=new Date(today.getTime()+(k*7+6)*86400000);var endStr=end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});'
+    + 'var end=new Date(today);end.setDate(end.getDate()+k*7+6);var endStr=end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});'
     + 'var neg=running<0?" style=\\"background:#fef2f2;color:#991b1b\\"":"";'
     + 'html+="<tr"+neg+"><td>Week "+(k+1)+"</td><td>"+endStr+"</td><td>"+cmoney(weeks[k].inn)+"</td><td>"+cmoney(weeks[k].out)+"</td><td>"+cmoney(net)+"</td><td><b>"+cmoney(running)+"</b></td></tr>";'
-    + 'csv+=(k+1)+","+endStr+","+weeks[k].inn.toFixed(2)+","+weeks[k].out.toFixed(2)+","+net.toFixed(2)+","+running.toFixed(2)+"\\n";}'
+    + 'csv+=(k+1)+","+pc.field(endStr)+","+weeks[k].inn.toFixed(2)+","+weeks[k].out.toFixed(2)+","+net.toFixed(2)+","+running.toFixed(2)+"\\n";}'
     + 'html+="</tbody></table></div>";'
     + 'var summary="<p><b>Starting cash:</b> "+cmoney(cash)+"<br><b>Total money in (13 weeks):</b> "+cmoney(totIn)+"<br><b>Total money out (13 weeks):</b> "+cmoney(totOut)+"<br><b>Lowest balance:</b> "+cmoney(lowest)+" (week "+lowestWeek+")<br>";'
     + 'if(firstShort>0){summary+="<b style=\\"color:#991b1b\\">Cash runs short in week "+firstShort+" — chase the invoices due before then or delay a one-off bill.</b>";}'
-    + 'else{summary+="<b style=\\"color:#0b6b5e\\">No shortfall — cash stays positive for all 13 weeks.</b>";}'
+    + 'else{summary+="<b style=\\"color:#0b6b5e\\">No shortfall — cash stays nonnegative for all 13 weeks.</b>";}'
     + 'if(ignored>0){summary+="<br><span style=\\"font-size:14px\\">"+ignored+" item(s) fall after week 13 and are not in this forecast.</span>";}'
     + 'summary+="</p>";'
     + 'res.innerHTML=summary+html;cCSV=csv;'
@@ -839,7 +851,7 @@ export function cashFlowForecastPage() {
 export function irregularIncomeBudgetPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser Irregular Income Budget Planner',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -862,7 +874,7 @@ export function irregularIncomeBudgetPage() {
   });
   const incRow = (m) => '<div class="b-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Month" type="text" value="' + m + '" placeholder="Month" style="flex:1;padding:10px;margin:0"><input aria-label="Income in dollars" type="number" min="0" placeholder="Income $" style="flex:1;padding:10px;margin:0"><button aria-label="Remove month" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · For freelancers</p><h1>Irregular income budget template</h1>'
-    + '<p style="font-size:19px">Freelancers should budget from their lowest month, not their average, because bills do not drop in a bad month. This free planner takes your last six months of income, sets the tax money aside first, and splits the rest 50/30/20 — then downloads as a spreadsheet. No sign-up, nothing leaves your browser.</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/irregular-income-budget-template-excel'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:760px">'
     + '<h3>Your income — last 6 months</h3><p style="font-size:14px">Enter what you actually earned each month, before tax. The planner budgets from your lowest month, not your average.</p>'
     + '<div id="b-income">' + incRow('Month 1') + incRow('Month 2') + incRow('Month 3') + incRow('Month 4') + incRow('Month 5') + incRow('Month 6') + '</div>'
@@ -880,37 +892,35 @@ export function irregularIncomeBudgetPage() {
     + '<p><button class="btn ghost" onclick="downloadBudgetCSV()">Download spreadsheet (CSV)</button> <button class="btn ghost" onclick="copyBudgetSummary()">Copy summary</button> <span id="b-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This is a planning estimate, not tax or financial advice. The tax rate is a rule of thumb — check your real rate against your tax bill or your accountant.</p>'
     + '</div>'
+    + guide('/irregular-income-budget-template-excel')
     + '<p style="margin-top:16px">A budget only works if the money arrives. Chase late invoices with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Planning the next quarter? Use the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a>.</p></section>'
-    + '<section><h2>How to use this planner</h2><ol><li><strong>Enter your income for the last 6 months.</strong> Type in what you actually earned each month, before tax. The planner budgets from your lowest month, not your average.</li><li><strong>Set your tax set-aside.</strong> 25% is the usual US freelancer rule of thumb. The tax pot comes off first and is never spent.</li><li><strong>Enter your monthly essentials.</strong> Add rent, food, bills, transport and other essentials per month.</li><li><strong>Build your budget and download it.</strong> Build the budget, check your essentials fit inside the needs bucket, and download the spreadsheet to reuse every month.</li></ol></section>'
     + '<section><h2>How the tax-first budget works</h2><p><strong>Step 1 — baseline from your lowest month.</strong> Take the last six months of income and find the lowest. That is the month your budget must survive, so that is the number you plan from. Your average is only used for one thing: working out the buffer.</p><p><strong>Step 2 — tax first.</strong> Take the tax set-aside off the baseline before anything else. At 25%, a $1,800 baseline leaves $1,350 to live on — and the $450 tax pot is never spent on anything else.</p><p><strong>Step 3 — split the rest 50/30/20.</strong> Half for needs (rent, food, bills), 30% for wants, 20% for savings. In a good month, everything above the baseline goes into a buffer that covers the bad months.</p><p><strong>Worked example.</strong> Six months of income: $2,000, $3,500, $1,800, $4,200, $2,600, $3,000. Lowest month $1,800, average $2,850. Tax at 25% is $450, leaving $1,350: needs $675, wants $405, savings $270. In an average month you put the $1,050 above the baseline into the buffer — that is what carries you through the $1,800 months.</p>'
     + '<h2>Frequently asked questions</h2><h3>Why budget from my lowest month instead of my average?</h3><p>Because your bills do not drop in a bad month. Budgeting from the lowest month means the plan works even when income dips; in good months the extra goes into a buffer instead of getting spent.</p><h3>How much should I set aside for tax as a freelancer?</h3><p>25% to 30% of each payment is the usual US rule of thumb: 15.3% self-employment tax plus income tax. Your actual rate depends on your income and state — use 25% as a planning figure and check it against your real tax bill.</p><h3>What is the 50/30/20 rule?</h3><p>After tax, split what is left into 50% needs (rent, food, bills), 30% wants (everything optional) and 20% savings. It is a starting point, not a law — adjust the split to fit your life, but keep the tax pot untouched.</p><h3>What if my essentials cost more than 50% of my income?</h3><p>Then the 50% bucket cannot cover them, and the planner will show the gap in red. Either cut a fixed cost, raise your baseline income, or run a leaner split (for example 60/20/20) until the essentials fit — do not cover the gap from the tax pot.</p><h3>Can I download this as an Excel spreadsheet?</h3><p>Yes — the Download CSV button saves your income history and your budget plan as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every month.</p><h3>What if I have less than 6 months of income history?</h3><p>Enter the months you have. The planner budgets from the lowest month you entered — with one month, the lowest and the average are the same, so add more months as they pass and the buffer figure gets more useful.</p><h3>What if my income is seasonal?</h3><p>Budgeting from the lowest month is made for seasonal income: the plan survives the quiet months, and in the busy months everything above the baseline goes into the buffer that carries you through.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">See the next 13 weeks with the <a href="/small-business-cash-flow-forecast-template">cash flow forecast</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
-    + '<script>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'var bCSV="";var bSummary="";'
     + 'function bmoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function bnum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
     + 'function bAddRow(){var rows=document.getElementById("b-income").querySelectorAll(".b-row");if(rows.length>=12){document.getElementById("b-copied").textContent="12 months is enough — use your most recent year.";return;}var d=document.createElement("div");d.innerHTML='
     + JSON.stringify(incRow('Month ')) + ';document.getElementById("b-income").appendChild(d.firstChild);}'
-    + 'function calcBudget(){'
+    + 'function calcBudget(){bCSV=bSummary="";'
     + 'var rows=document.getElementById("b-income").querySelectorAll(".b-row");var incomes=[];'
-    + 'for(var i=0;i<rows.length;i++){var ins=rows[i].querySelectorAll("input");var m=ins[0].value.trim()||("Month "+(i+1));var a=parseFloat(ins[1].value);if(!isNaN(a)&&a>0){incomes.push({month:m,amt:a});}}'
+    + 'for(var i=0;i<rows.length;i++){var ins=rows[i].querySelectorAll("input");var m=ins[0].value.trim()||("Month "+(i+1));var a=parseFloat(ins[1].value);if(!isNaN(a)&&a>=0){incomes.push({month:m,amt:a});}}'
     + 'var res=document.getElementById("b-results");'
     + 'if(incomes.length===0){res.innerHTML="<p>Enter at least one month of income to build your budget.</p>";return;}'
-    + 'var sum=0;var lowest=incomes[0].amt;for(var j=0;j<incomes.length;j++){sum+=incomes[j].amt;if(incomes[j].amt<lowest){lowest=incomes[j].amt;}}'
-    + 'var avg=sum/incomes.length;var rate=bnum("b-tax",25);'
-    + 'var tax=lowest*(rate/100);var left=lowest-tax;var needs=left*0.5;var wants=left*0.3;var savings=left*0.2;'
+    + 'var rate=bnum("b-tax",25);var {avg,lowest,tax,needs,wants,savings,buffer}=pc.budget(incomes.map(x=>x.amt),rate);'
     + 'var ess=bnum("b-rent",0)+bnum("b-food",0)+bnum("b-bills",0)+bnum("b-transport",0)+bnum("b-other",0);'
-    + 'var gap=ess-needs;var buffer=avg-lowest;'
+    + 'var gap=ess-needs;'
     + 'var html="<p><b>Lowest month:</b> "+bmoney(lowest)+"<br><b>Average month:</b> "+bmoney(avg)+" (over "+incomes.length+" months)<br><b>Baseline to budget from:</b> "+bmoney(lowest)+"</p>";'
-    + 'html+="<div style=\\"overflow-x:auto\\"><table><thead><tr><th>Your monthly budget</th><th>Amount</th><th>Of baseline</th></tr></thead><tbody>";'
-    + 'html+="<tr><td>Tax set-aside ("+rate+"%)</td><td><b>"+bmoney(tax)+"</b></td><td>"+rate+"%</td></tr>";'
-    + 'html+="<tr><td>Needs — rent, food, bills (50% of what is left)</td><td><b>"+bmoney(needs)+"</b></td><td>50%</td></tr>";'
-    + 'html+="<tr><td>Wants (30% of what is left)</td><td><b>"+bmoney(wants)+"</b></td><td>30%</td></tr>";'
-    + 'html+="<tr><td>Savings (20% of what is left)</td><td><b>"+bmoney(savings)+"</b></td><td>20%</td></tr></tbody></table></div>";'
+    + 'html+="<div style=\\"overflow-x:auto\\"><table><thead><tr><th>Your monthly budget</th><th>Amount</th><th>Allocation basis</th></tr></thead><tbody>";'
+    + 'html+="<tr><td>Tax set-aside ("+rate+"%)</td><td><b>"+bmoney(tax)+"</b></td><td>"+rate+"% of income</td></tr>";'
+    + 'html+="<tr><td>Needs — rent, food, bills (50% of what is left)</td><td><b>"+bmoney(needs)+"</b></td><td>50% after tax</td></tr>";'
+    + 'html+="<tr><td>Wants (30% of what is left)</td><td><b>"+bmoney(wants)+"</b></td><td>30% after tax</td></tr>";'
+    + 'html+="<tr><td>Savings (20% of what is left)</td><td><b>"+bmoney(savings)+"</b></td><td>20% after tax</td></tr></tbody></table></div>";'
     + 'if(ess>0){if(gap<=0){html+="<p><b style=\\"color:#0b6b5e\\">Your essentials ("+bmoney(ess)+") fit inside the needs bucket ("+bmoney(needs)+") — with "+bmoney(-gap)+" to spare.</b></p>";}'
     + 'else{html+="<p><b style=\\"color:#991b1b\\">Your essentials ("+bmoney(ess)+") are "+bmoney(gap)+" over the needs bucket ("+bmoney(needs)+"). Cut a fixed cost, raise your baseline, or run a leaner split — do not take it from the tax pot.</b></p>";}}'
     + 'html+="<p><b>Buffer:</b> in an average month, put "+bmoney(buffer)+" above the baseline aside — that is what carries you through the "+bmoney(lowest)+" months.</p>";'
     + 'res.innerHTML=html;'
-    + 'var csv="Month,Income\\n";for(var k=0;k<incomes.length;k++){csv+=incomes[k].month.replace(/,/g,"")+","+incomes[k].amt.toFixed(2)+"\\n";}'
+    + 'var csv="Month,Income\\n";for(var k=0;k<incomes.length;k++){csv+=pc.field(incomes[k].month)+","+(pc.cents(incomes[k].amt)/100).toFixed(2)+"\\n";}'
     + 'csv+="\\nBudget item,Monthly amount\\n";'
     + 'csv+="Baseline (lowest month),"+lowest.toFixed(2)+"\\n";'
     + 'csv+="Tax set-aside ("+rate+"%),"+tax.toFixed(2)+"\\n";'
@@ -958,7 +968,7 @@ const EXPENSE_CATS = [
 export function expenseTrackerPage() {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'WebApplication',
     name: 'Invoice Chaser Business Expense Tracker',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
@@ -982,7 +992,7 @@ export function expenseTrackerPage() {
   const catOptions = EXPENSE_CATS.map((c) => '<option value="' + c.name + '">' + c.name + ' (' + c.line + ')</option>').join('');
   const expRow = '<div class="e-row" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input aria-label="Expense date" type="date" style="padding:10px;margin:0;flex:1;min-width:140px"><input aria-label="Expense description" type="text" placeholder="What was it?" style="padding:10px;margin:0;flex:2;min-width:140px"><select aria-label="Expense category" style="padding:10px;margin:0;flex:1;min-width:150px">' + catOptions + '</select><input aria-label="Expense amount in dollars" type="number" min="0" placeholder="Amount $" style="padding:10px;margin:0;flex:1;min-width:110px"><button aria-label="Remove expense" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · With Schedule C mapping</p><h1>Business expense tracker</h1>'
-    + '<p style="font-size:19px">A business expense tracker records what you spent, maps each expense to its IRS Schedule C line, and totals what is deductible. This free tracker counts business meals at 50% automatically and downloads as a spreadsheet. No sign-up, nothing leaves your browser.</p></section>'
+    + '<p class="lead">' + esc(LLMS_ENTRIES['/business-expense-tracker-excel'].short) + '</p></section>'
     + '<section><div class="card" style="max-width:760px">'
     + '<h3>Your expenses</h3><p style="font-size:14px">Date, what it was, category, amount. Business meals are deductible at 50% — the tracker applies that for you.</p>'
     + '<div id="e-expenses">' + expRow + expRow + expRow + '</div>'
@@ -992,24 +1002,24 @@ export function expenseTrackerPage() {
     + '<p><button class="btn ghost" onclick="downloadExpensesCSV()">Download spreadsheet (CSV)</button> <button class="btn ghost" onclick="copyExpensesSummary()">Copy summary</button> <span id="e-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This is a record-keeping aid, not tax advice. Categories follow IRS Schedule C Part II; the deductible share assumes 100% business use except meals at 50%. Keep your receipts, and check anything unusual with your accountant.</p>'
     + '</div>'
+    + guide('/business-expense-tracker-excel')
     + '<p style="margin-top:16px">Set the budget first with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or see the next 13 weeks with the <a href="/small-business-cash-flow-forecast-template">cash flow forecast</a>. Need the money in before you can spend it? Chase it with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a>.</p></section>'
-    + '<section><h2>How to use this tracker</h2><ol><li><strong>Add each expense.</strong> Log each expense with its date, what it was, its category and its amount.</li><li><strong>Total your expenses.</strong> Total them to see what you spent versus what is deductible, broken down by category and by month.</li><li><strong>Download the spreadsheet.</strong> Download the CSV, open it in Excel or Google Sheets, and keep it with your receipts.</li></ol></section>'
     + '<section><h2>How the Schedule C mapping works</h2><p>Every expense you log gets the Schedule C line it usually belongs on. Office expense is Line 18, supplies Line 22, advertising Line 8, travel Line 24a, rent of business property Line 20b, software and subscriptions Line 27a. The one that catches people out is meals: business meals go on Line 24b, but only 50% of the amount is deductible — so a $60 client lunch counts as $30. The tracker does that maths for you and shows the deductible total separately from what you actually spent.</p><p><strong>Worked example.</strong> Software $240 (Line 27a, $240 deductible), a $60 client lunch (Line 24b, $30 deductible), office supplies $150 (Line 22, $150 deductible), rent $900 (Line 20b, $900 deductible). Total spent $1,350 — total deductible $1,320. The $30 difference is the non-deductible half of the lunch.</p>'
     + '<h2>Frequently asked questions</h2><h3>What counts as a business expense?</h3><p>An expense that is ordinary and necessary for your business: software, office supplies, advertising, travel, rent, insurance, professional fees. Personal expenses do not count, and mixed-use items count only for the business share.</p><h3>Are business meals really only 50% deductible?</h3><p>Yes. Under IRS rules only 50% of business meals are deductible, and the meal must have a business purpose with a record of who was there. This tracker applies the 50% automatically when you pick Meals.</p><h3>What is Schedule C?</h3><p>Schedule C is the IRS form sole proprietors and single-member LLCs use to report business income and expenses. Each expense category on it has a line number — this tracker shows you which line each of your expenses belongs on.</p><h3>Do I need to keep receipts?</h3><p>Yes. Keep the receipt or invoice for every expense, plus a note of what it was for. This tracker is a record of the amounts and categories, not a replacement for the receipts themselves.</p><h3>Can I download this as an Excel spreadsheet?</h3><p>Yes — the Download CSV button saves every expense with its category and Schedule C line as a spreadsheet you can open in Excel or Google Sheets.</p><h3>What if an expense is partly personal?</h3><p>Only the business share counts. Enter the business share as the amount — for example, if a $100 phone bill is 60% business, enter $60. Personal expenses do not count at all.</p><h3>Which expense categories does the tracker use?</h3><p>Sixteen Schedule C categories, from office expense (Line 18) and supplies (Line 22) to advertising (Line 8), travel (Line 24a), meals (Line 24b, 50%) and rent (Line 20b). Each expense shows its line when you total them.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Charging a late fee on an unpaid invoice? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>.</p></section>'
-    + '<script>'
+    + '<script>' + 'const pc=(' + finance.toString() + ')();'
     + 'var E_CATS=' + JSON.stringify(EXPENSE_CATS) + ';var eCSV="";var eSummary="";'
     + 'function emoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function eCat(name){for(var i=0;i<E_CATS.length;i++){if(E_CATS[i].name===name)return E_CATS[i];}return E_CATS[E_CATS.length-1];}'
     + 'function eAddRow(){var d=document.createElement("div");d.innerHTML='
     + JSON.stringify(expRow)
     + ';document.getElementById("e-expenses").appendChild(d.firstChild);}'
-    + 'function calcExpenses(){'
+    + 'function calcExpenses(){eCSV=eSummary="";'
     + 'var rows=document.getElementById("e-expenses").querySelectorAll(".e-row");var items=[];'
-    + 'for(var i=0;i<rows.length;i++){var ins=rows[i].querySelectorAll("input,select");var date=ins[0].value;var desc=ins[1].value.trim();var cat=ins[2].value;var amt=parseFloat(ins[3].value);if(!isNaN(amt)&&amt>0){items.push({date:date,desc:desc||"Expense",cat:cat,amt:amt});}}'
+    + 'for(var i=0;i<rows.length;i++){var ins=rows[i].querySelectorAll("input,select");var date=ins[0].value;var desc=ins[1].value.trim();var cat=ins[2].value;var amt=parseFloat(ins[3].value);if(!isNaN(amt)&&amt>0){items.push({date:date,desc:desc||"Expense",cat:cat,amt:pc.cents(amt)/100});}}'
     + 'var res=document.getElementById("e-results");'
     + 'if(items.length===0){res.innerHTML="<p>Add at least one expense to total.</p>";return;}'
     + 'var totSpent=0;var totDed=0;var byCat={};var byMonth={};'
-    + 'for(var j=0;j<items.length;j++){var c=eCat(items[j].cat);var ded=items[j].amt*c.pct;totSpent+=items[j].amt;totDed+=ded;'
+    + 'for(var j=0;j<items.length;j++){var c=eCat(items[j].cat);var ded=pc.expense(items[j].amt,c.pct);totSpent+=items[j].amt;totDed+=ded;'
     + 'if(!byCat[items[j].cat]){byCat[items[j].cat]={line:c.line,pct:c.pct,spent:0,ded:0};}byCat[items[j].cat].spent+=items[j].amt;byCat[items[j].cat].ded+=ded;'
     + 'var m=items[j].date?items[j].date.slice(0,7):"No date";if(!byMonth[m]){byMonth[m]={spent:0,ded:0};}byMonth[m].spent+=items[j].amt;byMonth[m].ded+=ded;}'
     + 'var html="<p><b>Total spent:</b> "+emoney(totSpent)+"<br><b>Total deductible:</b> "+emoney(totDed)+"</p>";'
@@ -1023,7 +1033,7 @@ export function expenseTrackerPage() {
     + 'html+="</tbody></table></div>";'
     + 'res.innerHTML=html;'
     + 'var csv="Date,Description,Category,Schedule C line,Amount,Deductible\\n";'
-    + 'for(var q=0;q<items.length;q++){var cc=eCat(items[q].cat);csv+=(items[q].date||"")+","+items[q].desc.replace(/,/g,"")+","+items[q].cat+","+cc.line+","+items[q].amt.toFixed(2)+","+(items[q].amt*cc.pct).toFixed(2)+"\\n";}'
+    + 'for(var q=0;q<items.length;q++){var cc=eCat(items[q].cat);csv+=(items[q].date||"")+","+pc.field(items[q].desc)+","+pc.field(items[q].cat)+","+pc.field(cc.line)+","+items[q].amt.toFixed(2)+","+pc.expense(items[q].amt,cc.pct).toFixed(2)+"\\n";}'
     + 'csv+="\\nTotal spent,"+totSpent.toFixed(2)+"\\nTotal deductible,"+totDed.toFixed(2)+"\\n";'
     + 'eCSV=csv;'
     + 'eSummary="Business expenses\\nTotal spent: "+emoney(totSpent)+"\\nTotal deductible: "+emoney(totDed);'
@@ -1037,4 +1047,8 @@ export function expenseTrackerPage() {
     jsonld: jsonld,
     breadcrumbs: [['Business expense tracker', '/business-expense-tracker-excel']],
   });
+}
+function renderAnswers(json) {
+  return JSON.parse(json).mainEntity.map(q=>
+    '<h3>'+esc(q.name)+'</h3><p>'+esc(q.acceptedAnswer.text)+'</p>').join('');
 }

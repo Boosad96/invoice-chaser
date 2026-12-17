@@ -34,16 +34,17 @@ export function calcQuote(lengthFt, spacingFt, heightFt, style, gates) {
   var marginPct = Number(style); marginPct = isNaN(marginPct) ? 10 : Math.max(0, marginPct);
   var contingencyPct = Number(gates); contingencyPct = isNaN(contingencyPct) ? 0 : Math.max(0, contingencyPct);
   if (hours <= 0 || rate <= 0) return { labour: 0, subtotal: 0, margin: 0, contingency: 0, quote: 0 };
-  var labour = hours * rate;
-  var subtotal = labour + expenses;
-  var margin = subtotal * marginPct / 100;
-  var contingency = subtotal * contingencyPct / 100;
-  var quote = Math.round(labour + expenses + margin + contingency);
+  var cents = function (x) { return Math.round(x * 100 + 1e-9); };
+  var labour = cents(hours * rate);
+  var subtotal = labour + cents(expenses);
+  var margin = cents(subtotal / 100 * marginPct / 100);
+  var contingency = cents(subtotal / 100 * contingencyPct / 100);
+  var quote = Math.round((subtotal + margin + contingency) / 100);
   return {
-    labour: Math.round(labour * 100) / 100,
-    subtotal: Math.round(subtotal * 100) / 100,
-    margin: Math.round(margin * 100) / 100,
-    contingency: Math.round(contingency * 100) / 100,
+    labour: labour / 100,
+    subtotal: subtotal / 100,
+    margin: margin / 100,
+    contingency: contingency / 100,
     quote: quote,
   };
 }
@@ -56,7 +57,7 @@ export const projectQuotePost = {
   keyword: 'project quote calculator',
   description: 'Free project quote calculator: price a freelance job from hours, hourly rate, expenses, margin and contingency — with a worked example and a quote you can send.',
   toolName: 'Project Quote Calculator',
-  featureList: 'Project quote from hours and hourly rate, expenses, profit margin and contingency, labour and subtotal breakdown, quote rounded to the nearest dollar, worked example and comparison table',
+  featureList: 'Project quote from hours and hourly rate, expenses, markup and contingency, labour and subtotal breakdown, quote rounded to the nearest dollar, worked example and comparison table',
   crumb: 'Project quote calculator',
   lastUpdated: 'November 17, 2026',
   quickAnswer: 'A 20-hour job at $75 an hour with $200 of expenses quotes at $1,870 once you add a 10% margin. That is $1,500 of labour plus $200 of expenses plus $170 of margin, with no contingency added. Enter your hours, rate and expenses below and the calculator builds the same quote for your job.',
@@ -65,7 +66,7 @@ export const projectQuotePost = {
   calculatorHtml: '<span style="display:flex;gap:8px"><label style="flex:1">Hours<br><input id="q-hours" type="number" min="0" value="20" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Hourly rate ($)<br><input id="q-rate" type="number" min="0" value="75" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Expenses ($)<br><input id="q-expenses" type="number" min="0" value="200" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
-    + '<label style="flex:1">Margin (%)<br><input id="q-margin" type="number" min="0" value="10" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
+    + '<label style="flex:1">Markup on cost (%)<br><input id="q-margin" type="number" min="0" value="10" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Contingency (%)<br><input id="q-contingency" type="number" min="0" value="0" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<p><button class="btn" onclick="calcQuoteUI()">Calculate my quote</button></p>',
   glueScript: 'function qnum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
@@ -77,10 +78,10 @@ export const projectQuotePost = {
     + 'res.innerHTML=html;}'
     + 'calcQuoteUI();',
   formulaH2: 'How do you calculate a project quote?',
-  formulaHtml: '<p>Five pieces of arithmetic, all from the job itself:</p><ul>'
+  formulaHtml: '<p>The profit allowance is a markup based on cost. A 10% markup on $100 gives a price of $110 and a profit margin of about 9.09% of the sale. Round each line to cents before rounding the final quote to whole dollars.</p><ul>'
     + '<li><b>Labour.</b> Hours × hourly rate. 20 hours × $75 an hour = $1,500. Count every hour the job takes, including meetings, revisions and handover — not just the hours spent producing.</li>'
     + '<li><b>Subtotal.</b> Labour + expenses. $1,500 + $200 of expenses = $1,700. Expenses are the costs the job itself creates: stock photos, fonts, travel, subcontractors, software you buy for this client.</li>'
-    + '<li><b>Margin.</b> Subtotal × margin % ÷ 100. $1,700 × 10% = $170. The margin is profit, not padding: it is what the business keeps after costs. The calculator defaults to 10%, a typical US starting margin for a straightforward job.</li>'
+    + '<li><b>Markup on cost.</b> Subtotal × margin % ÷ 100. $1,700 × 10% = $170. The markup is a profit allowance. The calculator defaults to 10%, a typical US starting margin for a straightforward job.</li>'
     + '<li><b>Contingency.</b> Subtotal × contingency % ÷ 100. $1,700 × 0% = $0. The contingency covers the extra round of revisions or the missing asset nobody mentioned. The default is 0%; 5% is a typical US default for a defined job, 10% for work with unknowns.</li>'
     + '<li><b>Quote.</b> Labour + expenses + margin + contingency, rounded to the nearest dollar. $1,500 + $200 + $170 + $0 = $1,870.</li></ul>'
     + '<p>Margin and contingency are both taken on the subtotal, not on each other, so the order you add them in does not change the total. If the job goes smoothly, the contingency is simply profit you kept.</p>',
@@ -97,7 +98,7 @@ export const projectQuotePost = {
     { key: 'label', head: 'Project' },
     { key: 'labour', head: 'Labour ($)' },
     { key: 'subtotal', head: 'Subtotal ($)' },
-    { key: 'margin', head: 'Margin ($)' },
+    { key: 'margin', head: 'Markup ($)' },
     { key: 'contingency', head: 'Contingency ($)' },
     { key: 'quote', head: 'Quote ($)' },
   ],

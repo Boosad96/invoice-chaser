@@ -55,7 +55,7 @@ export function calcMix(lengthFt, spacingFt, heightFt, style, gates) {
   var totalCuFt = Math.round(rawVol * (1 + waste / 100) * 100) / 100;
   var cubicYards = Math.round(totalCuFt / 27 * 100) / 100;
   var yield_ = bag === 60 ? 0.45 : (bag === 50 ? 0.375 : 0.6);
-  var bags = Math.ceil(totalCuFt / yield_ - 1e-9);
+  var bags = Math.ceil(rawVol * (1 + waste / 100) / yield_ - 1e-9);
   return { volumeCuFt: volumeCuFt, totalCuFt: totalCuFt, bags: bags, cubicYards: cubicYards };
 }
 

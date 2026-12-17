@@ -1,3 +1,4 @@
+import {guide,related,toolCSS,rangeGuard} from './tool-guide.js';
 import { categories, categoryFor } from './catalogue.js';
 import { baseCSS } from './styles.js';
 import { icon, mark } from './art.js';
@@ -72,6 +73,11 @@ function analytics(path) {
 
 export function layout(title, body, active, meta={}) {
   const category = categoryFor.get(active);
+  const image = SITE_URL+(category ? '/share'+active+'.png' : '/og-image.png');
+  if(category && !meta.embed) {
+    if(active==='/templates') body+=guide(active);
+    body+=related(active);
+  }
   const canonical = SITE_URL + active;
   const description = meta.description || 'Sign in to Invoice Chaser to manage invoices and prepare payment reminders.';
   const robots = meta.embed ? 'noindex, nofollow' : meta.robots || 'index, follow, max-image-preview:large';
@@ -79,7 +85,8 @@ export function layout(title, body, active, meta={}) {
   const head = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}">
     ${meta.embed || !robots.includes('noindex') ? `<link rel="canonical" href="${canonical}">` : ''}
-    <style>${baseCSS}${meta.styles || ''}</style>`;
+    <style>${baseCSS}${category?toolCSS:""}${meta.styles || ''}</style>`;
+  if(category && active!=='/templates') body+=rangeGuard;
   const fallback = category && active!=='/templates' ? '<noscript><p class="note">Enable JavaScript to use this tool. You can still read the instructions and examples below.</p></noscript>' : '';
   if (meta.embed) return head+`</head><body><main class="content">${fallback}${body}<a href="${canonical}">Powered by PayChaser</a></main></body></html>`;
   const trail = category ? [[category.name,category.path],[meta.breadcrumbs?.at(-1)?.[0] || title,active]] : meta.breadcrumbs;
@@ -92,9 +99,9 @@ export function layout(title, body, active, meta={}) {
   return head+`<link rel="icon" href="/favicon.ico"><meta name="directree-verify" content="directree-verify=c27ac50d3ec2e4759ef20037b6eb3168">
     <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
     <meta property="og:type" content="website"><meta property="og:url" content="${canonical}">
-    <meta property="og:image" content="${SITE_URL}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta property="og:image" content="${image}"><meta property="og:image:alt" content="${esc(fullTitle)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}">
-    <meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE_URL}/og-image.png">
+    <meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${image}">
     ${schema.filter(Boolean).map(data=>`<script type="application/ld+json">${data.replaceAll('<','\\u003c')}</script>`).join('')}
     </head><body>${header(active)}<main id="main" class="${meta.wide?'':'content'}${['/signup','/login'].includes(active)?' account':''}">
     ${meta.wide && breadcrumb ? '<div class="wrap" style="padding-top:24px">'+breadcrumb+'</div>':breadcrumb}

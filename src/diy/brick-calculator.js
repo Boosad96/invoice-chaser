@@ -60,7 +60,7 @@ export function calcBrick(lengthFt, spacingFt, heightFt, style, gates) {
   var wastePct = Number(style); wastePct = isNaN(wastePct) ? 0 : Math.max(0, Math.min(50, wastePct));
   if (len <= 0 || hei <= 0) return { wallArea: 0, baseBricks: 0, bricks: 0, mortarBags: 0, capBricks: 0 };
   var wallArea = Math.round(len * hei * 100) / 100;
-  var baseBricks = Math.ceil(wallArea * 7 * wythe - 1e-9);
+  var baseBricks = Math.ceil(len * hei * 7 * wythe - 1e-9);
   var bricks = Math.ceil(baseBricks * (1 + wastePct / 100) - 1e-9);
   var mortarBags = Math.ceil(bricks / 37 - 1e-9);
   var capBricks = Math.ceil(len * 1.5 * wythe - 1e-9);

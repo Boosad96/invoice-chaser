@@ -82,9 +82,17 @@ export function generateScopeOfWork(inputs) {
   else termsSentence = 'Payment terms: [Payment Terms].';
   var totalFee = parseFloat(o.totalFee);
   if (isNaN(totalFee) || totalFee < 0) totalFee = 0;
+  if (!Number.isFinite(totalFee) || totalFee>1e12) return 'Check the project total.';
+  totalFee = Math.round(totalFee * 100 + 1e-9) / 100;
   var depositPct = parseFloat(o.depositPct);
+  if (depositPct > 100 || depositPct < 0) return 'Use a deposit between 0 and 100 percent.';
+  if (terms === 'full-on-delivery') depositPct=0;
+  if (terms === '50-upfront') {
+    if (isNaN(depositPct)) depositPct=50;
+    termsSentence = depositPct + '% of the total is due before work starts and the balance is due on delivery.';
+  }
   var hasDeposit = !isNaN(depositPct) && depositPct > 0;
-  var depositAmt = hasDeposit ? totalFee * depositPct / 100 : 0;
+  var depositAmt = hasDeposit ? Math.round(totalFee * depositPct + 1e-9) / 100 : 0;
   var balanceAmt = totalFee - depositAmt;
   var lines = [];
   lines.push('SCOPE OF WORK');
@@ -122,9 +130,9 @@ export function generateScopeOfWork(inputs) {
   lines.push('Total fee: ' + money(currency, totalFee));
   if (hasDeposit) {
     lines.push('Deposit due before work starts (' + depositPct + '%): ' + money(currency, depositAmt));
-    lines.push('Balance due on delivery: ' + money(currency, balanceAmt));
+    lines.push((terms === 'net-14' || terms === 'net-30' ? 'Balance due under payment terms: ' : 'Balance due on delivery: ') + money(currency, balanceAmt));
   } else {
-    lines.push('Deposit: [Deposit %] of the total is due before work starts.');
+    lines.push(depositPct===0?'No deposit required.':'Deposit: [Deposit %] of the total is due before work starts.');
   }
   lines.push(termsSentence);
   lines.push('');
@@ -165,7 +173,7 @@ export const freelanceScopeOfWorkGeneratorPost = {
     + '<label style="flex:1">Total fee<br><span style="display:flex;gap:8px"><select id="s-currency" style="padding:10px"><option value="$" selected>$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
     + '<input id="s-fee" aria-label="Project fee" type="number" min="0" step="0.01" value="1870" style="flex:1;padding:10px;margin:0"></span></label>'
     + '<label style="flex:1">Deposit (%)<br><input id="s-deposit" type="text" value="50" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
-    + '<label>Payment terms<br><select id="s-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>50% deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
+    + '<label>Payment terms<br><select id="s-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>Selected deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Start date<br><input id="s-start" type="date" value="2026-12-01" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">End date<br><input id="s-end" type="date" value="2027-01-31" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<p><button class="btn" onclick="generateScopeOfWorkUI()">Generate my scope of work</button> <button class="btn" onclick="copyScopeOfWork()">Copy scope of work</button> <button class="btn" onclick="printScopeOfWork()">Print / Save as PDF</button></p>'
@@ -187,7 +195,8 @@ export const freelanceScopeOfWorkGeneratorPost = {
     { name: 'all inputs empty — bracket fallbacks, $0.00 total, no throw', inputs: { 's-freelancer': '', 's-client': '', 's-project': '', 's-date': '', 's-deliverables': '', 's-milestones': '', 's-outofscope': '', 's-acceptance': '', 's-revisions': '', 's-fee': '', 's-currency': '', 's-deposit': '', 's-terms': '', 's-start': '', 's-end': '' }, expect: ['[Freelancer Name]', '[Client Name]', '[Project Title]', '[Deliverable]', '[Milestone]', '[Out-of-scope item]', '[Acceptance criterion]', '$0.00'] },
   ],
   howItWorksH2: 'How does the freelance scope of work generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to a scope of work you can attach to your contract:</p><ol>'
+  howItWorksHtml: '<p>Round the project fee to cents. Round the deposit (total × deposit percentage) to cents. Subtract it from the total to find the balance. Full payment on delivery sets the deposit to zero.</p>'
+    + '<p>Four steps, from blank form to a scope of work you can attach to your contract:</p><ol>'
     + '<li><b>Name both sides and the project.</b> Your name or business as the freelancer, the client name, the project title and the date. These go at the top of the document, so spell names exactly as they appear on invoices.</li>'
     + '<li><b>List the deliverables and the milestones, one per line.</b> Write every deliverable as a countable item, then break the timeline into milestones with dates. The generator numbers both lists, so the client can point to item 3 or milestone 2 when they ask what is done.</li>'
     + '<li><b>Draw the line around the work.</b> List what is not included, say how the client accepts the work, how many revision rounds are included, and set the total fee, the deposit and the payment terms. The deposit and the balance are worked out from the fee, so the maths always adds up on the page.</li>'

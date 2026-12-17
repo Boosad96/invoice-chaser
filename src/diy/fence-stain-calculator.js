@@ -13,7 +13,7 @@
 //              lists 150-400 sq ft/gal. Field tests on weathered wood land
 //              near the low end, so 200 keeps you from running short.
 //              2,400 / 200 = 12 gal.
-//  buy       = ceil(exact) — stain is sold by the whole gallon.
+//  buy       = ceil(unrounded gallons) — stain is sold by the whole gallon.
 //  Check case 100 ft, 6 ft high, both sides, 2 coats, 200 sq ft/gal:
 //  area 1,200; total 2,400; exact 12 gal; buy 12 gal.
 //
@@ -56,7 +56,7 @@ export function calcFenceStain(lengthFt, spacingFt, heightFt, style, gates) {
   var totalArea = Math.round(fenceArea * ct * 100) / 100;
   if (totalArea <= 0) return { fenceArea: fenceArea, totalArea: 0, exact: 0, buy: 0 };
   var exact = Math.round(totalArea / cov * 100) / 100;
-  var buy = Math.ceil(exact);
+  var buy = Math.ceil(L * H * sd * ct / cov - 1e-10);
   return { fenceArea: fenceArea, totalArea: totalArea, exact: exact, buy: buy };
 }
 

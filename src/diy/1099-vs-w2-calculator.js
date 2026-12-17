@@ -11,11 +11,11 @@
 //  seTax          = 15.3% x 92.35% x (gross - expenses)
 //                   = 0.1412955 x (gross - expenses), rounded to 2 dp.
 //  take1099       = gross - expenses - seTax, rounded to 2 dp.
-//  equivalent1099 = w2TotalValue / (1 - 0.1412955)
-//                   = w2TotalValue / 0.8587045, rounded to 2 dp.
+//  equivalent1099 = expenses + w2TotalValue / (1 - 0.1412955)
+//                   = expenses + w2TotalValue / 0.8587045, rounded to 2 dp.
 //  shortfall      = w2TotalValue - take1099, rounded to 2 dp.
 //  Zero or negative gross returns all zeros. Benefits percent clamps to
-//  0-100. Expenses clamp to 0-gross (never negative net).
+//  0-100. Expenses may exceed gross. The tax base cannot be negative.
 //  Check case $60,000 gross, 25% benefits, $0 expenses:
 //  w2Cash $55,410; w2TotalValue $75,000; seTax $8,477.73;
 //  take1099 $51,522.27; equivalent1099 $87,340.87; shortfall $23,477.73.
@@ -40,14 +40,14 @@ export function calc1099(lengthFt, spacingFt, heightFt, style, gates) {
   }
   var gross = Math.max(0, Number(lengthFt) || 0);
   var benefitsPct = Number(spacingFt); benefitsPct = isNaN(benefitsPct) ? 25 : Math.max(0, Math.min(100, benefitsPct));
-  var expenses = Number(heightFt); expenses = isNaN(expenses) ? 0 : Math.max(0, Math.min(gross, expenses));
-  var r2 = function (x) { return Math.round(x * 100) / 100; };
+  var expenses = Number(heightFt); expenses = isNaN(expenses) ? 0 : Math.max(0, expenses);
+  var r2 = function (x) { return Math.round(x * 100 + 1e-9) / 100; };
   if (gross <= 0) return { w2Cash: 0, w2TotalValue: 0, seTax: 0, take1099: 0, equivalent1099: 0, shortfall: 0 };
   var w2Cash = r2(gross - 0.0765 * gross);
   var w2TotalValue = r2(gross + gross * benefitsPct / 100);
-  var seTax = r2(0.1412955 * (gross - expenses));
+  var seTax = r2(0.1412955 * Math.max(0, gross - expenses));
   var take1099 = r2(gross - expenses - seTax);
-  var equivalent1099 = r2(w2TotalValue / 0.8587045);
+  var equivalent1099 = r2(expenses + w2TotalValue / 0.8587045);
   var shortfall = r2(w2TotalValue - take1099);
   return {
     w2Cash: w2Cash,
@@ -82,18 +82,18 @@ export const vsW2Post = {
     + 'var gross=rnum("r-gross",60000);var res=document.getElementById("diy-results");'
     + 'if(!gross||gross<=0){res.innerHTML="<p>Enter your annual gross pay to compare 1099 vs W-2.</p>";return;}'
     + 'var r=calc1099(gross,rnum("r-benefits",25),rnum("r-expenses",0),0,0);'
-    + 'var html="<h3>Your comparison</h3><p style=\\"font-size:22px\\"><b>Matching 1099 gross: $"+r.equivalent1099.toLocaleString()+"</b></p><p>W-2 cash after FICA: <b>$"+r.w2Cash.toLocaleString()+"</b><br>W-2 total value (salary + benefits): <b>$"+r.w2TotalValue.toLocaleString()+"</b><br>Self-employment tax on the 1099 side: <b>$"+r.seTax.toLocaleString()+"</b><br>1099 take-home pay: <b>$"+r.take1099.toLocaleString()+"</b><br>Shortfall at the same gross: <b>$"+r.shortfall.toLocaleString()+"</b></p><p style=\\"font-size:14px\\">Income tax is not in these numbers — it applies on top of both sides. The 1099 gross above is what you would need to earn to match the W-2 package, before income tax.</p>";'
+    + 'var html="<h3>Your comparison</h3><p style=\\"font-size:22px\\"><b>Matching 1099 gross: $"+r.equivalent1099.toLocaleString()+"</b></p><p>W-2 cash after FICA: <b>$"+r.w2Cash.toLocaleString()+"</b><br>W-2 total value (salary + benefits): <b>$"+r.w2TotalValue.toLocaleString()+"</b><br>Self-employment tax on the 1099 side: <b>$"+r.seTax.toLocaleString()+"</b><br>1099 cash after expenses and SE tax: <b>"+r.take1099.toLocaleString("en-US",{style:"currency",currency:"USD"})+"</b><br>Shortfall at the same gross: <b>$"+r.shortfall.toLocaleString()+"</b></p><p style=\\"font-size:14px\\">Income tax is not in these numbers — it applies on top of both sides. The 1099 gross above is what you would need to earn to match the W-2 package, before income tax.</p>";'
     + 'res.innerHTML=html;}'
     + 'calc1099UI();',
   formulaH2: 'How do you compare 1099 take-home pay with a W-2 salary?',
   formulaHtml: '<p>Six pieces of arithmetic, all from the same gross pay:</p><ul>'
     + '<li><b>W-2 cash after FICA.</b> Gross − 7.65% × gross. The employee pays 6.2% Social Security + 1.45% Medicare, and the employer pays the same again. $60,000 − $4,590 = $55,410. This is the cash that lands in your bank account, before income tax.</li>'
     + '<li><b>W-2 total value.</b> Gross + gross × benefits ÷ 100. Benefits — health insurance, retirement match, paid time off — cost the employer about 25% on top of salary, and that is the usual planning figure. $60,000 + $15,000 = $75,000. This is the number the 1099 side has to beat, not the salary alone.</li>'
-    + '<li><b>Self-employment tax.</b> 15.3% × 92.35% × (gross − expenses). The IRS charges 15.3% self-employment tax (12.4% Social Security + 2.9% Medicare) on 92.35% of net earnings — that is 0.1412955 × (gross − expenses). $60,000 with no expenses: 0.1412955 × $60,000 = $8,477.73. Business expenses lower it, because the tax is charged on net earnings after expenses.</li>'
+    + '<li><b>Self-employment tax.</b> In this flat-rate model, use zero tax on a loss. On a profit, use 15.3% × 92.35% × (gross − expenses). The regular rate is 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net earnings — that is 0.1412955 × (gross − expenses). $60,000 with no expenses: 0.1412955 × $60,000 = $8,477.73. Business expenses lower it, because the tax is charged on net earnings after expenses.</li>'
     + '<li><b>1099 take-home pay.</b> Gross − expenses − self-employment tax. $60,000 − $0 − $8,477.73 = $51,522.27. This is what the contractor keeps, before income tax — and out of it they still have to buy their own health insurance, retirement and paid time off.</li>'
-    + '<li><b>Equivalent 1099 gross.</b> W-2 total value ÷ (1 − 0.1412955) = W-2 total value ÷ 0.8587045. $75,000 ÷ 0.8587045 = $87,340.87. This is the 1099 gross that leaves you with exactly the W-2 package after self-employment tax, at the same expenses.</li>'
+    + '<li><b>Equivalent 1099 gross.</b> Add expenses to W-2 total value ÷ 0.8587045. With no expenses, $75,000 ÷ 0.8587045 = $87,340.87. This is the 1099 gross that leaves you with exactly the W-2 package after self-employment tax, at the same expenses.</li>'
     + '<li><b>Shortfall.</b> W-2 total value − 1099 take-home pay. $75,000 − $51,522.27 = $23,477.73. This is how far the same gross falls short of the W-2 package when you switch to 1099.</li></ul>'
-    + '<p>Income tax is deliberately not in any of these numbers: it applies on top of both sides, in the same bracket, so it does not change which side wins. One thing to know — you can deduct half of your self-employment tax when working out your income tax, which lowers the income tax a little, but it is not counted here because income tax is excluded. The Social Security wage-base cap ($184,500 for 2026) is also ignored, so at very high pay the comparison is slightly conservative on both sides.</p>',
+    + '<p>Federal and state income tax can change the comparison. This estimate omits both. It also omits the Social Security wage ceiling, the minimum earnings threshold for self-employment tax and Additional Medicare Tax. Check those rules for your tax year.</p>',
   exampleH2: 'What does a $60,000 offer look like as 1099 vs W-2?',
   workedExampleHtml: '<p>A $60,000 offer, 25% benefits, $0 business expenses:</p><ul>'
     + '<li>W-2 cash after FICA: $60,000 − 7.65% × $60,000 = $60,000 − $4,590 = <b>$55,410</b></li>'
@@ -123,12 +123,12 @@ export const vsW2Post = {
   costH2: 'What does the gap between 1099 and W-2 pay mean in practice?',
   costHtml: '<p>The $23,478 gap on a $60,000 offer is not abstract — it is the cost of the things a W-2 job used to include. As a 1099 contractor you buy your own health insurance, usually at a higher price than an employer group plan, you fund your own retirement with no employer match, and every sick day or holiday is a day you are not paid. Those three alone can eat most of the gap before you have spent anything else.</p>'
     + '<p>That is why the matching 1099 gross is about $87,341 on a $60,000 salary: it covers the self-employment tax and replaces the $15,000 of benefits. If the 1099 offer is below that number, you are taking a pay cut even though the gross looks the same — or even higher. Run the calculator with your real benefits percentage and your real expenses before you accept, and price your own insurance and retirement into the decision, not just the headline rate.</p>'
-    + '<p>Expenses help, but they do not close the gap by themselves. On $80,000 gross with $2,000 of business expenses, the self-employment tax falls to $11,021 and take-home rises to $66,979 — still $29,021 short of the $96,000 W-2 package at 20% benefits. Deductible expenses are worth claiming, but the gap is mostly benefits and payroll tax, and only a higher gross closes it.</p>',
+    + '<p>Expenses reduce taxable profit and available cash. On $80,000 gross with $2,000 of business expenses, the self-employment tax falls to $11,021 and take-home falls to $66,979 — still $29,021 short of the $96,000 W-2 package at 20% benefits. Deductible expenses are worth claiming, but the gap is mostly benefits and payroll tax, and only a higher gross closes it.</p>',
   faqs: [
-    { q: 'Is a 1099 job better than a W-2 job at the same pay?', a: 'It depends on the total package, not the headline pay. At the same gross, a W-2 job wins because the employer pays half your payroll tax and adds benefits worth about 25% of salary. A 1099 role only wins when the gross is high enough to cover self-employment tax, your insurance and retirement, and the paid time off you lose.' },
-    { q: 'Do I pay income tax on top of these numbers?', a: 'Yes, on both sides. This calculator compares only payroll-style taxes: FICA for W-2 employees and self-employment tax for 1099 contractors. Federal and state income tax applies on top of either result, in the same bracket, so it does not change which side wins. The deductible half of self-employment tax lowers your income tax, but it is not counted here.' },
+    { q: 'Is a 1099 job better than a W-2 job at the same pay?', a: 'Compare take-home pay and benefits separately. A job with $60,000 of salary and $15,000 of employer benefits has a gross package worth $75,000. Enter your actual benefits and expenses to estimate the contractor revenue needed to replace that package before federal and state income tax.' },
+    { q: 'Do I pay income tax on top of these numbers?', a: 'Both arrangements can be subject to federal and state income tax. The comparison estimates payroll taxes only. Differences in deductions, filing status, other income and employee benefits can change your final tax bill, so compare after-tax amounts separately before accepting an offer.' },
     { q: 'How much more should a 1099 rate be than a W-2 salary?', a: 'A common rule is 25 to 40% more, and this calculator shows why. On a $60,000 W-2 package worth $75,000 with benefits, the matching 1099 gross is about $87,341 — roughly 46% above the salary. The exact uplift depends on your benefits and expenses, so run your own numbers above instead of trusting a rule of thumb.' },
-    { q: 'Can business expenses make 1099 work better?', a: 'Yes, because every dollar of deductible expenses lowers the income hit by self-employment tax. On $80,000 gross with $2,000 of expenses, the tax falls to $11,021 and take-home rises to $66,979. Keep receipts and track mileage, software, phone and home-office costs, since expenses you forget are tax you pay for no reason.' },
+    { q: 'How do expenses affect a 1099 offer?', a: 'Expenses reduce your cash by more than the tax you save. On $80,000 of revenue with $2,000 of expenses, this model estimates $11,021 of self-employment tax and $66,979 of remaining cash. If expenses exceed revenue, the result shows a loss.' },
   ],
   sources: [
     { text: 'Self-employment tax — 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net earnings', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes', note: 'IRS — the rate and the 92.35% rule' },
@@ -150,13 +150,13 @@ export const vsW2Post = {
   // value differs.
   tests: [
     { name: 'worked example — $60k, 25%, $0 expenses', input: { lengthFt: 60000, spacingFt: 25, heightFt: 0, style: 0, gates: 0 }, expected: { w2Cash: 55410, w2TotalValue: 75000, seTax: 8477.73, take1099: 51522.27, equivalent1099: 87340.87, shortfall: 23477.73 } },
-    { name: '$80k, 20% benefits, $2,000 expenses', input: { lengthFt: 80000, spacingFt: 20, heightFt: 2000, style: 0, gates: 0 }, expected: { w2Cash: 73880, w2TotalValue: 96000, seTax: 11021.05, take1099: 66978.95, equivalent1099: 111796.32, shortfall: 29021.05 } },
+    { name: '$80k, 20% benefits, $2,000 expenses', input: { lengthFt: 80000, spacingFt: 20, heightFt: 2000, style: 0, gates: 0 }, expected: { w2Cash: 73880, w2TotalValue: 96000, seTax: 11021.05, take1099: 66978.95, equivalent1099: 113796.32, shortfall: 29021.05 } },
     { name: 'coverage row $40k', input: { lengthFt: 40000, spacingFt: 25, heightFt: 0, style: 0, gates: 0 }, expected: { w2Cash: 36940, w2TotalValue: 50000, seTax: 5651.82, take1099: 34348.18, equivalent1099: 58227.25, shortfall: 15651.82 } },
     { name: 'coverage row $100k', input: { lengthFt: 100000, spacingFt: 25, heightFt: 0, style: 0, gates: 0 }, expected: { w2Cash: 92350, w2TotalValue: 125000, seTax: 14129.55, take1099: 85870.45, equivalent1099: 145568.12, shortfall: 39129.55 } },
     { name: 'zero gross', input: { lengthFt: 0, spacingFt: 25, heightFt: 0, style: 0, gates: 0 }, expected: { w2Cash: 0, w2TotalValue: 0, seTax: 0, take1099: 0, equivalent1099: 0, shortfall: 0 } },
     { name: 'negative gross', input: { lengthFt: -5000, spacingFt: 25, heightFt: 0, style: 0, gates: 0 }, expected: { w2Cash: 0, w2TotalValue: 0, seTax: 0, take1099: 0, equivalent1099: 0, shortfall: 0 } },
-    { name: 'expenses clamp at gross — $50k, 10%, $60,000 expenses', input: { lengthFt: 50000, spacingFt: 10, heightFt: 60000, style: 0, gates: 0 }, expected: { w2Cash: 46175, w2TotalValue: 55000, seTax: 0, take1099: 0, equivalent1099: 64049.97, shortfall: 55000 } },
-    { name: 'fractional rounding — $62,345, 22.5%, $1,234.56 expenses', input: { lengthFt: 62345, spacingFt: 22.5, heightFt: 1234.56, style: 0, gates: 0 }, expected: { w2Cash: 57575.61, w2TotalValue: 76372.63, seTax: 8634.63, take1099: 52475.81, equivalent1099: 88939.36, shortfall: 23896.82 } },
+    { name: 'operating loss — $50k, 10%, $60,000 expenses', input: { lengthFt: 50000, spacingFt: 10, heightFt: 60000, style: 0, gates: 0 }, expected: { w2Cash: 46175, w2TotalValue: 55000, seTax: 0, take1099: -10000, equivalent1099: 124049.97, shortfall: 65000 } },
+    { name: 'fractional rounding — $62,345, 22.5%, $1,234.56 expenses', input: { lengthFt: 62345, spacingFt: 22.5, heightFt: 1234.56, style: 0, gates: 0 }, expected: { w2Cash: 57575.61, w2TotalValue: 76372.63, seTax: 8634.63, take1099: 52475.81, equivalent1099: 90173.92, shortfall: 23896.82 } },
   ],
 };
 

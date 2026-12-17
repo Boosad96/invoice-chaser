@@ -43,7 +43,7 @@ export function calcCarpet(lengthFt, widthFt, wastePct, pricePerSqYd, extra) {
   var areaSqFt = Math.round(length * width * 100) / 100;
   var sqYd = Math.round(areaSqFt / 9 * 100) / 100;
   var sqYdWithWaste = Math.round(areaSqFt / 9 * (1 + waste / 100) * 100) / 100;
-  var sqYdToBuy = Math.ceil(sqYdWithWaste - 1e-9);
+  var sqYdToBuy = Math.ceil(length * width / 9 * (1 + waste / 100) - 1e-9);
   var cost = Math.round(sqYdToBuy * price * 100) / 100;
   return {
     areaSqFt: areaSqFt,

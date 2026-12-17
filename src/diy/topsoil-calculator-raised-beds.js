@@ -51,10 +51,10 @@ export function calcTopsoil(lengthFt, widthFt, depthIn, bagCuFt, wastePct) {
   if (len <= 0 || wid <= 0) return { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, bags075: 0, bags1: 0, bags: 0, weightLb: 0, cost: 0, bulkCost: 0, shopping: [] };
   var area = len * wid;
   var cuFt = Math.round(area * depth / 12 * 100) / 100;
-  var cuFtWaste = Math.round(cuFt * (1 + waste / 100) * 100) / 100;
+  var cuFtWaste = Math.round(area * depth / 12 * (1 + waste / 100) * 100) / 100;
   var cuYd = Math.round(cuFtWaste / 27 * 100) / 100;
-  var bags075 = Math.ceil(cuFtWaste / 0.75 - 1e-9);
-  var bags1 = Math.ceil(cuFtWaste / 1 - 1e-9);
+  var bags075 = Math.ceil(area * depth / 12 * (1 + waste / 100) / 0.75 - 1e-9);
+  var bags1 = Math.ceil(area * depth / 12 * (1 + waste / 100) / 1 - 1e-9);
   var bags = bag === 1 ? bags1 : bags075;
   var price = bag === 1 ? 4 : 3;
   var cost = Math.round(bags * price);

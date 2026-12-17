@@ -45,13 +45,13 @@
 //  2 underlayment rolls. Vinyl (same room): 10 boxes, 70 planks.
 //  wallpaper (12 x 12 ft, 8 ft walls, 1 door, 2 windows): 23 strips,
 //  121 in strip length, 3 strips per roll, 8 rolls.
-//  slab (10 x 10 ft, 4 in thick, 10% waste): 33.33 cu ft, 36.66 with
+//  slab (10 x 10 ft, 4 in thick, 10% waste): 33.33 cu ft, 36.67 with
 //  waste, 62 bags of 80 lb mix.
 //  wall (20 x 3 ft, 5% waste): 63 blocks, 14 caps, 2.22 cu yd of
 //  wall rock, 3.11 tons.
 //  deck (12 x 12 ft): 27 rows of 5.5 in boards, 30 boards with 10%
 //  waste, 10 joists at 16 in on center, 6 footings, 18 bags of
-//  80 lb mix, about 600 screws (2 per joist per board).
+//  80 lb mix, about 540 screws (2 per joist per board).
 
 import { diyGeneratorPage } from './generator-template.js';
 
@@ -95,7 +95,7 @@ export function generateChecklist(inputs) {
   };
   var title = titles[project] || titles.paint;
   if (!titles[project]) project = 'paint';
-  var area = Math.round(L * W * 100) / 100;
+  var area = L * W;
   var shopping = [];
   var prep = [];
   var steps = [];
@@ -165,8 +165,8 @@ export function generateChecklist(inputs) {
     ];
   } else if (project === 'laminate') {
     var lamWithWaste = Math.round(area * 1.1 * 100) / 100;
-    var lamBoxes = ceil(lamWithWaste / 20);
-    var lamRolls = ceil(area / 100);
+    var lamBoxes = ceil(area * 1.1 / 20);
+    var lamRolls = ceil(area * 1.1 / 100);
     sizeLine = L + ' x ' + W + ' ft floor (' + area + ' sq ft), 10% waste, 20 sq ft per box';
     shopping.push(lamBoxes + ' ' + plural(lamBoxes, 'box', 'boxes') + ' of laminate flooring (20 sq ft per box — ' + lamWithWaste + ' sq ft with 10% waste)');
     shopping.push(lamRolls + ' ' + plural(lamRolls, 'roll', 'rolls') + ' of underlayment (100 sq ft per roll)');
@@ -191,9 +191,9 @@ export function generateChecklist(inputs) {
     ];
   } else if (project === 'vinyl') {
     var vinWithWaste = Math.round(area * 1.1 * 100) / 100;
-    var vinBoxes = ceil(vinWithWaste / 20.1);
+    var vinBoxes = ceil(area * 1.1 / 20.1);
     var planks = vinBoxes * 7;
-    var vinRolls = ceil(area / 100);
+    var vinRolls = ceil(area * 1.1 / 100);
     sizeLine = L + ' x ' + W + ' ft floor (' + area + ' sq ft), 10% waste, 20.1 sq ft per box';
     shopping.push(vinBoxes + ' ' + plural(vinBoxes, 'box', 'boxes') + ' of vinyl plank flooring (20.1 sq ft per box — ' + vinWithWaste + ' sq ft with 10% waste)');
     shopping.push(planks + ' planks in total (7 per box)');
@@ -223,7 +223,8 @@ export function generateChecklist(inputs) {
     var netWidthIn = Math.max(0, (2 * (L + W) - (doors + windows) * 3)) * 12;
     var strips = ceil(netWidthIn / 20.5);
     var stripLengthIn = Math.round(H * 12 + 4 + 21);
-    var perRoll = Math.max(1, Math.floor(396 / stripLengthIn));
+    var perRoll = Math.floor(396 / stripLengthIn);
+    if (!perRoll) return "Choose a longer roll. One strip exceeds 33 feet.";
     var rolls = ceil(strips / perRoll);
     sizeLine = L + ' x ' + W + ' ft room, ' + H + ' ft walls, ' + doors + ' ' + plural(doors, 'door', 'doors') + ', ' + windows + ' ' + plural(windows, 'window', 'windows') + ', 20.5 in x 33 ft rolls, 21 in pattern repeat';
     shopping.push(rolls + ' ' + plural(rolls, 'roll', 'rolls') + ' of wallpaper (20.5 in x 33 ft — ' + strips + ' strips of ' + stripLengthIn + ' in, ' + perRoll + ' strips per roll)');
@@ -251,12 +252,12 @@ export function generateChecklist(inputs) {
     ];
   } else if (project === 'slab') {
     var cuFt = Math.round(area * thick / 12 * 100) / 100;
-    var cuFtWaste = Math.round(cuFt * 1.1 * 100) / 100;
+    var cuFtWaste = area * thick / 12 * 1.1;
     var bags80 = ceil(cuFtWaste / 0.6);
     var bags60 = ceil(cuFtWaste / 0.45);
     sizeLine = L + ' x ' + W + ' ft slab, ' + thick + ' in thick (' + area + ' sq ft), 10% waste';
-    shopping.push(bags80 + ' bags of 80 lb concrete mix (' + cuFtWaste + ' cu ft with 10% waste — 0.60 cu ft per bag; or ' + bags60 + ' bags of 60 lb mix)');
-    shopping.push('4 form boards (2 x 4 x 10 ft) for the edge forms');
+    shopping.push(bags80 + ' bags of 80 lb concrete mix (' + cuFtWaste.toFixed(2) + ' cu ft with 10% waste — 0.60 cu ft per bag; or ' + bags60 + ' bags of 60 lb mix)');
+    shopping.push((2*(L+W))+' linear feet of edge forms. Choose board depth to match the slab.');
     shopping.push('8 wooden stakes for the forms');
     shopping.push('2 sheets of welded wire mesh (5 x 10 ft)');
     shopping.push('1 roll of plastic sheeting for curing');
@@ -309,25 +310,20 @@ export function generateChecklist(inputs) {
   } else {
     var deckArea = area;
     var rows = ceil(W / (5.5 / 12));
-    var boards = ceil(rows * 1.1);
-    var joists = Math.floor(L / (16 / 12)) + 1;
-    var footings = 6;
-    var footingBags = footings * 3;
-    var screws = boards * joists * 2;
+    var remainder = L % 12;
+    var stock = rows * Math.floor(L / 12) + (remainder ? ceil(rows / Math.floor(12 / remainder)) : 0);
+    var boards = ceil(stock * 1.1);
+    var joists = ceil(L / (16 / 12)) + 1;
+    var screws = rows * joists * 2;
     sizeLine = L + ' x ' + W + ' ft deck (' + deckArea + ' sq ft), 5.5 in wide boards, joists 16 in on center';
     shopping.push(boards + ' deck boards (12 ft — ' + rows + ' rows of 5.5 in boards, 10% waste included)');
-    shopping.push(joists + ' joists (2 x 8 x 12 ft, spaced 16 in on center)');
-    shopping.push('2 rim joists (2 x 8 x 12 ft)');
-    shopping.push('4 beam boards (2 x 8 x 12 ft — two beams, each doubled)');
-    shopping.push('1 ledger board (2 x 8 x 12 ft)');
-    shopping.push('6 posts (4 x 4 x 8 ft)');
-    shopping.push(footingBags + ' bags of 80 lb concrete mix for the ' + footings + ' footings (3 bags per footing)');
-    shopping.push('6 post bases and 6 post caps');
+    shopping.push(joists + ' joists across the run at up to 16 in on center. Confirm span and layout with your builder.');
+    shopping.push('Size beams, posts, footings and connectors from an approved framing plan.');
     shopping.push('Deck screws, 3 in — about ' + screws + ' screws (2 per joist per board), sold by the box');
     prep = [
       'Check with your local authority whether the deck needs a permit and how deep footings must go',
       'Mark the deck outline with string lines and check the corners are square',
-      'Mark the footing spots: 6 in total, 3 under each beam',
+      'Mark footing positions from the approved plan',
       'Dig the footing holes below the frost line and set the post bases',
       'Check the ledger line on the house wall is level before you fix anything',
     ];
@@ -411,16 +407,17 @@ export const diyChecklistGeneratorPost = {
   generatorTests: [
     { name: 'worked example — paint a 12 x 12 ft room, 8 ft walls, 1 door, 2 windows, 2 coats', inputs: { 'c-project': 'paint', 'c-name': 'Paint the living room', 'c-length': '12', 'c-width': '12', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — PAINT A ROOM', 'Paint the living room', '12 x 12 ft room, 8 ft walls', '2 gallons of paint', '1 gallon of primer', '333 sq ft', '1. Prep', '2. Shopping list', '3. Steps', '4. Cleanup', '[ ] Tape the trim', '2026-11-17'] },
     { name: 'tile a 10 x 10 ft floor with 12 x 12 in tiles', inputs: { 'c-project': 'tile', 'c-name': 'Tile the bathroom floor', 'c-length': '10', 'c-width': '10', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — TILE A FLOOR', 'Tile the bathroom floor', '110 tiles', '11 boxes of tile', '2 bags of thinset', '1 bag of grout', '1. Prep', '2. Shopping list', '3. Steps', '4. Cleanup'] },
-    { name: 'pour a 10 x 10 ft concrete slab, 4 in thick', inputs: { 'c-project': 'slab', 'c-name': 'Pour the shed slab', 'c-length': '10', 'c-width': '10', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — POUR A CONCRETE SLAB', 'Pour the shed slab', '62 bags of 80 lb concrete mix', '36.66 cu ft', '2. Shopping list', '4. Cleanup'] },
-    { name: 'build a 12 x 12 ft deck', inputs: { 'c-project': 'deck', 'c-name': 'Build the back deck', 'c-length': '12', 'c-width': '12', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — BUILD A DECK', 'Build the back deck', '30 deck boards', '10 joists', '18 bags of 80 lb concrete mix', 'about 600 screws', '16 in on center', '2. Shopping list'] },
+    { name: 'pour a 10 x 10 ft concrete slab, 4 in thick', inputs: { 'c-project': 'slab', 'c-name': 'Pour the shed slab', 'c-length': '10', 'c-width': '10', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — POUR A CONCRETE SLAB', 'Pour the shed slab', '62 bags of 80 lb concrete mix', '36.67 cu ft', '2. Shopping list', '4. Cleanup'] },
+    { name: 'build a 12 x 12 ft deck', inputs: { 'c-project': 'deck', 'c-name': 'Build the back deck', 'c-length': '12', 'c-width': '12', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — BUILD A DECK', 'Build the back deck', '30 deck boards', '10 joists', 'approved framing plan', 'about 540 screws', '16 in on center', '2. Shopping list'] },
     { name: 'hang wallpaper in a 12 x 12 ft room', inputs: { 'c-project': 'wallpaper', 'c-name': 'Wallpaper the bedroom', 'c-length': '12', 'c-width': '12', 'c-height': '8', 'c-thickness': '4', 'c-coats': '2', 'c-doors': '1', 'c-windows': '2', 'c-tile-len': '12', 'c-tile-wid': '12', 'c-date': '2026-11-17' }, expect: ['DIY CHECKLIST — HANG WALLPAPER', 'Wallpaper the bedroom', '8 rolls of wallpaper', '23 strips', '2. Shopping list', '4. Cleanup'] },
     { name: 'all inputs empty — bracket fallbacks, paint defaults, no throw', inputs: { 'c-project': '', 'c-name': '', 'c-length': '', 'c-width': '', 'c-height': '', 'c-thickness': '', 'c-coats': '', 'c-doors': '', 'c-windows': '', 'c-tile-len': '', 'c-tile-wid': '', 'c-date': '' }, expect: ['[Project Name]', '[Date]', '2 gallons of paint', '1. Prep', '2. Shopping list', '4. Cleanup'] },
   ],
   howItWorksH2: 'How does the DIY checklist generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to a checklist you can print and tick off:</p><ol>'
+  howItWorksHtml: '<p>Five steps, from blank form to a checklist you can print and tick off:</p><ol>'
     + '<li><b>Pick the project.</b> Choose one of 8 projects: paint a room, tile a floor, lay laminate flooring, install vinyl plank flooring, hang wallpaper, pour a concrete slab, build a retaining wall or build a deck. Each one gets its own prep steps, shopping list and job steps.</li>'
     + '<li><b>Enter the size.</b> Length and width for floors, decks and slabs; wall height for painting and wallpapering; slab thickness for concrete; doors and windows for paint and wallpaper; tile size for tiling. The fields you do not need are ignored.</li>'
     + '<li><b>Read the quantities.</b> The shopping list is worked out from the size you entered, using the same maths as the site\'s material calculators — paint at 350 sq ft per gallon, tile with 10% waste, concrete at 0.60 cu ft per 80 lb bag — so the numbers match the calculators.</li>'
+    + '<li><b>Check the formula.</b> Paint uses wall area less 21 sq ft per door and 15 per window, times coats, divided by 350. Tile and flooring divide floor area plus 10% by unit or pack area. Wallpaper divides the remaining perimeter by strip width, then by full strips per roll. Slab volume is area × thickness in feet plus 10%. Wall blocks cover one square foot each plus 5%. Deck rows use 5.5-inch boards cut from 12-foot stock plus 10%.</li>'
     + '<li><b>Generate, copy and print.</b> Press "Generate my checklist", read it through, then copy it into a document or print it to PDF and take it to the job. Tick each line off with a pen as you finish it.</li></ol>'
     + '<p>The checklist is a planning aid: it tells you what to buy and what to do in what order, but it is not a substitute for the instructions on the product, your supplier\'s advice or your local building code.</p>',
   exampleH2: 'What does a checklist for painting a 12 by 12 foot room look like?',

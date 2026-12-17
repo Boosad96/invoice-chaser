@@ -45,7 +45,7 @@ export function calcRoofing(lengthFt, spacingFt, heightFt, style, gates) {
   var slopedArea = Math.round(flatArea * factor * 100) / 100;
   var wasteSqFt = Math.round(slopedArea * wastePct / 100 * 100) / 100;
   var totalSqFt = Math.round((slopedArea + wasteSqFt) * 100) / 100;
-  var squares = Math.ceil(totalSqFt / 100);
+  var squares = Math.ceil(len * wid * factor * (1 + wastePct / 100) / 100 - 1e-9);
   return {
     flatArea: flatArea,
     pitchFactor: pitchFactor,

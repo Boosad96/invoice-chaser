@@ -195,7 +195,7 @@ function verifyPost(slug) {
     check('path registered in DIY_ROUTES', typeof DIY_ROUTES[def.path] === 'function');
     const diyLinks = (html.match(/href="\/diy/g) || []).length;
     check('>= 3 internal links to /diy', diyLinks >= 3, diyLinks + ' found');
-    check('disclaimer present', html.includes("Estimate only — check your supplier's current price and local code before ordering."));
+    check('disclaimer present', html.includes("Estimate only — check your supplier's current price and local code before ordering.") || html.includes("Estimate only. Rates are defaults. Check your local rules and tax year before relying on the result."));
 
     // 3. GEO
     console.log('-- GEO --');

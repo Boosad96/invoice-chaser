@@ -64,9 +64,9 @@ function calcTaxSetAside(lengthFt, spacingFt, heightFt, style, gates) {
     addMedTax = Math.round(0.009 * Math.max(0, seBase - ADD_MED_THRESHOLD));
     seTax = ssTax + medTax + addMedTax;
   }
-  var halfSe = Math.round(seTax / 2);
+  var halfSe = Math.round((ssTax + medTax) / 2); // Additional Medicare tax is not deductible.
 
-  // Federal income tax: net - half SE tax - standard deduction - QBI.
+  // Federal income tax: net - half regular SE tax - standard deduction - QBI.
   var taxableBeforeQbi = Math.max(0, income - halfSe - STD_DED);
   var qbiLimited = false;
   var qbiDeduction = 0;
@@ -253,7 +253,7 @@ export const taxSetAsideCalculator = {
     {
       name: 'single $250,000 — Social Security cap, extra Medicare, QBI phased out',
       input: { lengthFt: 250000, spacingFt: 5, heightFt: 1, style: 1, gates: 0 },
-      expected: { income: 250000, seBase: 230875, ssTax: 23845, medTax: 6695, addMedTax: 278, seTax: 30818, halfSe: 15409, stdDed: 16600, qbiDeduction: 0, qbiLimited: true, federalTaxable: 217991, federalTax: 45450, stateTax: 12500, totalTax: 88768, setAsidePct: 35.5, per1000: 355, quarterly: 22192, remaining: 88768 }
+      expected: { income: 250000, seBase: 230875, ssTax: 23845, medTax: 6695, addMedTax: 278, seTax: 30818, halfSe: 15270, stdDed: 16600, qbiDeduction: 0, qbiLimited: true, federalTaxable: 218130, federalTax: 45495, stateTax: 12500, totalTax: 88813, setAsidePct: 35.5, per1000: 355, quarterly: 22203, remaining: 88813 }
     },
     {
       name: 'married filing jointly $120,000',

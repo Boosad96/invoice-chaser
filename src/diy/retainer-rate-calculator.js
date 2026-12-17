@@ -35,13 +35,14 @@ export function calcRetainer(lengthFt, spacingFt, heightFt, style, gates) {
   var discountPct = Number(heightFt); discountPct = isNaN(discountPct) ? 0 : Math.max(0, Math.min(100, discountPct));
   var months = Number(style); months = isNaN(months) ? 12 : Math.max(1, months);
   if (rate <= 0 || hours <= 0) return { adHoc: 0, monthly: 0, effectiveRate: 0, clientSaves: 0, contractTotal: 0 };
-  var adHoc = rate * hours;
-  var monthly = Math.round(rate * hours * (1 - discountPct / 100) * 100) / 100;
-  var effectiveRate = Math.round(rate * (1 - discountPct / 100) * 100) / 100;
-  var clientSaves = Math.round((adHoc - monthly) * 100) / 100;
-  var contractTotal = Math.round(monthly * months * 100) / 100;
+  var money = function (v) { return Math.round(v * 100 + 1e-9) / 100; };
+  var adHoc = money(rate * hours);
+  var monthly = money(adHoc * (1 - discountPct / 100));
+  var effectiveRate = money(rate * (1 - discountPct / 100));
+  var clientSaves = money(adHoc - monthly);
+  var contractTotal = money(monthly * months);
   return {
-    adHoc: Math.round(adHoc * 100) / 100,
+    adHoc: adHoc,
     monthly: monthly,
     effectiveRate: effectiveRate,
     clientSaves: clientSaves,

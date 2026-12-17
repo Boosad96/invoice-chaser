@@ -9,8 +9,8 @@
 //  2026 figures — the 2025 figures were $23,500 / $70,000 / $7,500,
 //  so do not reuse last year's numbers.
 // Maths (hand-verified in node, see tests below):
-//  seTax          = 15.3% x 92.35% x netIncome
-//                   = 0.1412955 x netIncome, rounded to 2 dp.
+//  seTax          = regular tax on 92.35% of net income once the base reaches $400.
+//                   Cap the 12.4% portion at $184,500 in 2026. Add 2.9% on the full base.
 //  halfSeTax      = seTax / 2, rounded to 2 dp.
 //  netAdjusted    = netIncome - halfSeTax, rounded to 2 dp. This is
 //                   net earnings after one-half of self-employment tax.
@@ -18,7 +18,7 @@
 //                   clamped to the $24,500 limit and to netAdjusted
 //                   (a deferral cannot exceed compensation).
 //  catchUp        = $11,250 if age 60-63, $8,000 if age 50+, else $0,
-//                   also capped at netAdjusted - employeeDeferral.
+//                   capped at earnings remaining after regular contributions.
 //                   Catch-up money sits OUTSIDE the $72,000 annual
 //                   additions limit (IRS: it does not count as an
 //                   annual addition).
@@ -67,7 +67,9 @@ export function calcSolo401k(lengthFt, spacingFt, heightFt, style, gates) {
   var r2 = function (x) { return Math.round(x * 100) / 100; };
   var zero = { seTax: 0, halfSeTax: 0, netAdjusted: 0, employeeDeferral: 0, catchUp: 0, employerContribution: 0, totalContribution: 0, totalWithCatchUp: 0 };
   if (net <= 0) return zero;
-  var seTax = r2(0.1412955 * net);
+  // 2026 sole proprietor, no other Social Security wages. Exclude additional Medicare.
+  var base = net * 0.9235;
+  var seTax = base < 400 ? 0 : r2(Math.min(184500, base) * 0.124 + base * 0.029);
   var halfSeTax = r2(seTax / 2);
   var netAdjusted = r2(net - halfSeTax);
   var employeeDeferral = isNaN(desired) ? 24500 : Math.max(0, desired);
@@ -77,6 +79,7 @@ export function calcSolo401k(lengthFt, spacingFt, heightFt, style, gates) {
   var employerRaw = r2(0.20 * netAdjusted);
   var employerContribution = r2(Math.max(0, Math.min(employerRaw, 72000 - employeeDeferral, Math.max(0, netAdjusted - employeeDeferral))));
   var totalContribution = r2(employeeDeferral + employerContribution);
+  catchUp = r2(Math.min(catchUp, Math.max(0, netAdjusted - totalContribution)));
   var totalWithCatchUp = r2(totalContribution + catchUp);
   return {
     seTax: seTax,
@@ -118,11 +121,11 @@ export const solo401kPost = {
     + 'calcSolo401kUI();',
   formulaH2: 'How do you work out a solo 401k contribution?',
   formulaHtml: '<p>Five steps, all from your net self-employment income and your age. Every 2026 limit below is from the IRS — see the sources at the bottom of the page.</p><ul>'
-    + '<li><b>Self-employment tax.</b> 15.3% × 92.35% × net income = 0.1412955 × net income. On $100,000 that is $14,129.55. The IRS charges 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net earnings.</li>'
+    + '<li><b>Self-employment tax.</b> Use 92.35% of net income. Below $400 the estimate is zero. Otherwise apply 12.4% up to the 2026 Social Security wage base of $184,500 and 2.9% to the full base, assuming no other wages. On $100,000 that is $14,129.55. The additional Medicare tax does not increase this deduction.</li>'
     + '<li><b>Net adjusted income.</b> Net income − one-half of self-employment tax. On $100,000: $100,000 − $7,064.78 = $92,935.22. This is the income figure the employer share is worked out from.</li>'
     + '<li><b>Employee deferral.</b> The amount you choose to defer, up to the 2026 limit of $24,500 — and never more than your compensation. Leave the box at $24,500 for the maximum. This limit is per person, not per plan: deferrals to every 401(k) you are in during the year count together.</li>'
     + '<li><b>Employer contribution.</b> 20% × net adjusted income, which is the 25% plan rate reduced for the circular calculation. On $92,935.22 that is $18,587.04. The employer share is capped so that deferral + employer share never passes the $72,000 annual additions limit, and never passes 100% of compensation.</li>'
-    + '<li><b>Catch-up and total.</b> Age 50 or older at the end of 2026 adds $8,000; ages 60 to 63 add $11,250 instead. The catch-up sits outside the $72,000 limit, so the total with catch-up can reach $80,000, or $83,250 at ages 60 to 63. Total before catch-up = deferral + employer share.</li></ul>'
+    + '<li><b>Catch-up and total.</b> Age 50 or older at the end of 2026 adds $8,000; ages 60 to 63 add $11,250 instead. Limit catch-up to compensation left after the other contributions. The catch-up sits outside the $72,000 limit, so the total with catch-up can reach $80,000, or $83,250 at ages 60 to 63. Total before catch-up = deferral + employer share.</li></ul>'
     + '<p>Why 20% and not 25%? The plan rate is 25% of compensation, but for a sole proprietor compensation means net earnings minus one-half of self-employment tax minus the employer contribution itself. Because the contribution shrinks the income it is worked out from, the IRS Publication 560 rate table reduces 25% to 20% (25 ÷ 125) applied to net earnings after half the self-employment tax. The employee deferral is not subtracted again first — the 20% already accounts for the circular cut, and subtracting the deferral too would understate the employer share.</p>',
   exampleH2: 'What does a solo 401k contribution look like on $100,000 of income?',
   workedExampleHtml: '<p>$100,000 net self-employment income, age 40, maximum employee deferral:</p><ul>'
@@ -186,7 +189,7 @@ export const solo401kPost = {
     { name: '$100k, age 55 — $8,000 catch-up', input: { lengthFt: 100000, spacingFt: 55, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 14129.55, halfSeTax: 7064.78, netAdjusted: 92935.22, employeeDeferral: 24500, catchUp: 8000, employerContribution: 18587.04, totalContribution: 43087.04, totalWithCatchUp: 51087.04 } },
     { name: '$100k, age 62 — $11,250 super catch-up', input: { lengthFt: 100000, spacingFt: 62, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 14129.55, halfSeTax: 7064.78, netAdjusted: 92935.22, employeeDeferral: 24500, catchUp: 11250, employerContribution: 18587.04, totalContribution: 43087.04, totalWithCatchUp: 54337.04 } },
     { name: '$50k, age 40', input: { lengthFt: 50000, spacingFt: 40, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 7064.78, halfSeTax: 3532.39, netAdjusted: 46467.61, employeeDeferral: 24500, catchUp: 0, employerContribution: 9293.52, totalContribution: 33793.52, totalWithCatchUp: 33793.52 } },
-    { name: '$400k, age 40 — employer trimmed to the $72,000 cap', input: { lengthFt: 400000, spacingFt: 40, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 56518.2, halfSeTax: 28259.1, netAdjusted: 371740.9, employeeDeferral: 24500, catchUp: 0, employerContribution: 47500, totalContribution: 72000, totalWithCatchUp: 72000 } },
+    { name: '$400k, age 40 — employer trimmed to the $72,000 cap', input: { lengthFt: 400000, spacingFt: 40, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 33590.6, halfSeTax: 16795.3, netAdjusted: 383204.7, employeeDeferral: 24500, catchUp: 0, employerContribution: 47500, totalContribution: 72000, totalWithCatchUp: 72000 } },
     { name: '$100k, age 40, $10,000 deferral wanted', input: { lengthFt: 100000, spacingFt: 40, heightFt: 10000, style: 0, gates: 0 }, expected: { seTax: 14129.55, halfSeTax: 7064.78, netAdjusted: 92935.22, employeeDeferral: 10000, catchUp: 0, employerContribution: 18587.04, totalContribution: 28587.04, totalWithCatchUp: 28587.04 } },
     { name: '$30k, age 40 — total capped at compensation', input: { lengthFt: 30000, spacingFt: 40, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 4238.87, halfSeTax: 2119.44, netAdjusted: 27880.56, employeeDeferral: 24500, catchUp: 0, employerContribution: 3380.56, totalContribution: 27880.56, totalWithCatchUp: 27880.56 } },
     { name: '$150k, age 50', input: { lengthFt: 150000, spacingFt: 50, heightFt: 24500, style: 0, gates: 0 }, expected: { seTax: 21194.32, halfSeTax: 10597.16, netAdjusted: 139402.84, employeeDeferral: 24500, catchUp: 8000, employerContribution: 27880.57, totalContribution: 52380.57, totalWithCatchUp: 60380.57 } },

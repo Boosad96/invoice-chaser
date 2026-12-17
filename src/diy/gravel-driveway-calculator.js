@@ -45,11 +45,11 @@ export function calcGravel(lengthFt, widthFt, depthIn, gravelType, wastePct) {
   if (len <= 0 || wid <= 0) return { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, tons: 0, cost: 0, loads: 0, shopping: [] };
   var area = len * wid;
   var cuFt = Math.round(area * depth / 12 * 100) / 100;
-  var cuFtWaste = Math.round(cuFt * (1 + waste / 100) * 100) / 100;
+  var cuFtWaste = Math.round(area * depth / 12 * (1 + waste / 100) * 100) / 100;
   var cuYd = Math.round(cuFtWaste / 27 * 100) / 100;
   var tons = Math.round(cuFtWaste / 27 * 1.4 * 100) / 100;
   var cost = Math.round(tons * price);
-  var loads = Math.ceil(tons / 12);
+  var loads = Math.ceil(area * depth / 12 * (1 + waste / 100) / 27 * 1.4 / 12 - 1e-9);
   var typeName = type === '57' ? '#57 crushed stone' : (type === 'pea' ? 'pea gravel' : 'crusher run gravel');
   var shopping = [];
   shopping.push(tons + ' tons of ' + typeName + ' (' + cuYd + ' cu yd)');

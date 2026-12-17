@@ -27,7 +27,7 @@ export function generateDemandLetter(inputs) {
   }
   function money(cur, n) {
     var a = Math.abs(n);
-    var s = (Math.round(a * 100) / 100).toFixed(2);
+    var s = (Math.round(a * 100 + 1e-9) / 100).toFixed(2);
     var parts = s.split('.');
     var ip = parts[0];
     var grouped = '';
@@ -47,22 +47,26 @@ export function generateDemandLetter(inputs) {
   var currency = String(o.currency == null ? '' : o.currency).trim() || '$';
   var amountNum = parseFloat(o.invoiceAmount);
   var hasAmount = !isNaN(amountNum) && amountNum >= 0;
+  if (hasAmount && amountNum>1e12) return 'Check the invoice amount.';
+  if (hasAmount) amountNum = Math.round(amountNum * 100 + 1e-9) / 100;
   var amountStr = hasAmount ? money(currency, amountNum) : '[Invoice Amount]';
   var feeType = String(o.lateFeeType == null ? '' : o.lateFeeType).trim().toLowerCase();
   if (feeType !== 'fixed') feeType = 'percent';
   var feeVal = parseFloat(o.lateFeeValue);
   var hasFeeVal = !isNaN(feeVal) && feeVal >= 0;
+  if (hasFeeVal && (feeVal>1e12 || (hasAmount && feeType==='percent' && amountNum * feeVal>1e14)))
+    return 'Check the late fee.';
   var feeNum = NaN;
   var feeStr = '[Late Fee]';
   if (feeType === 'percent' && hasFeeVal) {
     if (hasAmount) {
-      feeNum = amountNum * feeVal / 100;
+      feeNum = Math.round(amountNum * feeVal + 1e-9) / 100;
       feeStr = money(currency, feeNum) + ' (' + String(o.lateFeeValue).trim() + '% per month)';
     } else {
       feeStr = String(o.lateFeeValue).trim() + '% per month';
     }
   } else if (feeType === 'fixed' && hasFeeVal) {
-    feeNum = feeVal;
+    feeNum = Math.round(feeVal * 100 + 1e-9) / 100;
     feeStr = money(currency, feeNum);
   }
   var totalStr = '[Total Amount Owed]';
@@ -140,7 +144,8 @@ export const latePaymentDemandLetterGeneratorPost = {
     { name: 'all inputs empty — bracket fallbacks, no throw', inputs: { 'd-creditor': '', 'd-creditor-addr': '', 'd-debtor': '', 'd-debtor-addr': '', 'd-invoice': '', 'd-amount': '', 'd-due': '', 'd-late-fee-type': '', 'd-late-fee': '', 'd-deadline': '', 'd-currency': '' }, expect: ['[Creditor Name]', '[Invoice Number]', '[Debtor Name]', '[Total Amount Owed]'] },
   ],
   howItWorksH2: 'How does the late payment demand letter generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to a letter you can send:</p><ol>'
+  howItWorksHtml: '<p>Total due = invoice balance + one fixed fee or one month of percentage interest. Round each amount to cents before adding. Check your agreement before including a fee.</p>'
+    + '<p>Four steps, from blank form to a letter you can send:</p><ol>'
     + '<li><b>Fill in the two sides.</b> Your name and address as the creditor, and the debtor name and address. These go at the top of the letter, so spell names exactly as they appear on the invoice.</li>'
     + '<li><b>Describe the overdue invoice.</b> The invoice number, the amount, the original due date and the currency. The worked example below is already filled in, so press Generate my demand letter to see it work, then replace the values with your own.</li>'
     + '<li><b>Set the late fee and the deadline.</b> Pick a percentage per month or a fixed amount, and give the final date for payment. The generator works out the fee and the total owed for you.</li>'

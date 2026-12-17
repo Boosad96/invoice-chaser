@@ -107,6 +107,9 @@ with sync_playwright() as pw:
             page.goto(origin + path)
             check_layout(page, width)
             if width == 360 and path in tools:
+                if page.locator("#diy-results").count():
+                    result = page.inner_text("#diy-results")
+                    assert result and "NaN" not in result and "Infinity" not in result, (path,result)
                 exercise(page, path)
                 check_layout(page, width)
             if shots and width in [390, 1360] and path in ["/", "/pay?plan=pro", "/tools/invoices-reminders"]:
@@ -158,6 +161,12 @@ with sync_playwright() as pw:
             assert page.locator("#groups a:visible").count() == 8
         if path == "/invoice-template":
             assert "Enable JavaScript" in page.inner_text("main")
+    for path in site["toolPaths"]:
+        page.goto(origin+path)
+        assert page.locator(".method").is_visible() and page.locator(".worked").is_visible(), path
+        assert page.locator(".formula").is_visible() and page.locator(".next").is_visible(), path
+        if path in tools:
+            assert "Enable JavaScript" in page.inner_text("main")
     page.context.close()
 
     # The opt-in path is checked by blocking the Google script before it leaves Chromium.
@@ -176,4 +185,57 @@ with sync_playwright() as pw:
     page.goto(origin + "/blog")
     assert not requests and not errors, (requests, errors)
     print("Passed search, navigation, plan selection, no-JS reading and analytics gating")
+    # Phase C numerical regressions and rendered examples. No outbound requests.
+    for width, height in [(390,844),(1360,960)]:
+        page = open_page(browser,width,height)
+        for path in ["/diy/tile-calculator", "/late-fee-calculator", "/diy/receipt-maker"]:
+            page.goto(origin + path)
+            check_layout(page,width)
+            if path=="/late-fee-calculator":
+                page.fill("#l-amt","2000")
+                page.fill("#l-due",page.evaluate("new Date(Date.now()-30*86400000).toISOString().slice(0,10)"))
+                page.click('button[onclick="calcLate()"]')
+            if shots:
+                page.screenshot(path=shots / (path.split('/')[-1]+'-'+str(width)+'.png'))
+            if path=="/diy/tile-calculator":
+                page.fill("#t-tile-len","1")
+                page.fill("#t-tile-wid","1")
+                page.fill("#t-waste","0")
+                page.click('button[onclick="calcTileUI()"]')
+                assert "14400" in page.inner_text("#diy-results")
+        page.goto(origin + "/templates")
+        assert page.locator("main button").count()==3
+        page.evaluate("""() => {
+            window.copies=[];
+            Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>copies.push(t)}});
+        }""")
+        for button in page.locator("main button").all():
+            button.focus()
+            page.keyboard.press("Enter")
+            assert button.inner_text()=="Copied"
+        copies=page.evaluate("copies")
+        assert len(set(copies))==3 and all("{{amount}}" in t for t in copies)
+        page.goto(origin + "/invoice-template")
+        page.locator(".it-qty").first.fill("3")
+        page.locator(".it-rate").first.fill("80")
+        page.locator(".it-rate").last.fill("40")
+        page.fill("#t-tax","5")
+        assert "$294.00" in page.inner_text("#t-preview")
+        page.goto(origin + "/irregular-income-budget-template-excel")
+        page.locator("#b-income input[type=number]").first.fill("0")
+        page.locator("#b-income input[type=number]").nth(1).fill("1000")
+        page.click('button[onclick="calcBudget()"]')
+        assert "Lowest month: $0.00" in page.inner_text("#b-results")
+        page.goto(origin + "/small-business-cash-flow-forecast-template")
+        page.fill("#c-rent","10")
+        page.click('button[onclick="calcFlow()"]')
+        assert "week 1" in page.inner_text("#c-results")
+        assert len(page.locator("#c-results tbody tr").all())==13
+        page.goto(origin + "/business-expense-tracker-excel")
+        page.locator("#e-expenses input[type=number]").first.fill("60")
+        page.click('button[onclick="calcExpenses()"]')
+        assert "$60.00" in page.inner_text("#e-results")
+        assert not requests and not errors, (requests,errors)
+        page.context.close()
+    print("Passed Phase C calculations, library controls and rendered tool checks")
     browser.close()

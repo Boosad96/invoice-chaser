@@ -69,13 +69,22 @@ export function generateProposal(inputs) {
     if (!desc) continue;
     var amt = parseFloat(it.amount);
     if (isNaN(amt) || amt < 0) amt = 0;
+    amt = Math.round(amt * 100 + 1e-9) / 100;
     total += amt;
     itemLines.push('  ' + desc + ' — ' + money(currency, amt));
   }
   if (itemLines.length === 0) itemLines.push('  [Service] — [Amount]');
+  if (!Number.isFinite(total) || total>1e12) return 'Check the project total.';
+  total = Math.round(total * 100 + 1e-9) / 100;
   var depositPct = parseFloat(o.depositPct);
+  if (depositPct > 100 || depositPct < 0) return 'Use a deposit between 0 and 100 percent.';
+  if (terms === 'full-on-delivery') depositPct=0;
+  if (terms === '50-upfront') {
+    if (isNaN(depositPct)) depositPct=50;
+    termsSentence = depositPct + '% of the total is due before work starts and the balance is due on delivery.';
+  }
   var hasDeposit = !isNaN(depositPct) && depositPct > 0;
-  var depositAmt = hasDeposit ? total * depositPct / 100 : 0;
+  var depositAmt = hasDeposit ? Math.round(total * depositPct + 1e-9) / 100 : 0;
   var balanceAmt = total - depositAmt;
   var lines = [];
   lines.push('FREELANCE PROPOSAL');
@@ -94,9 +103,9 @@ export function generateProposal(inputs) {
   lines.push('Total price: ' + money(currency, total));
   if (hasDeposit) {
     lines.push('Deposit due before work starts (' + depositPct + '%): ' + money(currency, depositAmt));
-    lines.push('Balance due on delivery: ' + money(currency, balanceAmt));
+    lines.push((terms === 'net-14' || terms === 'net-30' ? 'Balance due under payment terms: ' : 'Balance due on delivery: ') + money(currency, balanceAmt));
   } else {
-    lines.push('Deposit: [Deposit %] of the total is due before work starts.');
+    lines.push(depositPct===0?'No deposit required.':'Deposit: [Deposit %] of the total is due before work starts.');
   }
   lines.push('');
   lines.push('3. Timeline');
@@ -146,7 +155,7 @@ export const freelanceProposalGeneratorPost = {
     + '<label style="flex:1">Deposit (%)<br><input id="p-deposit" type="text" value="50" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Delivery date<br><input id="p-delivery" type="date" value="2027-01-31" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Valid until (proposal expires)<br><input id="p-valid" type="date" value="2026-12-01" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
-    + '<label>Payment terms<br><select id="p-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>50% deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
+    + '<label>Payment terms<br><select id="p-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>Selected deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
     + '<label>Exclusions — what is NOT included<br><textarea id="p-exclusions" rows="2" style="width:100%;padding:10px;margin:6px 0 12px">Copywriting, photography, logo design, hosting fees and ongoing maintenance are not included and are charged separately if needed.</textarea></label>'
     + '<p><button class="btn" onclick="generateProposalUI()">Generate my proposal</button> <button class="btn" onclick="copyProposal()">Copy proposal</button> <button class="btn" onclick="printProposal()">Print / Save as PDF</button></p>'
     + '<label>Your proposal<br><textarea id="p-output" rows="20" readonly style="width:100%;padding:10px;margin:6px 0 12px;background:#f4f6f8"></textarea></label>'
@@ -169,7 +178,8 @@ export const freelanceProposalGeneratorPost = {
     { name: 'all inputs empty — bracket fallbacks, $0.00 total, no throw', inputs: { 'p-freelancer': '', 'p-client': '', 'p-project': '', 'p-date': '', 'p-scope': '', 'p-item-0-desc': '', 'p-item-0-amount': '', 'p-item-1-desc': '', 'p-item-1-amount': '', 'p-item-2-desc': '', 'p-item-2-amount': '', 'p-item-3-desc': '', 'p-item-3-amount': '', 'p-currency': '', 'p-deposit': '', 'p-delivery': '', 'p-valid': '', 'p-terms': '', 'p-exclusions': '' }, expect: ['[Freelancer Name]', '[Client Name]', '[Project Title]', '[Scope of Work]', '$0.00'] },
   ],
   howItWorksH2: 'How does the freelance proposal generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to a proposal you can send:</p><ol>'
+  howItWorksHtml: '<p>Round each item to cents and add the items to find the project fee. Round the deposit (total × deposit percentage) to cents. Subtract it from the total to find the balance. Full payment on delivery sets the deposit to zero.</p>'
+    + '<p>Four steps, from blank form to a proposal you can send:</p><ol>'
     + '<li><b>Name both sides.</b> Your name or business as the freelancer, the client name, the project title and the proposal date. These go at the top of the proposal, so spell names exactly as they appear on invoices.</li>'
     + '<li><b>Describe the work and price it line by line.</b> Write the scope in plain words, then list each service with its amount. The generator adds the lines into the total price, so the maths always adds up on the page.</li>'
     + '<li><b>Set the money, the dates and the limits.</b> Pick the currency and the deposit percentage, the delivery date, the date the offer expires, and the payment terms. List what is not included, because that short section prevents the most arguments later.</li>'

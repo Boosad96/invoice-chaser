@@ -49,7 +49,7 @@ export function calcSiding(lengthFt, spacingFt, heightFt, style, gates) {
   var netArea = Math.round((grossArea - openingsSqFt) * 100) / 100;
   var wasteSqFt = Math.round(netArea * wastePct / 100 * 100) / 100;
   var totalSqFt = Math.round((netArea + wasteSqFt) * 100) / 100;
-  var squares = Math.ceil(totalSqFt / 100);
+  var squares = Math.ceil(2 * (len + wid) * height * (1 - openingsPct / 100) * (1 + wastePct / 100) / 100 - 1e-9);
   return {
     grossArea: grossArea,
     openingsSqFt: openingsSqFt,

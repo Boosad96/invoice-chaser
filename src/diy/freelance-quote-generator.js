@@ -73,14 +73,24 @@ export function generateQuote(inputs) {
     if (isNaN(qty) || qty < 0) qty = 0;
     var rate = parseFloat(it.rate);
     if (isNaN(rate) || rate < 0) rate = 0;
-    var amt = qty * rate;
+    if (!Number.isFinite(qty * rate) || qty * rate > 1e12) return 'Check the quantities and rates.';
+    rate = Math.round(rate * 100 + 1e-9) / 100;
+    var amt = Math.round(qty * rate * 100 + 1e-9) / 100;
     total += amt;
     itemLines.push('  ' + desc + ' — ' + qty + ' x ' + money(currency, rate) + ' = ' + money(currency, amt));
   }
   if (itemLines.length === 0) itemLines.push('  [Service] — [Quantity] x [Rate] = [Amount]');
+  if (!Number.isFinite(total) || total>1e12) return 'Check the project total.';
+  total = Math.round(total * 100 + 1e-9) / 100;
   var depositPct = parseFloat(o.depositPct);
+  if (depositPct > 100 || depositPct < 0) return 'Use a deposit between 0 and 100 percent.';
+  if (terms === 'full-on-delivery') depositPct=0;
+  if (terms === '50-upfront') {
+    if (isNaN(depositPct)) depositPct=50;
+    termsSentence = depositPct + '% of the total is due before work starts and the balance is due on delivery.';
+  }
   var hasDeposit = !isNaN(depositPct) && depositPct > 0;
-  var depositAmt = hasDeposit ? total * depositPct / 100 : 0;
+  var depositAmt = hasDeposit ? Math.round(total * depositPct + 1e-9) / 100 : 0;
   var balanceAmt = total - depositAmt;
   var lines = [];
   lines.push('FREELANCE QUOTE');
@@ -98,9 +108,9 @@ export function generateQuote(inputs) {
   lines.push('Total: ' + money(currency, total));
   if (hasDeposit) {
     lines.push('Deposit due before work starts (' + depositPct + '%): ' + money(currency, depositAmt));
-    lines.push('Balance due on delivery: ' + money(currency, balanceAmt));
+    lines.push((terms === 'net-14' || terms === 'net-30' ? 'Balance due under payment terms: ' : 'Balance due on delivery: ') + money(currency, balanceAmt));
   } else {
-    lines.push('Deposit: [Deposit %] of the total is due before work starts.');
+    lines.push(depositPct===0?'No deposit required.':'Deposit: [Deposit %] of the total is due before work starts.');
   }
   lines.push('');
   lines.push('2. Delivery');
@@ -150,7 +160,7 @@ export const freelanceQuoteGeneratorPost = {
     + '<label style="flex:1">Deposit (%)<br><input id="q-deposit" type="text" value="50" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Delivery date<br><input id="q-delivery" type="date" value="2027-01-31" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Valid until (quote expires)<br><input id="q-valid" type="date" value="2026-12-01" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
-    + '<label>Payment terms<br><select id="q-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>50% deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
+    + '<label>Payment terms<br><select id="q-terms" style="width:100%;padding:10px;margin:6px 0 12px"><option value="50-upfront" selected>Selected deposit, balance on delivery</option><option value="full-on-delivery">Full payment on delivery</option><option value="net-14">Net 14 — due 14 days after invoice</option><option value="net-30">Net 30 — due 30 days after invoice</option></select></label>'
     + '<label>Exclusions — what is NOT included<br><textarea id="q-exclusions" rows="2" style="width:100%;padding:10px;margin:6px 0 12px">Copywriting, photography, logo design, hosting fees and ongoing maintenance are not included and are charged separately if needed.</textarea></label>'
     + '<p><button class="btn" onclick="generateQuoteUI()">Generate my quote</button> <button class="btn" onclick="copyQuote()">Copy quote</button> <button class="btn" onclick="printQuote()">Print / Save as PDF</button></p>'
     + '<label>Your quote<br><textarea id="q-output" rows="20" readonly style="width:100%;padding:10px;margin:6px 0 12px;background:#f4f6f8"></textarea></label>'
@@ -173,7 +183,8 @@ export const freelanceQuoteGeneratorPost = {
     { name: 'all inputs empty — bracket fallbacks, $0.00 total, no throw', inputs: { 'q-freelancer': '', 'q-client': '', 'q-project': '', 'q-number': '', 'q-date': '', 'q-item-0-desc': '', 'q-item-0-qty': '', 'q-item-0-rate': '', 'q-item-1-desc': '', 'q-item-1-qty': '', 'q-item-1-rate': '', 'q-item-2-desc': '', 'q-item-2-qty': '', 'q-item-2-rate': '', 'q-item-3-desc': '', 'q-item-3-qty': '', 'q-item-3-rate': '', 'q-currency': '', 'q-deposit': '', 'q-delivery': '', 'q-valid': '', 'q-terms': '', 'q-exclusions': '' }, expect: ['[Freelancer Name]', '[Client Name]', '[Project Title]', '[Quote No.]', '$0.00'] },
   ],
   howItWorksH2: 'How does the freelance quote generator work?',
-  howItWorksHtml: '<p>Four steps, from blank form to a quote you can send:</p><ol>'
+  howItWorksHtml: '<p>Round quantity × unit price to cents for each line and add the lines. Round the deposit (total × deposit percentage) to cents. Subtract it from the total to find the balance. Full payment on delivery sets the deposit to zero.</p>'
+    + '<p>Four steps, from blank form to a quote you can send:</p><ol>'
     + '<li><b>Name both sides and the job.</b> Your name or business as the freelancer, the client name, the project title, a quote number and the quote date. These go at the top of the quote, so spell names exactly as they appear on invoices.</li>'
     + '<li><b>Price it line by line.</b> List each item with its description, quantity and rate. The generator multiplies quantity by rate for each line and adds the lines into the subtotal and total, so the maths always adds up on the page.</li>'
     + '<li><b>Set the money, the dates and the limits.</b> Pick the currency and the deposit percentage, the delivery date, the date the offer expires, and the payment terms. List what is not included, because that short section prevents the most arguments later.</li>'

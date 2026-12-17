@@ -41,7 +41,7 @@ export function calcSealer(lengthFt, spacingFt, heightFt, style, gates) {
   if (length <= 0 || width <= 0) return { areaSqFt: 0, totalCoverageSqFt: 0, gallons: 0, pails: 0, cost: 0 };
   var areaSqFt = Math.round(length * width * 100) / 100;
   var totalCoverageSqFt = Math.round(areaSqFt * coats * 100) / 100;
-  var gallons = Math.ceil(totalCoverageSqFt / coverage);
+  var gallons = Math.ceil(length * width * coats / coverage - 1e-9);
   var pails = Math.ceil(gallons / 5);
   var cost = Math.round(pails * price * 100) / 100;
   return {

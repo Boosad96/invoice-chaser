@@ -1,1 +1,22 @@
-{"description":"Invoice chasing web app for freelancers and solo trades — Cloudflare Workers + D1 + Resend","name":"invoice-chaser","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev"},"type":"module","version":"1.0.0"}
+{
+  "description": "Invoice chasing web app for freelancers and solo trades — Cloudflare Workers + D1 + Resend",
+  "name": "invoice-chaser",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test scripts/test-formulas.mjs scripts/test-payments.mjs && node scripts/test-mcp.mjs && node scripts/test-d1.mjs && node scripts/verify-phase-b.mjs && node scripts/verify-phase-c.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261210.1",
+    "wrangler": "4.175.0",
+    "qrcode-generator": "2.0.4"
+  }
+}

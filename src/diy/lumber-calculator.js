@@ -35,8 +35,9 @@ export function calcLumber(lengthFt, spacingFt, heightFt, style, gates) {
   var price = Number(gates); price = isNaN(price) ? 0 : Math.max(0, price);
   if (len <= 0 || wid <= 0 || thick <= 0 || qty <= 0) return { boardFeetPerBoard: 0, totalBoardFeet: 0, estimatedCost: 0 };
   var perBoard = Math.round(thick * wid * len / 12 * 100) / 100;
-  var total = Math.round(perBoard * qty * 100) / 100;
-  var cost = Math.round(total * price * 100) / 100;
+  var unrounded = thick * wid * len * qty / 12;
+  var total = Math.round(unrounded * 100) / 100;
+  var cost = Math.round(unrounded * price * 100) / 100;
   return {
     boardFeetPerBoard: perBoard,
     totalBoardFeet: total,
@@ -131,10 +132,10 @@ export const lumberPost = {
     { name: 'worked example — 10 boards, 2x6x8 ft, $1.20 per board foot', input: { lengthFt: 8, spacingFt: 6, heightFt: 2, style: 10, gates: 1.2 }, expected: { boardFeetPerBoard: 8, totalBoardFeet: 80, estimatedCost: 96 } },
     { name: 'single 2x4x8 ft board, no price', input: { lengthFt: 8, spacingFt: 4, heightFt: 2, style: 1, gates: 0 }, expected: { boardFeetPerBoard: 5.33, totalBoardFeet: 5.33, estimatedCost: 0 } },
     { name: '20 boards, 1x6x8 ft, $0.85 per board foot', input: { lengthFt: 8, spacingFt: 6, heightFt: 1, style: 20, gates: 0.85 }, expected: { boardFeetPerBoard: 4, totalBoardFeet: 80, estimatedCost: 68 } },
-    { name: '6 posts, 4x4x8 ft, $2.50 per board foot', input: { lengthFt: 8, spacingFt: 4, heightFt: 4, style: 6, gates: 2.5 }, expected: { boardFeetPerBoard: 10.67, totalBoardFeet: 64.02, estimatedCost: 160.05 } },
+    { name: '6 posts, 4x4x8 ft, $2.50 per board foot', input: { lengthFt: 8, spacingFt: 4, heightFt: 4, style: 6, gates: 2.5 }, expected: { boardFeetPerBoard: 10.67, totalBoardFeet: 64, estimatedCost: 160 } },
     { name: '5 boards, 2x8x12 ft, $1.50 per board foot', input: { lengthFt: 12, spacingFt: 8, heightFt: 2, style: 5, gates: 1.5 }, expected: { boardFeetPerBoard: 16, totalBoardFeet: 80, estimatedCost: 120 } },
     { name: 'zero length', input: { lengthFt: 0, spacingFt: 6, heightFt: 2, style: 10, gates: 1.2 }, expected: { boardFeetPerBoard: 0, totalBoardFeet: 0, estimatedCost: 0 } },
-    { name: '8 boards, 2x8x10 ft, $1.50 per board foot', input: { lengthFt: 10, spacingFt: 8, heightFt: 2, style: 8, gates: 1.5 }, expected: { boardFeetPerBoard: 13.33, totalBoardFeet: 106.64, estimatedCost: 159.96 } },
+    { name: '8 boards, 2x8x10 ft, $1.50 per board foot', input: { lengthFt: 10, spacingFt: 8, heightFt: 2, style: 8, gates: 1.5 }, expected: { boardFeetPerBoard: 13.33, totalBoardFeet: 106.67, estimatedCost: 160 } },
   ],
 };
 

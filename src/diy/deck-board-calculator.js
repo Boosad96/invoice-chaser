@@ -8,8 +8,8 @@
 //              SlickCalcs, CalculatorsHub, CalcTheJob (below).
 //  courses   = ceil(width in inches / coverage): the rows of boards
 //              across the deck. 144 in / 5.625 in = 25.6 -> 26 rows.
-//  boards    = ceil(courses x length / 16): boards counted as 16 ft
-//              lengths (total linear feet / 16), then 10% waste on
+//  boards    = whole 16 ft stock plus whole cuts from extra stock
+//              to finish the courses, then 10% waste on
 //              top, rounded up. 26 x 16 = 416 lin ft / 16 = 26 boards,
 //              x 1.10 = 28.6 -> 29. Longer decks need butt joints;
 //              the page says so.
@@ -58,7 +58,9 @@ export function calcDeck(lengthFt, widthFt, boardWidthIn, joistSpacingIn, wasteP
   var area = len * wid;
   var coverage = board + 0.125;
   var courses = Math.ceil(wid * 12 / coverage - 1e-9);
-  var boardsBase = Math.ceil(courses * len / 16 - 1e-9);
+  var remainder = len % 16;
+  var boardsBase = courses * Math.floor(len / 16)
+    + (remainder ? Math.ceil(courses / Math.floor(16 / remainder)) : 0);
   var boards = Math.ceil(boardsBase * (1 + waste / 100) - 1e-9);
   var joists = Math.ceil(len * 12 / spacing - 1e-9) + 1;
   var screws = courses * joists * 2;
@@ -110,7 +112,7 @@ export const deckBoardPost = {
   formulaH2: 'How do you calculate how many deck boards you need?',
   formulaHtml: '<p>Five pieces of arithmetic, all from the size of your deck:</p><ul>'
     + '<li><b>Rows.</b> Deck width in inches ÷ the coverage of one board — board width plus a ⅛ inch gap — rounded up. A 5/4×6 board is 5.5 inches wide, so it covers 5.625 inches. 144 ÷ 5.625 = 25.6, so 26 rows.</li>'
-    + '<li><b>Boards.</b> Rows × deck length = total linear feet, ÷ 16 ft board length, rounded up, then add 10% waste. 26 × 16 = 416 lin ft ÷ 16 = 26 boards × 1.10 = 28.6, so 29 boards. Boards are counted as 16 ft lengths — a deck longer than 16 ft needs butt joints, so stagger them across joists.</li>'
+    + '<li><b>Boards.</b> Count full 16 ft lengths per row. Divide 16 by the remaining run and round down to find whole cuts per board. Round stock up, then add the waste percentage. Allow extra for saw cuts and supported seams. 26 × 16 = 416 lin ft ÷ 16 = 26 boards × 1.10 = 28.6, so 29 boards. Boards are counted as 16 ft lengths — a deck longer than 16 ft needs butt joints, so stagger them across joists.</li>'
     + '<li><b>Joists.</b> Deck length in inches ÷ joist spacing, rounded up, plus one closing joist at the far end. 192 ÷ 16 = 12 + 1 = 13 joists, each as long as the deck is wide. Sixteen inches on centre is the code maximum for 5/4 decking laid square to the joists; diagonal boards need 12 inches.</li>'
     + '<li><b>Screws.</b> Two screws per board at every joist it crosses. 26 rows × 13 joists × 2 = 676 screws. Screws are sold by the pound — about 350 #8 screws per 1 lb box.</li>'
     + '<li><b>Cost.</b> Boards × $17 for a 16 ft 5/4×6 board ($24 for 2×8), joists × $1.25 per linear foot, screw boxes × $8. Rough November 2026 US prices — check your store.</li></ul>'
@@ -167,12 +169,12 @@ export const deckBoardPost = {
   // and fails the deploy if any listed value differs.
   tests: [
     { name: 'known check — 12×16, 5.5 in boards, 16 in joists, 10% waste', input: { lengthFt: 16, spacingFt: 12, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 192, courses: 26, boards: 29, joists: 13, screws: 676, screwBoxes: 2, cost: 704 } },
-    { name: '10×10, 5.5 in boards, 16 in joists, 10% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 100, courses: 22, boards: 16, joists: 9, screws: 396, screwBoxes: 2, cost: 401 } },
-    { name: '8×12, 2×8 boards, 12 in joists, no waste', input: { lengthFt: 12, spacingFt: 8, heightFt: 7.25, style: 12, gates: 0 }, expected: { area: 96, courses: 14, boards: 11, joists: 13, screws: 364, screwBoxes: 2, cost: 410 } },
-    { name: '12×12, 5.5 in boards, 16 in joists, 10% waste', input: { lengthFt: 12, spacingFt: 12, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 144, courses: 26, boards: 22, joists: 10, screws: 520, screwBoxes: 2, cost: 540 } },
+    { name: '10×10, 5.5 in boards, 16 in joists, 10% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 100, courses: 22, boards: 25, joists: 9, screws: 396, screwBoxes: 2, cost: 554 } },
+    { name: '8×12, 2×8 boards, 12 in joists, no waste', input: { lengthFt: 12, spacingFt: 8, heightFt: 7.25, style: 12, gates: 0 }, expected: { area: 96, courses: 14, boards: 14, joists: 13, screws: 364, screwBoxes: 2, cost: 482 } },
+    { name: '12×12, 5.5 in boards, 16 in joists, 10% waste', input: { lengthFt: 12, spacingFt: 12, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 144, courses: 26, boards: 29, joists: 10, screws: 520, screwBoxes: 2, cost: 659 } },
     { name: 'zero length', input: { lengthFt: 0, spacingFt: 12, heightFt: 5.5, style: 16, gates: 10 }, expected: { area: 0, courses: 0, boards: 0, joists: 0, screws: 0, screwBoxes: 0, cost: 0 } },
-    { name: 'coverage row 8×10 ft', input: { lengthFt: 10, spacingFt: 8, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 14, joists: 9, screws: 324, cost: 336 } },
-    { name: 'coverage row 10×12 ft', input: { lengthFt: 12, spacingFt: 10, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 19, joists: 10, screws: 440, cost: 464 } },
+    { name: 'coverage row 8×10 ft', input: { lengthFt: 10, spacingFt: 8, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 20, joists: 9, screws: 324, cost: 438 } },
+    { name: 'coverage row 10×12 ft', input: { lengthFt: 12, spacingFt: 10, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 25, joists: 10, screws: 440, cost: 566 } },
     { name: 'coverage row 12×16 ft', input: { lengthFt: 16, spacingFt: 12, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 29, joists: 13, screws: 676, cost: 704 } },
     { name: 'coverage row 14×20 ft', input: { lengthFt: 20, spacingFt: 14, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 42, joists: 16, screws: 960, cost: 1018 } },
     { name: 'coverage row 16×20 ft', input: { lengthFt: 20, spacingFt: 16, heightFt: 5.5, style: 16, gates: 10 }, expected: { boards: 49, joists: 16, screws: 1120, cost: 1185 } },

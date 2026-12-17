@@ -100,7 +100,7 @@ export function calcTaxDeductions(lengthFt, spacingFt, heightFt, style, gates) {
     health = heightFt;
     ratePct = style;
   }
-  var r2 = function (x) { return Math.round(x * 100) / 100; };
+  var r2 = function (x) { return Math.round(x * 100 + 1e-9) / 100; };
   other = Math.max(0, Number(other) || 0);
   meals = Math.max(0, Number(meals) || 0);
   health = Math.max(0, Number(health) || 0);

@@ -46,13 +46,13 @@ export function todayUTC() {
 
 // Sends one email via Resend. Returns { ok, skipped, error }.
 // If RESEND_API_KEY is not configured, the send is skipped (never faked).
-export async function sendEmail(env, { to, subject, text }) {
+export async function sendEmail(env, { to, subject, text, idempotencyKey }) {
   const key = env.RESEND_API_KEY;
   if (!key) return { ok: false, skipped: true, error: 'RESEND_API_KEY not configured' };
   const from = env.RESEND_FROM || 'onboarding@resend.dev';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { ...(idempotencyKey ? {'Idempotency-Key':idempotencyKey} : {}), Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from, to, subject, text }),
   });
   if (!res.ok) {

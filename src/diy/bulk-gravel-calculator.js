@@ -44,10 +44,10 @@ export function calcBulkGravel(lengthFt, widthFt, depthIn, gravelType, wastePct)
   if (len <= 0 || wid <= 0 || depth <= 0) return { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, tons: 0, bags: 0, cost: 0 };
   var area = len * wid;
   var cuFt = Math.round(area * depth / 12 * 100) / 100;
-  var cuFtWaste = Math.round(cuFt * (1 + waste / 100) * 100) / 100;
+  var cuFtWaste = Math.round(area * depth / 12 * (1 + waste / 100) * 100) / 100;
   var cuYd = Math.round(cuFtWaste / 27 * 100) / 100;
   var tons = Math.round(cuFtWaste / 27 * 1.4 * 100) / 100;
-  var bags = Math.ceil(cuFtWaste / 0.5 - 1e-9);
+  var bags = Math.ceil(area * depth / 12 * (1 + waste / 100) / 0.5 - 1e-9);
   var cost = Math.round(tons * price);
   return { area: area, cuFt: cuFt, cuFtWaste: cuFtWaste, cuYd: cuYd, tons: tons, bags: bags, cost: cost };
 }
@@ -143,13 +143,13 @@ export const bulkGravelPost = {
   // default, and fails the deploy if any listed value differs.
   tests: [
     { name: 'worked example — 10x20, 3 in, crusher run, 10% waste', input: { lengthFt: 10, spacingFt: 20, heightFt: 3, style: 'crusher-run', gates: 10 }, expected: { area: 200, cuFt: 50, cuFtWaste: 55, cuYd: 2.04, tons: 2.85, bags: 110, cost: 71 } },
-    { name: '4x10 path, 2 in, pea gravel, 10% waste', input: { lengthFt: 4, spacingFt: 10, heightFt: 2, style: 'pea', gates: 10 }, expected: { area: 40, cuFt: 6.67, cuFtWaste: 7.34, cuYd: 0.27, tons: 0.38, bags: 15, cost: 15 } },
+    { name: '4x10 path, 2 in, pea gravel, 10% waste', input: { lengthFt: 4, spacingFt: 10, heightFt: 2, style: 'pea', gates: 10 }, expected: { area: 40, cuFt: 6.67, cuFtWaste: 7.33, cuYd: 0.27, tons: 0.38, bags: 15, cost: 15 } },
     { name: '10x10 garden bed, 3 in, crusher run, 10% waste', input: { lengthFt: 10, spacingFt: 10, heightFt: 3, style: 'crusher-run', gates: 10 }, expected: { area: 100, cuFt: 25, cuFtWaste: 27.5, cuYd: 1.02, tons: 1.43, bags: 55, cost: 36 } },
     { name: '12x20 patio base, 4 in, #57, 10% waste', input: { lengthFt: 12, spacingFt: 20, heightFt: 4, style: '57', gates: 10 }, expected: { area: 240, cuFt: 80, cuFtWaste: 88, cuYd: 3.26, tons: 4.56, bags: 176, cost: 160 } },
     { name: '20x30 fill, 6 in, crusher run, 10% waste', input: { lengthFt: 20, spacingFt: 30, heightFt: 6, style: 'crusher-run', gates: 10 }, expected: { area: 600, cuFt: 300, cuFtWaste: 330, cuYd: 12.22, tons: 17.11, bags: 660, cost: 428 } },
     { name: '10x20, 3 in, crusher run, 0% waste', input: { lengthFt: 10, spacingFt: 20, heightFt: 3, style: 'crusher-run', gates: 0 }, expected: { area: 200, cuFt: 50, cuFtWaste: 50, cuYd: 1.85, tons: 2.59, bags: 100, cost: 65 } },
     { name: '10x20, 3 in, pea gravel, 10% waste', input: { lengthFt: 10, spacingFt: 20, heightFt: 3, style: 'pea', gates: 10 }, expected: { area: 200, cuFt: 50, cuFtWaste: 55, cuYd: 2.04, tons: 2.85, bags: 110, cost: 114 } },
-    { name: '5x5 bed, 2 in, crusher run, 10% waste', input: { lengthFt: 5, spacingFt: 5, heightFt: 2, style: 'crusher-run', gates: 10 }, expected: { area: 25, cuFt: 4.17, cuFtWaste: 4.59, cuYd: 0.17, tons: 0.24, bags: 10, cost: 6 } },
+    { name: '5x5 bed, 2 in, crusher run, 10% waste', input: { lengthFt: 5, spacingFt: 5, heightFt: 2, style: 'crusher-run', gates: 10 }, expected: { area: 25, cuFt: 4.17, cuFtWaste: 4.58, cuYd: 0.17, tons: 0.24, bags: 10, cost: 6 } },
     { name: 'zero length', input: { lengthFt: 0, spacingFt: 20, heightFt: 3, style: 'crusher-run', gates: 10 }, expected: { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, tons: 0, bags: 0, cost: 0 } },
     { name: 'negative width', input: { lengthFt: 10, spacingFt: -20, heightFt: 3, style: 'crusher-run', gates: 10 }, expected: { area: 0, cuFt: 0, cuFtWaste: 0, cuYd: 0, tons: 0, bags: 0, cost: 0 } },
   ],

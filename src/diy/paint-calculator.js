@@ -10,7 +10,7 @@
 //              coverage is 350 sq ft/gal — the low end of the 350-400 sq ft
 //              a gallon of interior paint typically covers on smooth,
 //              previously painted drywall. Default coats is 2.
-//  buy       = ceil(exact) — paint is sold by the whole gallon.
+//  buy       = ceil(unrounded gallons) — paint is sold by the whole gallon.
 //  cost      = buy x price per gallon, nearest dollar. Default $35/gal.
 //  Check case 12 x 12 ft, 8 ft walls, 1 door, 2 windows, 2 coats,
 //  350 sq ft/gal, $35/gal: wall 384; openings 21 + 30 = 51;
@@ -44,7 +44,7 @@ export function calcPaint(lengthFt, spacingFt, heightFt, style, gates, coats, co
   var paintable = Math.max(0, wallArea - openings);
   if (paintable <= 0 || ct <= 0) return { wallArea: wallArea, openings: openings, paintable: paintable, exact: 0, buy: 0, cost: 0 };
   var exact = Math.round(paintable * ct / cov * 100) / 100;
-  var buy = Math.ceil(exact);
+  var buy = Math.ceil(paintable * ct / cov - 1e-10);
   var cost = Math.round(buy * pr);
   return { wallArea: wallArea, openings: openings, paintable: paintable, exact: exact, buy: buy, cost: cost };
 }
