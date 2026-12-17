@@ -34,6 +34,8 @@ with sync_playwright() as pw:
         </style>"""+f'<header>{mark}PayChaser</header><main><span>{html.escape(category)}</span>'
           f'<h1>{html.escape(title)}</h1></main><aside>{icon}</aside>'
           '<footer>Free · No sign-up<b>paychaserhq.com</b></footer>')
+        if page.locator('main').bounding_box()['height'] >= 341:
+            page.locator('h1').evaluate("h=>h.style.fontSize='60px'")
         assert page.locator('main').bounding_box()['height'] < 341, title
         data = base64.b64encode(subprocess.check_output(['convert','png:-','-strip','+dither','-colors','32','PNG8:-'],input=page.screenshot())).decode()
         out.append("  '"+path+"':'"+data+"',")

@@ -1,7 +1,9 @@
 import { categories, toolPaths, categoryFor } from './catalogue.js';
 
 // Shared display names and short descriptions for tools, guides and AI summaries.
+import {additions} from './expansion/index.js';
 export const LLMS_ENTRIES = {
+  ...Object.fromEntries(additions.map(t=>[t.path,{title:t.title,short:t.short,long:t.short+' '+t.formula}])),
   "/": {
     "title": "Home",
     "short": "Free tools and templates for freelancers and trades, including invoices, late fees and material estimates.",

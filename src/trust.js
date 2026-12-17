@@ -1,3 +1,4 @@
+import {toolPaths} from './catalogue.js';
 import { layout, SITE_URL, esc } from './site.js';
 import { icon } from './art.js';
 
@@ -12,7 +13,7 @@ export function aboutPage(){
     <p class="lead">I build PayChaser for people who do the work and handle the paperwork themselves.</p>
     <h2>From a quote to a paid invoice</h2>
     <p>A painter can <a href="/diy/paint-calculator">estimate paint</a>, <a href="/diy/freelance-quote-generator">write a quote</a> and <a href="/invoice-template">create an invoice</a> without opening an account. A consultant can <a href="/diy/freelance-rate-calculator">work out an hourly rate</a> before taking on a project.</p>
-    <p>I maintain these tools as a solo builder. The catalogue includes 61 interactive tools and one collection of sample payment reminders. The calculators and document generators run in your browser.</p>
+    <p>I maintain these tools as a solo builder. The catalogue includes ${toolPaths.length-1} interactive tools and one collection of sample payment reminders. The calculators and document generators run in your browser.</p>
     <h2>When an invoice is overdue</h2>
     <p><a href="/how-it-works">Invoice Chaser</a> is a separate account-based service for tracking invoices and preparing follow-up emails. Automatic email delivery and new paid subscriptions are paused.</p>
     <h2>Check the assumptions</h2>

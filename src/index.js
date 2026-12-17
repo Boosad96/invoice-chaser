@@ -21,6 +21,8 @@ import { categories } from './catalogue.js';
 import { categoryPage } from './directory.js';
 import { appPage } from './app.js';
 import { diyIndexPage, DIY_ROUTES, DIY_PATHS } from './diy.js';
+import {expandedRoutes} from './expansion/index.js';
+import {expansionPage} from './expansion/page.js';
 import { cards } from './tool-cards.js';
 import { OG_IMAGE_B64 } from './og-image.js';
 import { FAVICON_B64 } from './favicon.js';
@@ -282,6 +284,7 @@ export default {
     }
     if (method === 'GET' && path === '/') return html(homePage());
     if (method === 'GET' && path === '/how-it-works') return html(howItWorksPage());
+    if (method === 'GET' && expandedRoutes.has(path)) return html(expansionPage(expandedRoutes.get(path)));
     if (method === 'GET' && path === '/pricing') return html(pricingPage());
     if (method === 'GET' && path === '/pay') {
       const plan = url.searchParams.get('plan');
@@ -343,7 +346,7 @@ export default {
       return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/sitemap.xml') {
-      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms', ...categories.map(c => c.path), ...DIY_PATHS];
+      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms', ...categories.map(c => c.path), ...DIY_PATHS, ...expandedRoutes.keys()];
       const urls = pages.map((p) => '  <url><loc>https://paychaserhq.com' + p + '</loc></url>').join('\n');
       return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>', { headers: { 'Content-Type': 'application/xml', ...SEC_HEADERS } });
     }

@@ -24,11 +24,11 @@ assert.equal(previous.size,192);
 const changes = new Map([['/terms',200],['/diy/us-late-fee-calculator',301],['/favicon.png',301]]);
 const xml = await (await call('/sitemap.xml')).text();
 const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-assert.equal(sitemap.length,96);
-assert.equal(new Set(sitemap).size,96);
+assert.equal(sitemap.length,34+toolPaths.length);
+assert.equal(new Set(sitemap).size,34+toolPaths.length);
 assert.equal(categories.length,8);
-assert.equal(toolPaths.length,62);
-assert.equal(new Set(toolPaths).size,62);
+assert.equal(toolPaths.length,81);
+assert.equal(new Set(toolPaths).size,toolPaths.length);
 const urls = new Set([...previous.keys(),...sitemap]);
 const pages = {}, graph = new Map(), rows = [];
 let jsonCount = 0;
@@ -80,7 +80,7 @@ for (const path of urls) {
     bytes.length?gzipSync(bytes,{level:6}).length:0,html&&text.includes('googletagmanager.com')?'opt-in GA4':'none']);
 }
 assert.equal(pages['/'].match(/class="category"/g)?.length,8);
-assert.equal(pages['/'].match(/class="toolLink"/g)?.length,62);
+assert.equal(pages['/'].match(/class="toolLink"/g)?.length,toolPaths.length);
 for(const c of categories){
   assert.ok(graph.get('/').has(c.path));
   for(const path of c.paths) {
@@ -121,7 +121,7 @@ assert.equal(disabled.headers.get('cache-control'),'no-store');
 assert.equal(accesses,0);
 assert.deepEqual(network,[]);
 const tools = rows.filter(r=>toolPaths.includes(r[0]) && r[0]!=='/templates');
-const median=col=>tools.map(r=>r[col]).sort((a,b)=>a-b)[30];
+const median=col=>tools.map(r=>r[col]).sort((a,b)=>a-b)[Math.floor(tools.length/2)];
 const report = {baseline:previous.size,checked:rows.length,sitemap:sitemap.length,reachable:seen.size,
   schemaBlocks:jsonCount,interactive:tools.length,medianHTML:median(5),medianGzip:median(6)};
 if(process.argv.includes('--csv')){

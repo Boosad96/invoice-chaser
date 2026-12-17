@@ -1,3 +1,4 @@
+import {additions} from './expansion/index.js';
 // Stable public paths, independent of the category used for navigation.
 // The static reminder library counts once. Guides and embeds never count.
 export const categories = [
@@ -113,6 +114,7 @@ export const categories = [
   },
 ]
 
+for (const tool of additions) categories[tool.group].paths.push(tool.path);
 export const toolPaths = categories.flatMap(category => category.paths);
 export const categoryFor = new Map(categories.flatMap(category =>
   category.paths.map(path => [path, category])

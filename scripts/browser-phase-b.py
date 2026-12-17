@@ -71,6 +71,11 @@ def exercise(page, path):
     # Readonly controls can update via the value property without a DOM mutation.
     changes = page.evaluate("""action => {
         const main = document.querySelector('main')
+        const work=main.querySelector('#workspace')
+        if(work){
+          work.requestSubmit()
+          return document.querySelector('#answer:not([hidden]) dd')?.textContent.length
+        }
         const watch = new MutationObserver(()=>{})
         watch.observe(main,{subtree:true,childList:true,characterData:true,attributes:true})
         let writes=0
@@ -125,7 +130,7 @@ with sync_playwright() as pw:
         assert page.locator("#empty").is_visible()
         page.click("#reset")
         page.click("#view")
-        assert page.locator("#all a:visible").count() == 62
+        assert page.locator("#all a:visible").count() == len(site["toolPaths"])
         page.click("#view")
         assert page.locator("#groups a:visible").count() == 8
         menu = page.locator("header summary:visible")

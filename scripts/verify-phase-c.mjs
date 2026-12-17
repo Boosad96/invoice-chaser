@@ -63,12 +63,13 @@ for(const p of toolPaths){
   assert.equal(buf.readUInt32BE(20),630);
   images.add(createHash('sha256').update(buf).digest('hex'));
   status.push([image,'',200,'',buf.length,gzipSync(buf).length].join(','));
-  const kind=p==='/templates'?'library':html.includes('Free document generator')?'generator':p.startsWith('/diy/')?'calculator':'standalone';
+  if(p.startsWith('/tools/'))status.push([p,'',res.status,'',Buffer.byteLength(html),gzipSync(html).length].join(','));
+  const kind=p==='/templates'?'library':html.includes('Free document')?'generator':p.startsWith('/diy/')||p.startsWith('/tools/')?'calculator':'standalone';
   sizes.push(gzipSync(html).length);
   checklist.push([p,category.name,kind,res.status,3,'yes','yes',faq.length,related.length,...Array(7).fill('yes'),image,buf.length,Buffer.byteLength(html),sizes.at(-1)].join(','));
 }
-assert.equal(images.size,62);
+assert.equal(images.size,toolPaths.length);
 sizes.sort((a,b)=>a-b);
 if(process.argv.includes('--csv')) console.log(checklist.join('\n'));
 else if(process.argv.includes('--urls')) console.log(status.join('\n'));
-else console.log({pages:toolPaths.length,images:images.size,checked:status.length-1,gzipMedian:(sizes[30]+sizes[31])/2,gzipMax:sizes.at(-1)});
+else console.log({pages:toolPaths.length,images:images.size,checked:status.length-1,gzipMedian:(sizes[Math.floor((sizes.length-1)/2)]+sizes[Math.floor(sizes.length/2)])/2,gzipMax:sizes.at(-1)});

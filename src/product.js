@@ -1,3 +1,4 @@
+import {toolPaths} from './catalogue.js';
 import {walletPanel} from './payments/client.js';
 import { layout, SITE_URL, esc } from './site.js';
 import { icon } from './art.js';
@@ -96,7 +97,7 @@ export function payPage(plan,active=false) {
 
 export function faqPage(){
   const answers=[
-    ['Do the free tools require an account?', 'No. All 61 interactive tools run in your browser. The reminder template library is also free. Only Invoice Chaser needs an account.'],
+    ['Do the free tools require an account?', `No. All ${toolPaths.length-1} interactive tools run in your browser. The reminder template library is also free. Only Invoice Chaser needs an account.`],
     ['What does Invoice Chaser cost?', 'Free covers three active invoices. Starter covers 25 for 19 USDT and Pro covers 100 for 49 USDT. Paid plans last 30 days. New purchases are paused.'],
     ['Will reminders go out automatically?', 'Automatic email delivery is paused. Preview a reminder, send it yourself and mark it sent in the dashboard to record the date.'],
     ['What if my client replies or pays?', 'Pause the invoice while you discuss a question or a promised payment. Mark it paid when the payment arrives to remove any pending reminders.'],

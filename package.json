@@ -5,7 +5,7 @@
   "scripts": {
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "test": "node --test scripts/test-formulas.mjs scripts/test-payments.mjs && node scripts/test-mcp.mjs && node scripts/test-d1.mjs && node scripts/verify-phase-b.mjs && node scripts/verify-phase-c.mjs"
+    "test": "node --test scripts/test-formulas.mjs scripts/test-payments.mjs scripts/test-expansion.mjs && node scripts/test-mcp.mjs && node scripts/test-d1.mjs && node scripts/verify-phase-b.mjs && node scripts/verify-phase-c.mjs"
   },
   "type": "module",
   "version": "1.0.0",
