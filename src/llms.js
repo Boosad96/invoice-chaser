@@ -1,25 +1,21 @@
-// llms.txt / llms-full.txt data + generators (Q14).
-// Descriptions come from the pages themselves (meta descriptions and
-// the old llms files); the URL lists are generated from the route
-// arrays at request time, so the llms URL set always equals the
-// sitemap URL set (minus noindex pages). Generated 2026-11-23 by
-// /tmp/llms-build.mjs from src/index.js + src/pages.js + src/diy/*.js.
-// To add a tool: add its route (src/diy.js) and its description here.
+import { categories, toolPaths, categoryFor } from './catalogue.js';
+
+// Shared display names and short descriptions for tools, guides and AI summaries.
 export const LLMS_ENTRIES = {
   "/": {
     "title": "Home",
-    "short": "Automatic invoice reminder software for freelancers and solo trades. Polite, firmer, then final reminders at day 7, 14 and 30 after an invoice is due.",
-    "long": "Automatic invoice reminder software for freelancers and solo trades. Polite, firmer, then final reminders at day 7, 14 and 30 after an invoice is due."
+    "short": "Free tools and templates for freelancers and trades, including invoices, late fees and material estimates.",
+    "long": "Free tools and templates for freelancers and trades, including invoices, late fees and material estimates."
   },
   "/how-it-works": {
     "title": "How it works",
-    "short": "How automatic invoice reminders work: add invoices or import a CSV, and Invoice Chaser sends day 7, 14 and 30 reminders until the invoice is marked paid.",
-    "long": "How automatic invoice reminders work: add invoices or import a CSV, and Invoice Chaser sends day 7, 14 and 30 reminders until the invoice is marked paid."
+    "short": "Track invoices and prepare email reminders for days 7, 14 and 30. Automatic sending is paused.",
+    "long": "Track invoices and prepare email reminders for days 7, 14 and 30. Automatic sending is paused."
   },
   "/pricing": {
     "title": "Pricing",
-    "short": "Invoice Chaser pricing: free for 3 active invoices, Starter $19/month for 25, Pro $49/month for 100. Every plan includes the full day 7, 14 and 30 sequence.",
-    "long": "Invoice Chaser pricing: free for 3 active invoices, Starter $19/month for 25, Pro $49/month for 100. Every plan includes the full day 7, 14 and 30 sequence."
+    "short": "Free for 3 active invoices. Starter covers 25 for 19 USDT and Pro covers 100 for 49 USDT per 30 days. New paid checkout is paused.",
+    "long": "Free for 3 active invoices. Starter covers 25 for 19 USDT and Pro covers 100 for 49 USDT per 30 days. New paid checkout is paused."
   },
   "/templates": {
     "title": "Sample reminder templates",
@@ -93,23 +89,23 @@ export const LLMS_ENTRIES = {
   },
   "/faq": {
     "title": "FAQ",
-    "short": "Answers on Invoice Chaser pricing, late fees, the day 7/14/30 reminder sequence and privacy — plus all eight free tools, no sign-up needed.",
-    "long": "Answers on Invoice Chaser pricing, late fees, the day 7/14/30 reminder sequence and privacy — plus all eight free tools, no sign-up needed."
+    "short": "Common questions about the free tools, CSV import, payments and invoice reminders.",
+    "long": "Common questions about the free tools, CSV import, payments and invoice reminders."
   },
   "/about": {
     "title": "About",
-    "short": "About Invoice Chaser: automatic invoice reminders for freelancers and solo trades — one workflow (remind, escalate, stop when paid), email only.",
-    "long": "About Invoice Chaser: automatic invoice reminders for freelancers and solo trades — one workflow (remind, escalate, stop when paid), email only."
+    "short": "Meet the solo builder behind PayChaser and learn how the tools fit together.",
+    "long": "Meet the solo builder behind PayChaser and learn how the tools fit together."
   },
   "/contact": {
     "title": "Contact",
-    "short": "Contact Invoice Chaser: questions, feedback, or a bug to report about automatic invoice reminders.",
-    "long": "Contact Invoice Chaser: questions, feedback, or a bug to report about automatic invoice reminders."
+    "short": "Ask for help with a tool, an account or an existing payment.",
+    "long": "Ask for help with a tool, an account or an existing payment."
   },
   "/privacy": {
     "title": "Privacy",
-    "short": "Invoice Chaser privacy: what we collect, what we never do, cookies, future advertising, and deletion.",
-    "long": "Invoice Chaser privacy: what we collect, what we never do, cookies, future advertising, and deletion."
+    "short": "How PayChaser handles browser inputs, account data, support messages and optional page views.",
+    "long": "How PayChaser handles browser inputs, account data, support messages and optional page views."
   },
   "/diy": {
     "title": "DIY material calculators",
@@ -440,43 +436,37 @@ export const LLMS_ENTRIES = {
     "title": "Late fees in Oklahoma",
     "short": "What freelancers can charge on an overdue invoice in Oklahoma — genuinely no maximum, the 45% figure is a loan rule, and 6% if the contract is silent.",
     "long": "Late fees in Oklahoma for freelancers — genuinely no maximum on a late fee or agreed interest rate on a business invoice; 6% a year if the contract names no rate; the 45% figure caps loan interest only."
+  },
+  "/terms": {
+    "title": "Terms of use",
+    "short": "Terms for using estimates, document templates and Invoice Chaser.",
+    "long": "Terms for using estimates, document templates and Invoice Chaser."
   }
 };
 
-const CORE_TOOLS = ["/reminder-email-generator","/invoice-template","/late-fee-calculator","/us-late-fee-calculator","/invoice-reminder-email-template","/small-business-cash-flow-forecast-template","/irregular-income-budget-template-excel","/business-expense-tracker-excel"];
-const BLOG_POSTS = ["/blog/payment-reminder-email","/blog/client-not-paying","/blog/invoice-reminder-templates","/blog/late-fee"];
-const STATIC_PAGES = ["/","/how-it-works","/pricing","/templates","/faq","/blog","/about","/contact","/privacy"];
+const publicPages = ['/', '/about', '/privacy', '/terms', '/contact', '/how-it-works', '/pricing', '/faq', '/blog', '/diy'];
+const articles = ['/blog/payment-reminder-email','/blog/client-not-paying','/blog/invoice-reminder-templates','/blog/late-fee'];
 
-function line(path, desc) {
-  const e = LLMS_ENTRIES[path];
-  if (!e) throw new Error('llms: no entry for ' + path);
-  return '- [' + e.title + '](https://paychaserhq.com' + path + ')' + (desc ? ': ' + desc : '');
+function summary(diyPaths, length) {
+  const entry = path => {
+    const page = LLMS_ENTRIES[path];
+    return `- [${page.title}](https://paychaserhq.com${path}) — ${page[length]}`;
+  };
+  const guides = [...articles,...diyPaths.filter(p=>p!=='/diy' && !categoryFor.has(p))];
+  return [
+    '# PayChaser',
+    `> ${toolPaths.length} free tools and templates for freelancers and trades. No sign-up. Runs in your browser.`,
+    'Invoice Chaser accounts track unpaid invoices. Automatic reminder delivery and new paid checkout are paused.',
+    ...categories.map(c => [
+      `## [${c.name}](https://paychaserhq.com${c.path})`,
+      c.intro,
+      ...c.paths.map(entry)
+    ].join('\n')),
+    '## Guides\n'+guides.map(entry).join('\n'),
+    '## Pages\n'+publicPages.map(entry).join('\n'),
+    '## Other sites by the same maker\n- [Income Tax Act section mapper](https://tax.paychaserhq.com/)\n- [Complaint generator](https://complaints.paychaserhq.com/)\n- [Succession certificate helper](https://succession.paychaserhq.com/)\n'
+  ].join('\n\n');
 }
 
-export function buildLlmsTxt(diyPaths) {
-  const tools = CORE_TOOLS.map((p) => line(p, LLMS_ENTRIES[p].short));
-  const diy = diyPaths.filter((p) => p !== '/diy').map((p) => line(p, LLMS_ENTRIES[p].short));
-  diy.push(line('/diy', LLMS_ENTRIES['/diy'].short));
-  const guides = BLOG_POSTS.map((p) => line(p, LLMS_ENTRIES[p].short));
-  const pages = STATIC_PAGES.map((p) => line(p, LLMS_ENTRIES[p].short));
-  return "# Invoice Chaser\n\n> Invoice Chaser is automatic invoice-reminder software for freelancers and solo trades. It sends polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due. Free plan: 3 active invoices. Paid plans: Starter $19/month (25 invoices), Pro $49/month (100 invoices), paid in USDT on BNB Smart Chain.\n\n" + 
-    '## Free tools (no sign-up)\n\n' + tools.concat(diy).join('\n') + '\n\n' +
-    "## Key facts\n\n- Reminders run at day 7 (polite), day 14 (firmer) and day 30 (final) after the due date.\n- Marking an invoice paid stops its reminders immediately; any invoice can be paused.\n- Invoice Chaser never touches clients' money: clients pay through the freelancer's own payment link.\n- Paid plans last 30 days, are paid in USDT (BEP-20) and are verified on-chain before the plan activates.\n- All free tools run entirely in the browser; nothing is uploaded and no sign-up is needed.\n\n" + 
-    '## Guides\n\n' + guides.join('\n') + '\n\n' +
-    '## Pages\n\n' + pages.join('\n') + '\n\n' +
-    "## Related free tools from the same maker\n\n- [Income Tax Act 2025 Section Mapper](https://tax.paychaserhq.com/): old section to new section, TDS codes.\n- [e-Jagriti & RERA Complaint Generator](https://complaints.paychaserhq.com/): find your forum, fee and steps.\n- [Succession Certificate & Legal Heir Helper](https://succession.paychaserhq.com/): which certificate, petition draft and court fees.";
-}
-
-export function buildLlmsFullTxt(diyPaths) {
-  const tools = CORE_TOOLS.concat(['/templates']).map((p) => line(p, LLMS_ENTRIES[p].long));
-  const diy = diyPaths.filter((p) => p !== '/diy').map((p) => line(p, LLMS_ENTRIES[p].long));
-  diy.push(line('/diy', LLMS_ENTRIES['/diy'].long));
-  const guides = BLOG_POSTS.map((p) => line(p, LLMS_ENTRIES[p].long));
-  const pages = STATIC_PAGES.filter((p) => p !== '/templates').map((p) => line(p, LLMS_ENTRIES[p].long));
-  return "# Invoice Chaser — full site summary\n\n> Invoice Chaser is automatic invoice-reminder software for freelancers and solo trades. It sends polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due, so freelancers stop losing money to forgotten follow-ups without the awkward phone call.\n\n## What Invoice Chaser is\n\n- One workflow: add an invoice, reminders run themselves, marking it paid stops them.\n- Invoices are typed in or imported from a CSV (client name, client email, amount, due date, optional pay link).\n- Every reminder template is plain text the user can rewrite, with placeholders for client, amount, due date, pay link and business name.\n- Reminders are sent by email, from the user's own business. Replies go to the user's inbox.\n- Every reminder is recorded as sent the moment it goes out, so a retry can never double-send it.\n- Invoice Chaser never holds client funds or takes a cut. Clients pay through the freelancer's own payment link or bank details. The only payment Invoice Chaser itself takes is the plan subscription.\n\n## Pricing\n\n- Free: 3 active invoices, $0, full reminder sequence and templates included.\n- Starter: $19/month, 25 active invoices.\n- Pro: $49/month, 100 active invoices.\n- Paid plans last 30 days. Payment is in USDT on BNB Smart Chain (BEP-20) to the wallet on the payment page; the exact amount is verified on-chain and the plan activates automatically. When a plan expires the account falls back to the free plan.\n\n" + 
-    '## Free tools (no sign-up, run in the browser)\n\n' + tools.join('\n') + '\n\n' +
-    '## DIY material calculators (free, run in the browser)\n\n' + diy.join('\n') + '\n\n' +
-    '## Guides\n\n' + guides.join('\n') + '\n\n' +
-    '## Pages\n\n' + pages.join('\n') + '\n\n' +
-    "## Frequently asked questions (short answers)\n\n- Does Invoice Chaser touch my money? No, for clients' money. It never holds client funds. The only payment it takes is the plan subscription, in USDT.\n- What happens when a client pays? Mark the invoice paid and every pending reminder for it stops immediately.\n- Can I pause chasing one client? Yes. Paused invoices send nothing until resumed.\n- Do I need accounting software? No. Invoices are typed in or imported from a CSV.\n- Can a reminder be sent twice by mistake? No. Each reminder is recorded as sent and the daily job only picks up reminders still marked pending.\n- Can I use the free tools without signing up? Yes. All the free tools run in the browser with no sign-up.\n\n## Related free tools from the same maker\n\n- [Income Tax Act 2025 Section Mapper](https://tax.paychaserhq.com/): old section to new section, TDS codes.\n- [e-Jagriti & RERA Complaint Generator](https://complaints.paychaserhq.com/): find your forum, fee and steps.\n- [Succession Certificate & Legal Heir Helper](https://succession.paychaserhq.com/): which certificate, petition draft and court fees.";
-}
+export const buildLlmsTxt = paths => summary(paths, 'short');
+export const buildLlmsFullTxt = paths => summary(paths, 'long');

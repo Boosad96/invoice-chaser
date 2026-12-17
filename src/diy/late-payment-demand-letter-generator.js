@@ -116,7 +116,7 @@ export const latePaymentDemandLetterGeneratorPost = {
     + '<label>Debtor address<br><input id="d-debtor-addr" type="text" value="Austin, Texas" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Invoice number<br><input id="d-invoice" type="text" value="INV-1042" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Invoice amount<br><span style="display:flex;gap:8px"><select id="d-currency" style="padding:10px"><option value="$" selected>$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
-    + '<input id="d-amount" type="text" value="2400" style="flex:1;padding:10px;margin:0"></span></label></span>'
+    + '<input id="d-amount" aria-label="Amount due" type="text" value="2400" style="flex:1;padding:10px;margin:0"></span></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Invoice due date<br><input id="d-due" type="date" value="2026-10-17" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Payment deadline<br><input id="d-deadline" type="date" value="2026-11-30" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Late fee type<br><select id="d-late-fee-type" style="width:100%;padding:10px;margin:6px 0 12px"><option value="percent" selected>% per month</option><option value="fixed">Fixed amount</option></select></label>'

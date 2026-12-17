@@ -19,11 +19,7 @@ import { US_STATE_CAPS } from './pages.js';
 import { generateDemandLetter } from './diy/late-payment-demand-letter-generator.js';
 import { addDays } from './email.js';
 
-// Domain-verification challenge token for the Plugin Directory submission.
-// OpenAI gives you this token in the Platform dashboard; paste it here and
-// redeploy, and it is served at /.well-known/openai-apps-challenge.
-// While it is empty, that URL returns 404 (nothing to leak, nothing fake).
-export const OPENAI_APPS_CHALLENGE_TOKEN = '';
+// The verification token is supplied by the Worker environment only.
 
 const PROTOCOL_VERSION = '2025-06-18';
 const SERVER_NAME = 'paychaser-late-fee';
@@ -488,13 +484,9 @@ export async function handleMcpRequest(request, method) {
   }
 }
 
-// Domain verification for the Plugin Directory submission.
-// OpenAI's challenge token is served as plain text at
-// /.well-known/openai-apps-challenge. While OPENAI_APPS_CHALLENGE_TOKEN is
-// empty, this returns 404.
-export function openaiAppsChallengeResponse() {
-  if (!OPENAI_APPS_CHALLENGE_TOKEN) {
-    return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
-  }
-  return new Response(OPENAI_APPS_CHALLENGE_TOKEN + '\n', { headers: { 'Content-Type': 'text/plain' } });
+// Omit the runtime challenge until it is configured.
+export function openaiAppsChallengeResponse(token) {
+  return new Response(token ? token + '\n' : 'Not found', {
+    status: token ? 200 : 404, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' },
+  });
 }

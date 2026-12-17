@@ -52,7 +52,7 @@ export const howToWriteAnInvoicePost = {
     },
     {
       h2: 'What payment terms should you put on an invoice?',
-      html: '<p>Payment terms are the deal you offer on every invoice, and the standard choices are payment on receipt, Net 7, Net 14 or Net 30 — the number is the days the client has to pay. Net 30 is the most common term for freelancers and small businesses, Net 14 suits smaller jobs, and payment on receipt suits one-off work where you hand over the goods at the same time. Put the terms and the due date on the invoice itself, not buried in a separate document the client never opens. If you charge a late fee, it must have been agreed before the work started, in your contract or on the invoice — a fee invented after the invoice is already late is hard to enforce, and the amount you may charge is capped in some US states, so work it out with the <a href="/diy/us-late-fee-calculator">US late fee calculator</a> before you mention it. State every way the client can pay — bank transfer, card or payment link — and name one preferred method so the client does not stall choosing between three.</p>',
+      html: '<p>Payment terms are the deal you offer on every invoice, and the standard choices are payment on receipt, Net 7, Net 14 or Net 30 — the number is the days the client has to pay. Net 30 is the most common term for freelancers and small businesses, Net 14 suits smaller jobs, and payment on receipt suits one-off work where you hand over the goods at the same time. Put the terms and the due date on the invoice itself, not buried in a separate document the client never opens. If you charge a late fee, it must have been agreed before the work started, in your contract or on the invoice — a fee invented after the invoice is already late is hard to enforce, and the amount you may charge is capped in some US states, so work it out with the <a href="/us-late-fee-calculator">US late fee calculator</a> before you mention it. State every way the client can pay — bank transfer, card or payment link — and name one preferred method so the client does not stall choosing between three.</p>',
     },
     {
       h2: 'How do you describe the work on an invoice?',
@@ -82,7 +82,7 @@ export const howToWriteAnInvoicePost = {
   related: [
     { title: 'Free invoice template', path: '/invoice-template', note: 'build an invoice with all 7 fields on one page, ready to send' },
     { title: 'Receipt maker', path: '/diy/receipt-maker', note: 'make a receipt that matches the invoice number and amount once the client pays' },
-    { title: 'US late fee calculator', path: '/diy/us-late-fee-calculator', note: 'work out the late fee you may charge, where your terms and state rules allow one' },
+    { title: 'US late fee calculator', path: '/us-late-fee-calculator', note: 'work out the late fee you may charge, where your terms and state rules allow one' },
     { title: 'Reminder email generator', path: '/reminder-email-generator', note: 'draft the due-day reminder and the 7-day follow-up in under a minute' },
     { title: 'How to chase a late payment', path: '/diy/how-to-chase-a-late-payment', note: 'the day-by-day escalation ladder, phone scripts and final demand letter at 60 days' },
   ],

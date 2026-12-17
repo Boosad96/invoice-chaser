@@ -32,7 +32,7 @@ export function diyGuidePage(def, opts) {
   const embed = !!(opts && opts.embed);
   const embedBox = embed ? '' : '<section><h3>Embed this guide on your site</h3>'
     + '<p>Copy the code below and paste it into any page to embed this guide.</p>'
-    + '<textarea readonly rows="3" style="font-family:monospace;font-size:13px">' + esc('<iframe src="https://paychaserhq.com' + def.path + '?embed=1" width="100%" height="800" style="border:0" title="' + def.toolName + '"></iframe>') + '</textarea></section>';
+    + '<textarea aria-label="Embed code" readonly rows="3" style="font-family:monospace;font-size:13px">' + esc('<iframe src="https://paychaserhq.com' + def.path + '?embed=1" width="100%" height="800" style="border:0" title="' + def.toolName + '"></iframe>') + '</textarea></section>';
   // H-F: a guide is an Article, not a WebApplication (no dates — none are
   // verified per page).
   const articleJsonld = JSON.stringify({
@@ -54,8 +54,8 @@ export function diyGuidePage(def, opts) {
     + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
     + '<p style="font-size:19px">' + esc(def.intro) + '</p></section>'
     + '<section><div class="card" style="background:#f0f7ff;border:1px solid #bcd8f5">'
-    + '<p style="font-size:19px;margin-top:0"><strong>Tired of chasing manually?</strong> Let Invoice Chaser run the day 7, 14 and 30 reminder sequence automatically — free for up to 3 invoices.</p>'
-    + '<p style="margin-bottom:0"><a href="/">Start chasing automatically — free</a></p>'
+    + '<p style="font-size:19px;margin-top:0"><strong>Waiting for payment?</strong> Track three invoices for free and preview reminders for days 7, 14 and 30. Automatic delivery is paused.</p>'
+    + '<p style="margin-bottom:0"><a href="/how-it-works">Explore Invoice Chaser</a></p>'
     + '</div></section>'
     + sections
     + embedBox

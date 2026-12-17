@@ -35,7 +35,7 @@ export function appPage() {
     + '<title>Dashboard — Invoice Chaser</title><meta name="robots" content="noindex, follow"><style>' + APP_CSS + '</style></head><body>'
     + '<header><div class="top"><b>Invoice Chaser</b><span id="who"></span><span class="sp"></span>'
     + '<a class="btn ghost" href="/">Public site</a><button class="ghost" id="logoutBtn">Sign out</button></div></header>'
-    + '<main><div id="alert"></div>'
+    + '<main><p class="note">Automatic email delivery is paused. Send reminders from your own email account, then mark them sent here.</p><div id="alert"></div>'
     + '<div class="cards">'
     + '<div class="card"><h3>Overdue</h3><div class="n" id="cOverdue">0</div></div>'
     + '<div class="card"><h3>On track</h3><div class="n" id="cTrack">0</div></div>'
@@ -47,19 +47,19 @@ export function appPage() {
     + '<button data-tab="templates">Templates</button><button data-tab="settings">Settings</button></div>'
     + '<section id="tab-invoices">'
     + '<div class="card"><h3 style="margin-top:0">Add an invoice</h3>'
-    + '<form id="addForm"><div class="row"><div><label>Client name</label><input name="client_name" required></div>'
-    + '<div><label>Client email</label><input name="client_email" type="email" required></div></div>'
-    + '<div class="row"><div><label>Amount</label><input name="amount" type="number" step="0.01" min="0" required></div>'
-    + '<div><label>Due date</label><input name="due_date" type="date" required></div></div>'
-    + '<label>Pay link (optional — your own Stripe / PayPal link)</label><input name="pay_link" placeholder="https://…">'
+    + '<form id="addForm"><div class="row"><div><label for="field-client_name">Client name</label><input id="field-client_name" name="client_name" required></div>'
+    + '<div><label for="field-client_email">Client email</label><input id="field-client_email" name="client_email" type="email" required></div></div>'
+    + '<div class="row"><div><label for="field-amount">Amount</label><input id="field-amount" name="amount" type="number" step="0.01" min="0" required></div>'
+    + '<div><label for="field-due_date">Due date</label><input id="field-due_date" name="due_date" type="date" required></div></div>'
+    + '<label for="field-pay_link">Pay link (optional — your own Stripe / PayPal link)</label><input id="field-pay_link" name="pay_link" placeholder="https://…">'
     + '<p><button type="submit">Add invoice</button></p></form></div>'
     + '<div class="card"><h3 style="margin-top:0">Import from CSV</h3>'
     + '<p style="color:#5b6775">Columns: client name, client email, amount, due date (YYYY-MM-DD). The first row may be a header.</p>'
-    + '<input type="file" id="csvFile" accept=".csv,text/csv"><p><button id="csvBtn">Import CSV</button></p></div>'
+    + '<label for="csvFile">Invoice CSV file</label><input type="file" id="csvFile" accept=".csv,text/csv"><p><button id="csvBtn">Import CSV</button></p></div>'
     + '<div class="card"><h3 style="margin-top:0">Your invoices</h3><div id="invoiceList"></div></div>'
     + '</section>'
     + '<section id="tab-queue" style="display:none">'
-    + '<div class="card"><h3 style="margin-top:0">Upcoming sends</h3><div id="upcoming"></div></div>'
+    + '<div class="card"><h3 style="margin-top:0">Reminder schedule</h3><div id="upcoming"></div></div>'
     + '<div class="card"><h3 style="margin-top:0">Recently sent</h3><div id="sentLog"></div></div>'
     + '</section>'
     + '<section id="tab-templates" style="display:none">'
@@ -69,10 +69,10 @@ export function appPage() {
     + '</section>'
     + '<section id="tab-settings" style="display:none">'
     + '<div class="card"><h3 style="margin-top:0">Settings</h3>'
-    + '<form id="settingsForm"><label>Business name</label><input name="business_name" id="setBusiness">'
-    + '<label>Currency</label><select name="currency" id="setCurrency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="INR">INR (₹)</option></select>'
+    + '<form id="settingsForm"><label for="setBusiness">Business name</label><input name="business_name" id="setBusiness">'
+    + '<label for="setCurrency">Currency</label><select name="currency" id="setCurrency"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="INR">INR (₹)</option></select>'
     + '<p><button type="submit">Save settings</button></p></form>'
-    + '<p style="color:#5b6775">Plan: Free (3 active invoices). Starter $19/month for 25 and Pro $49/month for 100 are shown on the <a href="/pricing">pricing page</a>; checkout is not live in this version, so you will never be charged here.</p></div>'
+    + '<p style="color:#5b6775">Paid checkout is paused. <a href="/pricing">Review plans and limits</a>.</p></div>'
     + '</section></main>'
     + '<div class="modal" id="modal"><div class="box"><h3 id="modalTitle" style="margin-top:0"></h3><div id="modalBody"></div>'
     + '<p><button class="ghost" id="modalClose">Close</button></p></div></div>'
@@ -96,7 +96,7 @@ const APP_JS = [
   "state.invoices.forEach(function(inv){if(inv.status==='paid'){paid++;}else{active++;if(inv.due_date<today){overdue++;}else{track++;}}});",
   "document.getElementById('cOverdue').textContent=overdue;document.getElementById('cTrack').textContent=track;document.getElementById('cPaid').textContent=paid;",
   "document.getElementById('cActive').textContent=active+' / '+me.plan_limit;",
-  "document.getElementById('planNote').textContent=(active>=me.plan_limit?'Free limit reached — mark an invoice paid to add another.':'');",
+  "document.getElementById('planNote').textContent=(active>=me.plan_limit?'Plan limit reached — mark an invoice paid to add another.':'');",
   "document.getElementById('setBusiness').value=me.business_name;document.getElementById('setCurrency').value=me.currency;",
   "var rows=state.invoices.slice().sort(function(a,b){return a.due_date<b.due_date?-1:1;}).map(function(inv){",
   "var status=inv.status==='paid'?'Paid':(inv.paused?'Paused':(inv.due_date<today?'Overdue':'On track'));",
@@ -115,7 +115,7 @@ const APP_JS = [
   "document.getElementById('sentLog').innerHTML=sent?'<table><tr><th>Client</th><th>Reminder</th><th>To</th><th>Sent</th></tr>'+sent+'</table>':'<p style=\"color:#5b6775\">Nothing sent yet.</p>';",
   "var labels={1:'Day 7 — polite nudge',2:'Day 14 — firmer follow-up',3:'Day 30 — final notice'};",
   "document.getElementById('templateEditors').innerHTML=[1,2,3].map(function(step){var t=state.templates[step]||{subject:'',body:''};",
-  "return '<h4>'+labels[step]+'</h4><label>Subject</label><input data-tsub=\"'+step+'\" value=\"'+esc(t.subject)+'\">'+'<label>Body</label><textarea data-tbody=\"'+step+'\" rows=\"6\">'+esc(t.body)+'</textarea>';}).join('');",
+  "return '<h4>'+labels[step]+'</h4><label for=\"tsub-'+step+'\">Subject</label><input id=\"tsub-'+step+'\" data-tsub=\"'+step+'\" value=\"'+esc(t.subject)+'\">'+'<label for=\"tbody-'+step+'\">Body</label><textarea id=\"tbody-'+step+'\" data-tbody=\"'+step+'\" rows=\"6\">'+esc(t.body)+'</textarea>';}).join('');",
   "}",
   "function handleInvoiceAction(act, id){if(act==='delete'&&!confirm('Delete this invoice and its reminders?'))return;",
   "if(act==='paid'){api('/api/invoices/'+id,{method:'PATCH',body:JSON.stringify({status:'paid'})}).then(afterMutate);}",

@@ -150,7 +150,7 @@ export function diyToolPage(def, opts) {
   // internal-link count is unaffected.
   const embedBox = embed ? '' : '<section><h3>Embed this calculator on your site</h3>'
     + '<p>Copy the code below and paste it into any page to embed this calculator.</p>'
-    + '<textarea readonly rows="3" style="font-family:monospace;font-size:13px">' + esc('<iframe src="https://paychaserhq.com' + def.path + '?embed=1" width="100%" height="800" style="border:0" title="' + def.toolName + '"></iframe>') + '</textarea></section>';
+    + '<textarea aria-label="Embed code" readonly rows="3" style="font-family:monospace;font-size:13px">' + esc('<iframe src="https://paychaserhq.com' + def.path + '?embed=1" width="100%" height="800" style="border:0" title="' + def.toolName + '"></iframe>') + '</textarea></section>';
   const webAppJsonld = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -165,8 +165,8 @@ export function diyToolPage(def, opts) {
   const sources = def.sources.map((s) =>
     '<li><a href="' + esc(s.url) + '">' + esc(s.text) + '</a>' + (s.note ? ' — ' + esc(s.note) : '') + '</li>').join('');
   const related = def.related.map((r) =>
-    '<li><a href="' + esc(r.path) + '">' + esc(r.title) + '</a>' + (r.note ? ' — ' + esc(r.note) : '') + '</li>').join('');
-  const body = '<section class="hero"><p class="eyebrow">Free DIY calculator</p><h1>' + esc(def.h1) + '</h1>'
+    '<li><a href="' + esc(r.path === '/diy/' ? '/diy' : r.path) + '">' + esc(r.title) + '</a>' + (r.note ? ' — ' + esc(r.note) : '') + '</li>').join('');
+  const body = '<section class="hero"><p class="eyebrow">Free calculator</p><h1>' + esc(def.h1) + '</h1>'
     + '<div class="note"><b>Quick answer:</b> ' + esc(def.quickAnswer) + '</div>'
     + '<p style="font-size:19px">' + esc(def.intro) + '</p></section>'
     + '<section><div class="card" style="max-width:720px">'
@@ -175,8 +175,8 @@ export function diyToolPage(def, opts) {
     + '<p style="font-size:14px;color:#555">Estimate only — check your supplier\'s current price and local code before ordering.</p>'
     + '</div></section>'
     + '<section><div class="card" style="background:#f0f7ff;border:1px solid #bcd8f5">'
-    + '<p style="font-size:19px;margin-top:0"><strong>Tired of chasing manually?</strong> Let Invoice Chaser run the day 7, 14 and 30 reminder sequence automatically — free for up to 3 invoices.</p>'
-    + '<p style="margin-bottom:0"><a href="/">Start chasing automatically — free</a></p>'
+    + '<p style="font-size:19px;margin-top:0"><strong>Waiting for payment?</strong> Track three invoices for free and preview reminders for days 7, 14 and 30. Automatic delivery is paused.</p>'
+    + '<p style="margin-bottom:0"><a href="/how-it-works">Explore Invoice Chaser</a></p>'
     + '</div></section>'
     + '<section><h2>' + esc(def.formulaH2) + '</h2>' + def.formulaHtml + '</section>'
     + '<section><h2>' + esc(def.exampleH2) + '</h2>' + def.workedExampleHtml + '</section>'

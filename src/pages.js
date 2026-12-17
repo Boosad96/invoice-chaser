@@ -1,385 +1,17 @@
-// Public marketing pages. These are the ONLY pages that may ever carry
-// display ads. Ads must NEVER appear on /login, /signup, /app, settings, or
-// any private page. No ad code is included in v1.
-
+// Legacy tools and guides share the PayChaser shell.
 import { LLMS_ENTRIES } from './llms.js';
+import { layout, SITE_URL, esc } from './site.js';
+export { layout };
+export { homePage } from './directory.js';
+export { aboutPage, contactPage, privacyPage, termsPage } from './trust.js';
+export { howItWorksPage, pricingPage, payPage, faqPage } from './product.js';
 
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-const CSS = `
-:root{--ink:#14202e;--muted:#55636f;--line:#e2e8ee;--brand:#0b6b5e;--brand2:#0e8a78;--accent:#f59e0b;--bg:#f6f7f8;--card:#fff}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.6;background:var(--bg)}
-a{color:var(--brand)}header{border-bottom:1px solid var(--line);background:#fff}
-.nav{max-width:1000px;margin:0 auto;padding:16px 20px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-.nav .logo{font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
-.logo-badge{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--brand);color:#fff;font-size:18px;font-weight:800}
-.nav a{color:var(--muted);text-decoration:none;font-size:15px}.nav a:hover{color:var(--ink)}
-.btn{display:inline-block;background:var(--brand);color:#fff!important;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;border:0;cursor:pointer;box-shadow:0 2px 8px rgba(11,107,94,.25)}
-.btn:hover{background:var(--brand2)}
-.btn.ghost{background:#fff;color:var(--ink)!important;border:1px solid var(--line);box-shadow:none}
-main{max-width:1000px;margin:0 auto;padding:36px 20px 72px}
-h1{font-size:44px;line-height:1.15;margin:10px 0 14px;letter-spacing:-.5px}h2{margin-top:36px;font-size:24px}h3{margin:0 0 6px}p{color:var(--muted)}
-.hero{padding:36px 0 24px}.eyebrow{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--brand);text-transform:uppercase;margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 1px 3px rgba(20,32,46,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-label{display:block;margin:14px 0 4px;font-weight:600}
-input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:15px}
-footer{border-top:1px solid var(--line);background:#fff}footer .nav{font-size:14px}
-code{background:#eef2f5;padding:2px 6px;border-radius:4px;font-size:14px}
-pre{background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow:auto;font-size:14px}
-.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin:16px 0}
-.hero-panel{background:linear-gradient(135deg,#07332d 0%,#0b6b5e 60%,#0e8a78 100%);border-radius:20px;padding:44px 36px;color:#fff;box-shadow:0 16px 40px rgba(7,51,45,.3)}
-.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}
-.hero-panel .eyebrow{color:#fbbf24}.hero-panel h1{color:#fff;font-size:50px}
-.hero-panel p{color:#cde8e2}.hero-panel .btn.ghost{background:transparent;color:#fff!important;border:1px solid rgba(255,255,255,.5);box-shadow:none}
-.hero-visual svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.3))}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
-.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(20,32,46,.06)}
-.stat b{display:block;font-size:26px;color:var(--brand)}.stat span{color:var(--muted);font-size:14px}
-@media(max-width:640px){h1{font-size:32px}.nav{gap:12px}.hero{padding:24px 0 16px}.hero-grid{grid-template-columns:1fr}.hero-panel{padding:28px 22px}.hero-panel h1{font-size:36px}.stats{grid-template-columns:1fr}}
-/* Scroll fade-in (22 Nov 2026): cards fade up gently as they enter the viewport. The hidden state is added by JS only — if JS is off or fails, cards stay fully visible. */
-.fade-in{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
-.fade-in.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.fade-in{opacity:1;transform:none;transition:none}}
-/* AI Studio homepage redesign, wired in 22 Nov 2026 — own CSS, no Tailwind CDN. */
-header{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 1px 8px rgba(20,32,46,.08);overflow-x:clip}
-.nav .drop{position:relative}
-.nav .drop>a{color:var(--muted);text-decoration:none;font-size:15px}
-.nav .drop>a:hover{color:var(--ink)}
-.drop-panel{position:absolute;left:0;top:100%;min-width:260px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(20,32,46,.14);padding:6px;display:none;z-index:60}
-.drop-panel a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
-.drop-panel a:hover{background:#f6f7f8}
-.drop:hover .drop-panel,.drop:focus-within .drop-panel{display:block}
-/* Header one-row fix (22 Nov 2026): the shared nav must never wrap to two rows. Plain links + Sign in live in .nav-links, a horizontally scrollable row; logo, Free tools dropdown and Start free stay pinned. The dropdown sits OUTSIDE the scroller on purpose — a scroll container would clip its panel. Panel is right-aligned so it never overflows the viewport. */
-header .nav{flex-wrap:nowrap;max-width:1240px;gap:14px}
-header .nav a,header .nav .drop>a{font-size:14px;white-space:nowrap}
-header .nav .logo{flex-shrink:0;white-space:nowrap}
-header .nav .nav-links{display:flex;gap:14px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
-header .nav .nav-links::-webkit-scrollbar{display:none}
-header .nav .nav-links a{flex-shrink:0}
-header .nav .drop{flex-shrink:0}
-header .nav .btn{flex-shrink:0;padding:10px 18px}
-.drop-panel{right:0;left:auto}
-@media(max-width:640px){header .nav{padding:12px 14px;gap:8px}header .nav .nav-links{gap:10px}header .nav .logo{font-size:18px}header .nav .btn{padding:9px 14px}}
-@media(max-width:480px){header .nav .logo{font-size:16px}header .nav .btn{padding:8px 12px}}
-.hero-new{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;padding:36px 0 28px}
-.hero-new h1{font-size:50px;margin:12px 0 14px}
-.hero-ticks{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 0}
-.hero-ticks span::before{content:"✓ ";color:var(--brand);font-weight:800}
-.sim{border:1px solid #0f172a;border-radius:18px;background:#0f172a;padding:8px;box-shadow:0 16px 40px rgba(15,23,42,.18)}
-.sim-inner{background:#fff;border-radius:12px;padding:20px}
-.sim-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eef2f5;padding-bottom:14px}
-.sim-badge{border-radius:999px;background:#fef3c7;color:#92400e;padding:2px 10px;font-size:12px;font-weight:700}
-.sim-badge.paid{background:#d1fae5;color:#065f46}
-.stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stage-btn{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit}
-.stage-btn b{display:block;font-size:11px}
-.stage-btn span{font-size:12px;font-weight:600;color:var(--ink)}
-.stage-btn.on7{border:2px solid #0284c7;background:#f0f9ff}
-.stage-btn.on14{border:2px solid #d97706;background:#fffbeb}
-.stage-btn.on30{border:2px solid #e11d48;background:#fff1f2}
-.sim-mail{margin-top:14px;border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:14px;font-size:14px}
-.sim-mail p{margin:0 0 8px;color:var(--muted);font-size:12px}
-.sim-body{white-space:pre-line;font-size:13px;line-height:1.6;color:#334155}
-.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0 0}
-.trust h3{font-size:15px}
-.trust p{font-size:13px}
-.sec-head{text-align:center;max-width:640px;margin:40px auto 24px}
-.sec-head h2{margin:0 0 8px}
-.sec-head p{margin:0}
-.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.price{position:relative}
-.price.pop{border:2px solid var(--brand)}
-.price .tag{position:absolute;top:-12px;left:20px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
-.price .amount{font-size:34px;font-weight:800;color:var(--ink)}
-.price ul{list-style:none;padding:0;margin:14px 0}
-.price li{margin:8px 0;font-size:14px;color:var(--muted)}
-.price li::before{content:"✓ ";color:var(--brand);font-weight:700}
-.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.bento a{display:block;text-decoration:none}
-.bento .card{margin:0;height:100%}
-.bento .kicker{font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.5px}
-.bento h3{font-size:16px;margin:6px 0}
-.bento p{font-size:13px}
-@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.hero-new{grid-template-columns:1fr}.hero-new h1{font-size:36px}.trust{grid-template-columns:1fr}.price-grid{grid-template-columns:1fr}.bento{grid-template-columns:1fr}}
-`;
-
-const SITE_URL = 'https://paychaserhq.com';
-
-export function layout(title, body, active, meta = {}) {
-  const links = [
-    ['/', 'Home'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'],
-    ['/templates', 'Sample templates'], ['#more-tools', 'More tools'], ['/blog', 'Guides'], ['/faq', 'FAQ'], ['/about', 'About'], ['/contact', 'Contact'],
-  ];
-  const linkHtml = ([href, label]) => '<a href="' + href + '"' + (active === href ? ' style="color:#1c2430;font-weight:600"' : '') + '>' + label + '</a>';
-  const toolsDrop = '<div class="drop"><a href="/reminder-email-generator"' + (active === '/reminder-email-generator' ? ' style="color:#1c2430;font-weight:600"' : '') + '>Free tools ▾</a><div class="drop-panel"><a href="/reminder-email-generator">Reminder email generator</a><a href="/invoice-template">Invoice template</a><a href="/us-late-fee-calculator">US late fee calculator</a><a href="/small-business-cash-flow-forecast-template">Cash flow forecast</a><a href="/diy/freelance-contract-generator">Contract generator</a></div></div>';
-  // Header one-row fix (22 Nov 2026): plain links + Sign in live in a
-  // horizontally scrollable .nav-links row; the Free tools dropdown sits
-  // outside it (a scroll container would clip its panel), pinned next to
-  // Start free. Order in the bar is unchanged apart from Free tools moving
-  // after the scrolled links.
-  const nav = '<div class="nav-links">' + links.map(linkHtml).join('') + '<a href="/login">Sign in</a></div>' + toolsDrop;
-  const description = meta.description || 'Invoice Chaser chases unpaid invoices for freelancers and solo trades, automatically, by email.';
-  // Title cap (22 Nov 2026): keep rendered <title> at or under 60 chars
-  // for SERPs — append the site suffix only when the total stays ≤60.
-  const fullTitle = (title + ' — Invoice Chaser').length <= 60 ? title + ' — Invoice Chaser' : title;
-  const canonical = SITE_URL + (active === '/' ? '/' : active);
-  const robots = meta.robots || 'index, follow';
-  // Q6: a noindex page must not carry a canonical — the old 404 canonical
-  // pointed at /404, which itself 404s. (Embed mode keeps its canonical on
-  // purpose; see the embed branch below.)
-  const canonicalTag = robots.startsWith('noindex') ? '' : '<link rel="canonical" href="' + canonical + '">';
-  // Embed mode (?embed=1 on DIY pages): minimal shell — no header nav, no
-  // footer, no GA/AdSense scripts, no breadcrumbs, no JSON-LD (avoids
-  // duplicate structured data). Robots noindex; canonical stays the plain
-  // page URL so the embed never competes with the real page. The body
-  // (calculator/guide/generator) is unchanged; the "Powered by" link uses
-  // the absolute canonical URL because a relative link would resolve
-  // against the embedding site.
-  if (meta.embed === true) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-      + '<title>' + esc(fullTitle) + '</title><meta name="description" content="' + esc(description) + '">'
-      + '<meta name="robots" content="noindex, nofollow"><link rel="canonical" href="' + canonical + '">'
-      + '<style>' + CSS + '</style></head>'
-      + '<body><main>' + body + '</main>'
-      + '<p style="max-width:1000px;margin:0 auto;padding:0 20px 24px;font-size:14px;color:var(--muted)"><a href="' + canonical + '">Powered by Invoice Chaser</a></p></body></html>';
-  }
-  const og = '<meta property="og:title" content="' + esc(fullTitle) + '">'
-    + '<meta property="og:description" content="' + esc(description) + '">'
-    + '<meta property="og:type" content="website">'
-    + '<meta property="og:url" content="' + canonical + '">'
-    + '<meta property="og:image" content="https://paychaserhq.com/og-image.png">'
-    + '<meta property="og:image:width" content="1200">'
-    + '<meta property="og:image:height" content="630">'
-    + '<meta name="twitter:card" content="summary_large_image">'
-    + '<meta name="twitter:title" content="' + esc(fullTitle) + '">'
-    + '<meta name="twitter:description" content="' + esc(description) + '">'
-    + '<meta name="twitter:image" content="https://paychaserhq.com/og-image.png">';
-  const jsonld = meta.jsonld ? '<script type="application/ld+json">' + meta.jsonld + '</script>' : '';
-  const crumbItems = Array.isArray(meta.breadcrumbs) ? [{ name: 'Home', path: '/' }].concat(meta.breadcrumbs.map(([name, path]) => ({ name, path }))) : null;
-  const crumbNav = crumbItems ? '<nav aria-label="Breadcrumb" style="font-size:14px;color:var(--muted);margin-bottom:4px">' + crumbItems.map((c, i) => (i > 0 ? ' › ' : '') + (i === crumbItems.length - 1 ? esc(c.name) : '<a href="' + c.path + '">' + esc(c.name) + '</a>')).join('') + '</nav>' : '';
-  const crumbJsonld = crumbItems ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbItems.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.path })) }) + '</script>' : '';
-  return '<!DOCTYPE html><html lang="en"><head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-00Q0MX10EP"></script><script>window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag("js", new Date());gtag("config", "G-00Q0MX10EP");</script><!-- Google AdSense --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7184553836000476" crossorigin="anonymous"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>' + esc(fullTitle) + '</title><meta name="description" content="' + esc(description) + '">'
-    + '<meta name="robots" content="' + robots + '">' + canonicalTag + '<meta name="directree-verify" content="directree-verify=c27ac50d3ec2e4759ef20037b6eb3168"><link rel="icon" href="/favicon.ico">' + og + jsonld + crumbJsonld
-    + '<style>' + CSS + '</style></head>'
-    + '<body><header><nav class="nav"><a class="logo" href="/"><span class="logo-badge">✓</span>Invoice Chaser</a>' + nav
-    + '<a class="btn" href="/signup">Start free</a></nav></header>'
-    + '<main>' + crumbNav + body + '</main>'
-    + '<footer><nav class="nav"><span>Invoice Chaser — built for freelancers and solo trades.</span>'
-    + '<a href="/privacy">Privacy</a><a href="/about">About</a><a href="/contact">Contact</a></nav>'
-    + '<p id="more-tools" style="max-width:1000px;margin:0 auto;padding:0 20px 18px;font-size:14px;color:var(--muted)">Free tools on this site: <a href="/reminder-email-generator">Reminder generator</a> · <a href="/invoice-template">Invoice template</a> · <a href="/late-fee-calculator">Late fee calculator</a> · <a href="/us-late-fee-calculator">US late fee calculator</a> · <a href="/invoice-reminder-email-template">Reminder templates</a> · <a href="/small-business-cash-flow-forecast-template">Cash flow forecast</a> · <a href="/irregular-income-budget-template-excel">Irregular income budget</a> · <a href="/business-expense-tracker-excel">Expense tracker</a> · <a href="/diy">DIY material calculators</a> · <a href="/diy/freelance-contract-generator">Contract generator</a> · <a href="/diy/receipt-maker">Receipt maker</a> · <a href="/diy/late-payment-demand-letter-generator">Demand letter generator</a> · <a href="/diy/freelance-nda-generator">NDA generator</a> · <a href="/diy/freelance-proposal-generator">Proposal generator</a> · <a href="/diy/freelance-scope-of-work-generator">Scope of work generator</a> · <a href="/diy/freelance-quote-generator">Quote generator</a> · <a href="/diy/diy-checklist-generator">Checklist generator</a><br>More free tools from the same maker: <a href="https://tax.paychaserhq.com/">Income Tax Act 2025 Section Mapper — old section to new section, TDS codes</a> · <a href="https://complaints.paychaserhq.com/">e-Jagriti &amp; RERA Complaint Generator — find your forum, fee and steps</a> · <a href="https://succession.paychaserhq.com/">Succession Certificate &amp; Legal Heir Helper — which certificate, petition draft &amp; court fees</a></p><p style="max-width:1000px;margin:0 auto;padding:0 20px 18px;font-size:14px;color:var(--muted)">Tax: <a href="https://tax.paychaserhq.com/tds/">TDS codes</a> · <a href="https://tax.paychaserhq.com/section/80c/">Section 80C</a> · <a href="https://tax.paychaserhq.com/section/87a/">Section 87A rebate</a> · <a href="https://tax.paychaserhq.com/cheatsheet/">Section mapper cheatsheet</a><br>Complaints: <a href="https://complaints.paychaserhq.com/wizard/">Complaint wizard</a> · <a href="https://complaints.paychaserhq.com/rera/">RERA complaints</a> · <a href="https://complaints.paychaserhq.com/fees/">Complaint fees</a><br>Succession: <a href="https://succession.paychaserhq.com/petition/">Succession petition draft</a> · <a href="https://succession.paychaserhq.com/legal-heir/">Legal heir certificate</a> · <a href="https://succession.paychaserhq.com/fees/">Court fees</a> · <a href="https://succession.paychaserhq.com/state/maharashtra/">Maharashtra</a></p><p style="max-width:1000px;margin:0 auto;padding:0 20px 18px;font-size:14px;color:var(--muted)"><a href="https://www.directree.io/tool/automatic-invoice-reminders-for-freelancers">Verified on Directree</a> · <a href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1/public/badges/launch_badges.svg?badge_type=launched&amp;theme=light" alt="Launched on Fazier" style="height:32px;vertical-align:middle"></a></p></footer><script>(function(){if(!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".card").forEach(function(el){el.classList.add("fade-in");io.observe(el)})})();</script></body></html>';
-}
-
-// H-A: the five zero-schema static pages get a WebPage node (name, url,
-// description, isPartOf WebSite). No dates, no author credentials — none
-// are verified.
-function webPageJsonld(path, name, description) {
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name,
-    description,
-    url: SITE_URL + path,
-    isPartOf: { '@type': 'WebSite', name: 'Invoice Chaser', url: SITE_URL + '/' },
-  });
-}
-
-// Q15: ItemList builder from the shared llms entries (one source of truth
-// for titles) — used on the homepage, /diy/ and /blog.
 export function itemListJsonld(name, paths) {
   return {
     '@type': 'ItemList',
     name,
     itemListElement: paths.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: LLMS_ENTRIES[p].title, item: SITE_URL + p })),
   };
-}
-
-export function homePage() {
-  const app = {
-    '@type': 'SoftwareApplication',
-    name: 'Invoice Chaser',
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    url: SITE_URL + '/',
-    description: 'Automatic invoice reminder software for freelancers and solo trades. Polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free plan: 3 active invoices' },
-  };
-  const jsonld = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [app, itemListJsonld('Free tools', ['/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/diy/freelance-contract-generator', '/diy/receipt-maker', '/diy/late-payment-demand-letter-generator', '/diy/freelance-nda-generator', '/diy/freelance-proposal-generator', '/diy/freelance-scope-of-work-generator', '/diy/freelance-quote-generator', '/diy/diy-checklist-generator'])],
-  });
-  return layout('Automatic invoice reminders for freelancers', `
-  <section class="hero-new"><div>
-  <p class="eyebrow">Built for freelancers &amp; solo trades</p><h1>Unpaid invoices chase themselves.</h1>
-  <p style="font-size:19px">Stop losing money to forgotten follow-ups or awkward phone calls. Invoice Chaser automatically sends polite, firmer, then final reminders at <strong>day 7, 14, and 30</strong> — and stops the instant you get paid.</p>
-  <p><a class="btn" href="/signup">Start free — 3 active invoices</a> &nbsp; <a class="btn ghost" href="/how-it-works">See how it works</a></p>
-  <p class="hero-ticks"><span>No credit card required</span><span>Never touches client funds</span><span>No QuickBooks/Xero needed</span></p></div>
-  <div class="sim"><div class="sim-inner">
-  <div class="sim-head"><div><span style="font-size:12px;font-weight:800;letter-spacing:1px;color:#94a3b8">INV-1042</span> <span id="invoice-badge" class="sim-badge">Chasing active</span><p style="margin:6px 0 0;font-size:16px;font-weight:700;color:#0f172a">Northside Plumbing — Pipe Repair</p></div><div style="text-align:right"><p style="margin:0;font-size:24px;font-weight:800;color:#0f172a">$1,250.00</p><p style="margin:0;font-size:12px">Due 14 days ago</p></div></div>
-  <p style="margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:1px;color:#94a3b8">CLICK A STAGE TO PREVIEW THE AUTOMATED EMAIL:</p>
-  <div class="stage-grid">
-  <button type="button" onclick="selectStage(7)" id="btn-7" class="stage-btn"><b style="color:#0284c7">DAY 7</b><span>Polite nudge</span></button>
-  <button type="button" onclick="selectStage(14)" id="btn-14" class="stage-btn on14"><b style="color:#b45309">DAY 14</b><span>Firmer follow-up</span></button>
-  <button type="button" onclick="selectStage(30)" id="btn-30" class="stage-btn"><b style="color:#e11d48">DAY 30</b><span>Final notice</span></button>
-  </div>
-  <div id="email-preview" class="sim-mail"><p><strong style="color:#334155">Subject:</strong> <span id="email-subject">Follow-up: Invoice INV-1042 ($1,250.00) is 14 days overdue</span></p><div id="email-body" class="sim-body">Hi Alex,
-
-Following up on invoice INV-1042 for $1,250.00, which was due two weeks ago. Could you let me know when payment is scheduled, or settle it via the link below?
-
-Pay securely here: your-payment-link.com
-
-Thanks,
-Sam — Apex Design</div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px"><span id="status-note" style="font-size:12px">Replies go straight to your own inbox.</span><button type="button" onclick="togglePaid()" id="mark-paid-btn" class="btn" style="padding:8px 16px;font-size:13px">✓ Mark as Paid</button></div>
-  </div></div></section>
-  <section class="trust">
-  <div><h3><span style="color:var(--brand)">✓</span> Your money stays yours</h3><p>Clients pay via your own bank details or payment link. We take 0% cut.</p></div>
-  <div><h3><span style="color:var(--brand)">✓</span> Pause any client in 1 click</h3><p>Sorting out a query? Pause that invoice so nothing sends until you resume.</p></div>
-  <div><h3><span style="color:var(--brand)">✓</span> Zero double-sends</h3><p>Every reminder is logged instantly so no client ever gets chased twice or after paying.</p></div>
-  </section>
-  <div class="stats">
-    <div class="stat"><b>3 free</b><span>active invoices, no card</span></div>
-    <div class="stat"><b>7 · 14 · 30</b><span>day reminder sequence</span></div>
-    <div class="stat"><b>USDT checkout</b><span>pay with crypto, no card</span></div>
-  </div>
-  <div class="sec-head" id="how-it-works"><h2>Three steps. No accounting bloat.</h2><p>Designed for plumbers, electricians, builders, designers, writers, and consultants who just want to get paid.</p></div>
-  <div class="grid">
-    <div class="card"><h3>1. Add the invoice</h3><p>Type it in or import a CSV. Client name, email, amount, due date — done in under a minute.</p></div>
-    <div class="card"><h3>2. Reminders run themselves</h3><p>A polite nudge at day 7, a firmer reminder at day 14, a final notice at day 30. You edit every template.</p></div>
-    <div class="card"><h3>3. Paid? It stops.</h3><p>Mark an invoice paid and its whole sequence pauses instantly. Nobody gets chased after paying.</p></div>
-  </div>
-  <div class="card"><h2 style="margin-top:0">Why unpaid invoices pile up</h2>
-  <p>Most late payments are not disputes. The client meant to pay, the invoice slipped down their inbox, and nobody followed up. A single polite reminder recovers a large share of overdue invoices — the problem is that freelancers send it late, or never, because chasing feels awkward and admin eats the day. An automated reminder sequence fixes exactly that: the follow-up goes out on schedule, in a polite tone, every time.</p></div>
-  <div class="card"><h2 style="margin-top:0">How the day 7, 14 and 30 sequence works</h2>
-  <p>Day 7 is a friendly nudge that assumes the payment was simply forgotten. Day 14 is firmer and asks for payment or a reply about the invoice. Day 30 is a final notice that asks for payment now or a payment plan. Each step uses a template you can rewrite in your own voice, with your own payment link in every message. <a href="/how-it-works">See the full sequence</a>, or read the <a href="/templates">sample reminder templates</a> before you sign up.</p></div>
-  <div class="card"><h2 style="margin-top:0">Who it is for</h2>
-  <p>Plumbers, electricians, builders, designers, writers, consultants — anyone who sends invoices and then forgets to chase them. No accounting software required. If a client pays through your own payment link, paste it on the invoice and every reminder carries it.</p></div>
-  <div class="card"><h2 style="margin-top:0">What it never does</h2>
-  <p>Invoice Chaser never touches your clients' money. It only sends reminders — your clients pay you through your own Stripe, PayPal, or bank link. The only payment Invoice Chaser itself takes is your plan subscription, paid in USDT on BNB Smart Chain.</p></div>
-  <div class="sec-head" id="pricing"><h2>Simple, honest pricing</h2><p>Every plan includes the full day 7, 14 &amp; 30 sequence, editable templates, CSV import, and the dashboard.</p></div>
-  <div class="price-grid">
-  <div class="card price"><h3>Free</h3><p>Test it on your current late invoices</p><p><span class="amount">$0</span> <span>/ forever</span></p><ul><li>3 active invoices</li><li>Full day 7, 14 &amp; 30 sequence</li><li>Editable email templates</li><li>CSV import &amp; dashboard</li></ul><p><a class="btn ghost" href="/signup">Start free</a></p></div>
-  <div class="card price pop"><span class="tag">Most popular</span><h3>Starter</h3><p>For active freelancers &amp; solo trades</p><p><span class="amount">19 USDT</span> <span>/ 30 days</span></p><ul><li><strong>25 active invoices</strong></li><li>Full day 7, 14 &amp; 30 sequence</li><li>Editable email templates</li><li>CSV import &amp; dashboard</li></ul><p><a class="btn" href="/pay?plan=starter">Start with Starter</a></p></div>
-  <div class="card price"><h3>Pro</h3><p>For high-volume solo operators</p><p><span class="amount">49 USDT</span> <span>/ 30 days</span></p><ul><li><strong>100 active invoices</strong></li><li>Full day 7, 14 &amp; 30 sequence</li><li>Editable email templates</li><li>CSV import &amp; dashboard</li></ul><p><a class="btn" href="/pay?plan=pro">Get Pro</a></p></div>
-  </div>
-  <p class="note" style="text-align:center"><strong>How paid plans work:</strong> No credit card stored and no surprise recurring charges. Pay in <strong>USDT on BNB Smart Chain (BEP-20)</strong> when you need more than 3 active invoices; your plan activates automatically once verified on-chain.</p>
-  <div class="sec-head" id="free-tools"><span class="eyebrow">100% free · No sign-up</span><h2>Free tools for getting paid &amp; staying solvent</h2><p>Use any of our free calculators and templates right in your browser.</p></div>
-  <div class="bento">
-  <a href="/templates"><div class="card"><span class="kicker">Templates</span><h3>3 Reminder Templates</h3><p>Copy-paste day 7, 14 &amp; 30 emails in your own voice.</p></div></a>
-  <a href="/reminder-email-generator"><div class="card"><span class="kicker">Generator</span><h3>Reminder Email Generator</h3><p>Plug in client details and generate a ready-to-send email.</p></div></a>
-  <a href="/invoice-template"><div class="card"><span class="kicker">Template</span><h3>Free Invoice Template</h3><p>Build an invoice with your business, client and line items.</p></div></a>
-  <a href="/us-late-fee-calculator"><div class="card"><span class="kicker">Calculator</span><h3>US Late Fee Calculator</h3><p>Compliant late fees with state-by-state caps.</p></div></a>
-  <a href="/small-business-cash-flow-forecast-template"><div class="card"><span class="kicker">Planner</span><h3>13-Week Cash Flow</h3><p>Plan the next 13 weeks and see when cash runs short.</p></div></a>
-  <a href="/irregular-income-budget-template-excel"><div class="card"><span class="kicker">Planner</span><h3>Irregular Income Budget</h3><p>Budget irregular income with a tax-first plan.</p></div></a>
-  <a href="/business-expense-tracker-excel"><div class="card"><span class="kicker">Tracker</span><h3>Expense Tracker (Excel)</h3><p>Track business expenses in a spreadsheet.</p></div></a>
-  <a href="/blog/invoice-reminder-templates"><div class="card"><span class="kicker">Guide</span><h3>Reminder Templates Guide</h3><p>When to send each template and what to change per client.</p></div></a>
-  </div>
-  <div class="card"><h2 style="margin-top:0">All free tools</h2><p>62 free tools, no sign-up, everything runs in your browser: <a href="/reminder-email-generator">generate a day 7, 14 or 30 reminder email</a>, <a href="/invoice-template">build an invoice</a>, <a href="/late-fee-calculator">work out a late fee</a> on an overdue invoice, use the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>, copy an <a href="/invoice-reminder-email-template">invoice reminder email template</a>, plan the next 13 weeks with the <a href="/small-business-cash-flow-forecast-template">small business cash flow forecast template</a>, budget irregular income with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track expenses with the <a href="/business-expense-tracker-excel">business expense tracker</a>, generate a <a href="/diy/freelance-contract-generator">freelance contract</a>, make a <a href="/diy/receipt-maker">receipt</a>, write a <a href="/diy/late-payment-demand-letter-generator">late payment demand letter</a>, or make a <a href="/diy/freelance-nda-generator">freelance NDA</a>, or write a <a href="/diy/freelance-proposal-generator">freelance proposal</a>, or write a <a href="/diy/freelance-scope-of-work-generator">freelance scope of work</a>, or write a <a href="/diy/freelance-quote-generator">freelance quote</a>, or make a <a href="/diy/diy-checklist-generator">DIY checklist</a>. More free tools from the same maker: the <a href="https://tax.paychaserhq.com/">Income Tax Act 2025 Section Mapper</a>, the <a href="https://complaints.paychaserhq.com/">e-Jagriti &amp; RERA Complaint Generator</a> and the <a href="https://succession.paychaserhq.com/">Succession Certificate &amp; Legal Heir Helper</a>.</p></div><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Invoice Chaser","url":"https://paychaserhq.com"},{"@type":"WebSite","name":"Invoice Chaser","url":"https://paychaserhq.com"}]}</script>
-<script>
-var simStages = {
-  7: {subject: "Friendly reminder: invoice INV-1042 for $1,250.00 due 7 days ago", body: "Hi Alex,\\n\\nJust a friendly reminder that invoice INV-1042 for $1,250.00 was due 7 days ago. If you have already sent payment, please ignore this note — and thank you.\\n\\nIf not, you can settle it here: your-payment-link.com\\n\\nThanks so much,\\nSam — Apex Design", on: "on7"},
-  14: {subject: "Follow-up: Invoice INV-1042 ($1,250.00) is 14 days overdue", body: "Hi Alex,\\n\\nFollowing up on invoice INV-1042 for $1,250.00, which was due two weeks ago. Could you let me know when payment is scheduled, or settle it via the link below?\\n\\nPay securely here: your-payment-link.com\\n\\nThanks,\\nSam — Apex Design", on: "on14"},
-  30: {subject: "Final notice: Invoice INV-1042 ($1,250.00) — 30 days overdue", body: "Hi Alex,\\n\\nInvoice INV-1042 for $1,250.00 is now 30 days past due. Please arrange payment today via the link below, or reply with a payment plan date by Friday.\\n\\nPay here: your-payment-link.com\\n\\nRegards,\\nSam — Apex Design", on: "on30"}
-};
-var simPaid = false;
-function selectStage(day) {
-  if (simPaid) return;
-  var b7 = document.getElementById("btn-7"), b14 = document.getElementById("btn-14"), b30 = document.getElementById("btn-30");
-  [b7, b14, b30].forEach(function (b) { if (b) b.className = "stage-btn"; });
-  var btn = document.getElementById("btn-" + day);
-  if (btn) btn.className = "stage-btn " + simStages[day].on;
-  document.getElementById("email-subject").textContent = simStages[day].subject;
-  document.getElementById("email-body").textContent = simStages[day].body;
-}
-function togglePaid() {
-  simPaid = !simPaid;
-  var badge = document.getElementById("invoice-badge");
-  var btn = document.getElementById("mark-paid-btn");
-  var note = document.getElementById("status-note");
-  var preview = document.getElementById("email-preview");
-  if (simPaid) {
-    badge.className = "sim-badge paid";
-    badge.textContent = "PAID — Sequence Stopped";
-    btn.className = "btn ghost";
-    btn.textContent = "↺ Reset demo";
-    note.textContent = "All scheduled reminders canceled immediately.";
-    preview.style.opacity = "0.5";
-  } else {
-    badge.className = "sim-badge";
-    badge.textContent = "Chasing active";
-    btn.className = "btn";
-    btn.textContent = "✓ Mark as Paid";
-    note.textContent = "Replies go straight to your own inbox.";
-    preview.style.opacity = "1";
-    selectStage(14);
-  }
-}
-</script>`, '/', {
-    description: 'Automatic invoice reminder software for freelancers and solo trades. Polite, firmer, then final reminders at day 7, 14 and 30 after an invoice is due.',
-    jsonld,
-  });
-}
-
-export function howItWorksPage() {
-  return layout('How it works', `
-  <h1>How it works</h1>
-  <div class="card"><h3>Step 1 — Sign up free</h3><p>Create an account with your email and business name. The free plan covers 3 active invoices.</p></div>
-  <div class="card"><h3>Step 2 — Add invoices</h3><p>Add them one by one, or import a CSV with columns: client name, client email, amount, due date. An optional pay-link field puts your own payment link into every reminder.</p></div>
-  <div class="card"><h3>Step 3 — The sequence runs daily</h3><p>Every morning the app checks what is overdue and unpaid, and sends the next step: day 7 polite, day 14 firmer, day 30 final. Each reminder is recorded once, so a retry can never double-send it.</p></div>
-  <div class="card"><h3>Step 4 — Paid, paused, or promised</h3><p>Mark an invoice paid and its reminders stop at once. Pause any invoice while a client sorts out a query. The dashboard shows what is overdue, what is on track, what was sent, and what is due to send next.</p></div>
-  <div class="card"><h3>Step 5 — Templates are yours</h3><p>Every template is plain text you can rewrite in your own voice, with placeholders for client, amount, due date, pay link, and business name.</p></div>`, '/how-it-works', {
-    description: 'How automatic invoice reminders work: add invoices or import a CSV, and Invoice Chaser sends day 7, 14 and 30 reminders until the invoice is marked paid.',
-    jsonld: webPageJsonld('/how-it-works', 'How it works', 'How automatic invoice reminders work: add invoices or import a CSV, and Invoice Chaser sends day 7, 14 and 30 reminders until the invoice is marked paid.'),
-  });
-}
-
-export function pricingPage() {
-  return layout('Pricing', `
-  <h1>Simple pricing</h1>
-  <p>Start free. Upgrade only when you have more unpaid invoices than the free plan covers.</p>
-  <table><tr><th>Plan</th><th>Active invoices</th><th>Price</th></tr>
-  <tr><td><strong>Free</strong></td><td>3</td><td>$0</td></tr>
-  <tr><td><strong>Starter</strong></td><td>25</td><td>$19 / month</td></tr>
-  <tr><td><strong>Pro</strong></td><td>100</td><td>$49 / month</td></tr></table>
-  <p>Every plan includes the full reminder sequence, editable templates, CSV import, and the dashboard. Pay with USDT on BNB Smart Chain — no card needed. Choose a plan and pay the exact amount; your plan upgrades automatically once the payment is verified on-chain, and lasts 30 days.</p>
-  <p><a class="btn" href="/pay?plan=starter">Pay $19 USDT — Starter</a> &nbsp; <a class="btn" href="/pay?plan=pro">Pay $49 USDT — Pro</a> &nbsp; <a class="btn ghost" href="/signup">Start free</a></p>`, '/pricing', {
-    description: 'Invoice Chaser pricing: free for 3 active invoices, Starter $19/month for 25, Pro $49/month for 100. Every plan includes the full day 7, 14 and 30 sequence.',
-    jsonld: webPageJsonld('/pricing', 'Pricing', 'Invoice Chaser pricing: free for 3 active invoices, Starter $19/month for 25, Pro $49/month for 100. Every plan includes the full day 7, 14 and 30 sequence.'),
-  });
-}
-
-export function payPage(plan, notice) {
-  const price = plan === 'pro' ? 49 : 19;
-  const limit = plan === 'pro' ? 100 : 25;
-  const name = plan === 'pro' ? 'Pro' : 'Starter';
-  const note = notice ? `<div class="card" style="border-left:5px solid ${notice.type === 'success' ? '#0b6b5e' : '#b91c1c'}"><p style="margin:0">${notice.text}</p></div>` : '';
-  return layout('Pay with USDT — ' + name, `
-  <h1>Pay for ${name} — $${price}</h1>
-  <p>${name} gives you ${limit} active invoices, the full day 7, 14 and 30 reminder sequence, editable templates, CSV import, and the dashboard — for 30 days from the moment your payment is verified.</p>
-  ${note}
-  <div class="card"><h3 style="margin-top:0">Step 1 — Send exactly $${price} USDT</h3>
-  <p>Send <strong>$${price} USDT</strong> on <strong>BNB Smart Chain (BEP-20)</strong> to this wallet. Copy the address exactly — do not type it by hand.</p>
-  <p><code style="word-break:break-all">0xB202F2AB1257de36c0A52f8d1c227CCba4a95Fd2</code></p>
-  <p class="note" style="color:#b91c1c"><strong>BNB Smart Chain only.</strong> USDT sent on Ethereum, Tron, or any other network will not be detected and cannot be recovered. Send exactly $${price} — a different amount will not upgrade your plan automatically.</p></div>
-  <div class="card"><h3 style="margin-top:0">Step 2 — Paste your transaction hash</h3>
-  <p>After sending, paste the transaction hash (it starts with 0x) below. We check BNB Smart Chain for the exact payment and upgrade your plan automatically — usually within a minute of confirmation.</p>
-  <form method="POST" action="/api/payments/submit">
-  <input type="hidden" name="plan" value="${plan}">
-  <p><input type="text" name="tx_hash" placeholder="0x…" required style="width:100%;max-width:560px"></p>
-  <p><button class="btn" type="submit">Verify payment and activate ${name}</button></p>
-  </form>
-  <p class="note">You must be signed in to submit a payment. Crypto payments are final — USDT cannot be reversed once sent, so double-check the amount and address before you send. Your plan lasts 30 days; renew the same way before it expires.</p></div>
-  <p><a href="/pricing">Back to pricing</a> · <a href="/faq">Questions? Read the FAQ</a></p>`, '/pay', {
-    robots: 'noindex, follow',
-    description: 'Pay for Invoice Chaser ' + name + ' ($' + price + '/month, ' + limit + ' active invoices) with USDT on BNB Smart Chain. Payment is verified on-chain and the plan activates automatically.',
-  });
 }
 
 export function templatesPage() {
@@ -395,7 +27,7 @@ export function templatesPage() {
   });
   return layout('Sample reminder templates', `
   <h1>Sample reminder templates</h1>
-  <p>These are the three reminder templates Invoice Chaser sends automatically — a polite nudge at day 7, a firmer follow-up at day 14, and a final notice at day 30. They are free to copy, work for any freelancer or small business, and use placeholders for the client, amount, due date, payment link and business name.</p>
+  <p>These are the three editable Invoice Chaser reminders — a polite nudge at day 7, a firmer follow-up at day 14, and a final notice at day 30. They are free to copy, work for any freelancer or small business, and use placeholders for the client, amount, due date, payment link and business name.</p>
   <p>These are the three default templates every account starts with. You can rewrite all of them. Placeholders: <code>{{client}}</code>, <code>{{amount}}</code>, <code>{{due_date}}</code>, <code>{{pay_link}}</code>, <code>{{business_name}}</code>.</p>
   <p>Want the reasoning behind each one — when to send it and what to change? Read the <a href="/blog/invoice-reminder-templates">invoice reminder templates guide</a>, or browse all <a href="/blog">guides for getting paid</a>.</p>
   <div class="card"><h3>Day 7 — Polite nudge</h3><p><strong>Subject:</strong> Friendly reminder: invoice {{amount}} was due {{due_date}}</p><p>Hi {{client}},<br><br>Just a friendly nudge — invoice {{amount}} was due on {{due_date}} and we have not seen the payment yet.<br><br>If you have already paid, please ignore this message. Otherwise you can pay here:<br>{{pay_link}}<br><br>Thanks so much,<br>{{business_name}}</p></div>
@@ -426,108 +58,13 @@ export function templatesPage() {
   });
 }
 
-export function faqPage() {
-  const qa = [
-    ['Does Invoice Chaser touch my money?', 'For your clients\u2019 money: no. Invoice Chaser never holds client funds or takes a cut — clients pay you through your own payment link or bank details. The only payment Invoice Chaser itself takes is your plan subscription, paid in USDT on BNB Smart Chain.'],
-    ['What happens when a client pays?', 'Mark the invoice paid in your dashboard and every pending reminder for it stops immediately. Nothing further is sent for that invoice.'],
-    ['Can I pause chasing one client?', 'Yes. Pause any invoice while a query is being sorted out. Paused invoices send nothing until you resume them.'],
-    ['Do I need accounting software?', 'No. Invoices are typed in or imported from a CSV. No Xero, QuickBooks, or other integration is required.'],
-    ['What if a client replies to a reminder?', 'Replies go to your own email inbox (reminders are sent from your business). If a client promises payment or disputes the invoice, pause it from your dashboard.'],
-    ['Can a reminder be sent twice by mistake?', 'No. Every reminder is recorded as sent the moment it goes out, and the daily job only ever picks up reminders still marked pending.'],
-    ['Is there a free plan?', 'Yes — 3 active invoices, free, with the full sequence and templates. Starter ($19/month, 25 invoices) and Pro ($49/month, 100 invoices) are paid from the payment page in USDT on BNB Smart Chain; the plan activates automatically once the payment is verified on-chain.'],
-    ['Will you show ads?', 'Not in this version. If display advertising is added later, it will appear only on public pages like this one — never inside your private dashboard, login, signup, settings, or payment pages.'],
-    ['How much does Invoice Chaser cost?', 'Free covers 3 active invoices. Starter is $19 a month for 25 active invoices and Pro is $49 a month for 100. Every plan includes the full day 7, 14 and 30 sequence, editable templates, CSV import and the dashboard. A paid plan lasts 30 days from the moment the payment is verified.'],
-    ['How do I pay for a plan?', 'With USDT on BNB Smart Chain (BEP-20). Send the exact plan amount to the wallet address on the payment page, then paste your transaction hash — the payment is verified on-chain and the plan activates automatically, usually within a minute of confirmation. Crypto payments are final, so double-check the amount and the address before you send.'],
-    ['Can I change my reminder templates?', 'Yes. All three templates are plain text you can rewrite in your own voice, with placeholders for client, amount, due date, pay link and business name. The samples on the templates page are the defaults every account starts with.'],
-    ['How are reminders sent?', 'By email, from your business. Every morning the app checks which invoices are overdue and unpaid, and sends the next step in the sequence — day 7 polite, day 14 firmer, day 30 final. Replies from clients go to your own email inbox.'],
-    ['Can I import invoices from a spreadsheet?', 'Yes. Import a CSV with columns for client name, client email, amount and due date. An optional pay-link column puts your own payment link into every reminder for that invoice.'],
-    ['Is my clients\u2019 data private?', 'Yes. Your clients\u2019 details are used only to send the reminders you asked for — never sold, and never used to move money. Delete an invoice and it is gone from your dashboard. To delete your whole account, contact us through the contact page.'],
-    ['Does Invoice Chaser work outside the US?', 'Yes. Accounts work in USD, EUR, GBP and INR, and the free tools work anywhere. Late-fee rules differ by country and, in the US, by state — check your local rules before adding a fee to an invoice.'],
-    ['Can I charge a late fee on an overdue invoice?', 'Usually yes, but only if the late fee was in your agreed payment terms before the work started. A fee invented after the invoice is already late is hard to enforce. Work out the fee with the US late fee calculator and check your state\u2019s cap.'],
-    ['Can I use the free tools without signing up?', 'Yes. All eight free tools — the reminder generator, invoice template, late fee calculators, reminder templates, cash flow forecast, irregular income budget and expense tracker — run in your browser with no sign-up and nothing leaves your browser.'],
-    ['What happens when my plan expires?', 'Your account falls back to the free plan: 3 active invoices. A lapsed plan never keeps the higher limit by accident. Renew the same way before it expires to keep the higher limit.'],
-  ];
-  const jsonld = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  });
-  return layout('Invoice Chaser FAQ — pricing, late fees & free tools', `
-  <h1>Frequently asked questions</h1>
-  <p>Invoice Chaser is automatic invoice-reminder software for freelancers and solo trades: it sends polite, firmer, then final email reminders at day 7, 14 and 30 after an invoice is due. The free plan covers 3 active invoices; paid plans are $19 or $49 a month, paid in USDT. The answers below cover money, payments, pausing, privacy and the free tools.</p>
-  <div class="card"><h3>Does Invoice Chaser touch my money?</h3><p>For your clients' money: no. Invoice Chaser never holds client funds or takes a cut — clients pay you through your own payment link or bank details. The only payment Invoice Chaser itself takes is your plan subscription, paid in USDT on BNB Smart Chain.</p></div>
-  <div class="card"><h3>What happens when a client pays?</h3><p>Mark the invoice paid in your dashboard and every pending reminder for it stops immediately. Nothing further is sent for that invoice.</p></div>
-  <div class="card"><h3>Can I pause chasing one client?</h3><p>Yes. Pause any invoice while a query is being sorted out. Paused invoices send nothing until you resume them.</p></div>
-  <div class="card"><h3>Do I need accounting software?</h3><p>No. Invoices are typed in or imported from a CSV. No Xero, QuickBooks, or other integration is required.</p></div>
-  <div class="card"><h3>What if a client replies to a reminder?</h3><p>Replies go to your own email inbox (reminders are sent from your business). If a client promises payment or disputes the invoice, pause it from your dashboard — automatic reply classification is a planned feature, not a v1 promise.</p></div>
-  <div class="card"><h3>Can a reminder be sent twice by mistake?</h3><p>No. Every reminder is recorded as sent the moment it goes out, and the daily job only ever picks up reminders still marked pending.</p></div>
-  <div class="card"><h3>Is there a free plan?</h3><p>Yes — 3 active invoices, free, with the full sequence and templates. Starter ($19/month, 25 invoices) and Pro ($49/month, 100 invoices) are paid from the <a href="/pay">payment page</a> in USDT on BNB Smart Chain; the plan activates automatically once the payment is verified on-chain.</p></div>
-  <div class="card"><h3>Will you show ads?</h3><p>Not in this version. If display advertising is added later, it will appear only on public pages like this one — never inside your private dashboard, login, signup, settings, or payment pages.</p></div>
-  <div class="card"><h3>How much does Invoice Chaser cost?</h3><p>Free covers 3 active invoices. Starter is $19 a month for 25 active invoices and Pro is $49 a month for 100. Every plan includes the full day 7, 14 and 30 sequence, editable templates, CSV import and the dashboard. A paid plan lasts 30 days from the moment the payment is verified.</p></div>
-  <div class="card"><h3>How do I pay for a plan?</h3><p>With USDT on BNB Smart Chain (BEP-20). Send the exact plan amount to the wallet address on the <a href="/pay">payment page</a>, then paste your transaction hash — the payment is verified on-chain and the plan activates automatically, usually within a minute of confirmation. Crypto payments are final, so double-check the amount and the address before you send.</p></div>
-  <div class="card"><h3>Can I change my reminder templates?</h3><p>Yes. All three templates are plain text you can rewrite in your own voice, with placeholders for client, amount, due date, pay link and business name. The samples on the <a href="/templates">templates page</a> are the defaults every account starts with.</p></div>
-  <div class="card"><h3>How are reminders sent?</h3><p>By email, from your business. Every morning the app checks which invoices are overdue and unpaid, and sends the next step in the sequence — day 7 polite, day 14 firmer, day 30 final. Replies from clients go to your own email inbox.</p></div>
-  <div class="card"><h3>Can I import invoices from a spreadsheet?</h3><p>Yes. Import a CSV with columns for client name, client email, amount and due date. An optional pay-link column puts your own payment link into every reminder for that invoice.</p></div>
-  <div class="card"><h3>Is my clients' data private?</h3><p>Yes. Your clients' details are used only to send the reminders you asked for — never sold, and never used to move money. Delete an invoice and it is gone from your dashboard. To delete your whole account, contact us through the <a href="/contact">contact page</a>.</p></div>
-  <div class="card"><h3>Does Invoice Chaser work outside the US?</h3><p>Yes. Accounts work in USD, EUR, GBP and INR, and the free tools work anywhere. Late-fee rules differ by country and, in the US, by state — check your local rules before adding a fee to an invoice.</p></div>
-  <div class="card"><h3>Can I charge a late fee on an overdue invoice?</h3><p>Usually yes, but only if the late fee was in your agreed payment terms before the work started. A fee invented after the invoice is already late is hard to enforce. Work out the fee with the <a href="/us-late-fee-calculator">US late fee calculator</a> and check your state's cap.</p></div>
-  <div class="card"><h3>Can I use the free tools without signing up?</h3><p>Yes. All eight free tools — the reminder generator, invoice template, late fee calculators, reminder templates, cash flow forecast, irregular income budget and expense tracker — run in your browser with no sign-up and nothing leaves your browser.</p></div>
-  <div class="card"><h3>What happens when my plan expires?</h3><p>Your account falls back to the free plan: 3 active invoices. A lapsed plan never keeps the higher limit by accident. Renew the same way before it expires to keep the higher limit.</p></div>`, '/faq', {
-    description: 'Answers on Invoice Chaser pricing, late fees, the day 7/14/30 reminder sequence and privacy — plus all eight free tools, no sign-up needed.',
-    jsonld,
-    breadcrumbs: [['FAQ', '/faq']],
-  });
-}
-
-export function aboutPage() {
-  return layout('About', `
-  <h1>About Invoice Chaser</h1>
-  <p>Invoice Chaser exists for one frustrating, ordinary problem: freelancers and solo trades send an invoice, then forget — or dread — the follow-up, while the money sits unpaid. Accounting tools generate the invoice and stop; this tool handles what happens after it.</p>
-  <p>It is a small, focused product: one workflow (remind, escalate, stop when paid), email only, no per-customer service, no money movement between you and your clients. It is built for people who work from a phone and a spreadsheet, not a finance department.</p>`, '/about', {
-    description: 'About Invoice Chaser: automatic invoice reminders for freelancers and solo trades — one workflow (remind, escalate, stop when paid), email only.',
-    jsonld: webPageJsonld('/about', 'About Invoice Chaser', 'About Invoice Chaser: automatic invoice reminders for freelancers and solo trades — one workflow (remind, escalate, stop when paid), email only.'),
-  });
-}
-
-export function contactPage() {
-  return layout('Contact', `
-  <h1>Contact</h1>
-  <p>Questions, feedback, or a bug to report? Send a message and it is stored for the site owner to read.</p>
-  <form method="post" action="/api/contact" id="contactForm">
-    <label for="name">Name</label><input id="name" name="name" required>
-    <label for="email">Email</label><input id="email" name="email" type="email" required>
-    <label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea>
-    <p><button class="btn" type="submit">Send message</button></p>
-  </form>
-  <p id="contactResult"></p>
-  <script>
-  document.getElementById('contactForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: document.getElementById('name').value, email: document.getElementById('email').value, message: document.getElementById('message').value }) });
-    document.getElementById('contactResult').textContent = res.ok ? 'Thanks — your message was received.' : 'Something went wrong. Please try again.';
-    if (res.ok) e.target.reset();
-  });
-  </script>`, '/contact', { description: 'Contact Invoice Chaser: questions, feedback, or a bug to report about automatic invoice reminders.', jsonld: webPageJsonld('/contact', 'Contact', 'Contact Invoice Chaser: questions, feedback, or a bug to report about automatic invoice reminders.') });
-}
-
-export function privacyPage() {
-  return layout('Privacy', `
-  <h1>Privacy</h1>
-  <p><strong>What we collect.</strong> Your account email, business name, and the invoices you enter (client names, client emails, amounts, due dates, and any pay link you paste). We also store the reminders we send on your behalf and your email templates.</p>
-  <p><strong>What we never do.</strong> We never process payments, hold your money, or sell your data. Your clients' details are used only to send the reminders you asked for.</p>
-  <p><strong>Cookies.</strong> We use one strictly necessary cookie to keep you signed in. We do not use tracking cookies in this version.</p>
-  <p><strong>Future advertising.</strong> If display advertising (for example Google AdSense) is enabled later, Google and its partners may use cookies to serve ads on public pages of this site. Those cookies will never be used inside private pages (dashboard, login, signup, settings), and this page will be updated before any ad code goes live.</p>
-  <p><strong>Deletion.</strong> Delete an invoice and it is gone from your dashboard. To delete your whole account, contact us through the contact page.</p>`, '/privacy', { description: 'Invoice Chaser privacy: what we collect, what we never do, cookies, future advertising, and deletion.', jsonld: webPageJsonld('/privacy', 'Privacy', 'Invoice Chaser privacy: what we collect, what we never do, cookies, future advertising, and deletion.') });
-}
-
 export function loginPage(error) {
   return layout('Sign in', `
   <h1>Sign in</h1>
   ${error ? '<div class="note">' + esc(error) + '</div>' : ''}
   <form method="post" action="/api/auth/login">
-    <label for="email">Email</label><input id="email" name="email" type="email" required>
-    <label for="password">Password</label><input id="password" name="password" type="password" required>
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
     <p><button class="btn" type="submit">Sign in</button></p>
   </form>
   <p>No account yet? <a href="/signup">Create a free account</a>.</p>`, '/login', { robots: 'noindex, follow' });
@@ -536,12 +73,12 @@ export function loginPage(error) {
 export function signupPage(error) {
   return layout('Create your free account', `
   <h1>Create your free account</h1>
-  <p>Free for up to 3 active invoices. No card required.</p>
+  <p>Free for up to 3 active invoices. Automatic sending is paused. Send each reminder from your own email account.</p>
   ${error ? '<div class="note">' + esc(error) + '</div>' : ''}
   <form method="post" action="/api/auth/signup">
-    <label for="email">Email</label><input id="email" name="email" type="email" required>
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required>
     <label for="business">Business name</label><input id="business" name="business" required>
-    <label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" required minlength="8">
+    <label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
     <p><button class="btn" type="submit">Create account</button></p>
   </form>
   <p>Already have an account? <a href="/login">Sign in</a>.</p>`, '/signup', { robots: 'noindex, follow' });
@@ -553,8 +90,8 @@ function articleJsonld(path, headline, description) {
     '@type': 'Article',
     headline,
     description,
-    author: { '@type': 'Organization', name: 'Invoice Chaser', url: SITE_URL + '/' },
-    publisher: { '@type': 'Organization', name: 'Invoice Chaser', url: SITE_URL + '/' },
+    author: { '@type': 'Organization', name: 'PayChaser', url: SITE_URL + '/' },
+    publisher: { '@type': 'Organization', name: 'PayChaser', url: SITE_URL + '/' },
     mainEntityOfPage: SITE_URL + path,
   });
 }
@@ -571,7 +108,7 @@ export function blogIndexPage() {
     jsonld: JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'Blog', name: 'Guides for getting paid', description: 'Practical guides for freelancers and solo trades on chasing unpaid invoices without losing the client — or your temper.', url: SITE_URL + '/blog', isPartOf: { '@type': 'WebSite', name: 'Invoice Chaser', url: SITE_URL + '/' } },
+        { '@type': 'Blog', name: 'Guides for getting paid', description: 'Practical guides for freelancers and solo trades on chasing unpaid invoices without losing the client — or your temper.', url: SITE_URL + '/blog', isPartOf: { '@type': 'WebSite', name: 'PayChaser', url: SITE_URL + '/' } },
         itemListJsonld('Guides for getting paid', ['/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee']),
       ],
     }),
@@ -599,8 +136,8 @@ export function articlePaymentReminderEmail() {
   <div class="card"><p><strong>Subject:</strong> Friendly reminder: invoice $100 was due 10 November</p><p>Hi Sarah,<br><br>Just a friendly nudge — invoice INV-014 for $100 was due on 10 November and we have not seen the payment yet.<br><br>If you have already paid, please ignore this message. Otherwise you can pay here:<br>[your pay link]<br><br>Thanks so much,<br>Alex, Alex Plumbing</p></div>
   <h2>Mistakes to avoid</h2>
   <p>Do not threaten consequences in the first reminder. Do not copy in the client's boss or team to apply pressure — it embarrasses people and rarely speeds payment. Do not send the same email twice because you forgot you sent it; duplicate reminders make you look disorganised and train clients to ignore you. And do not chase by email forever: if two written reminders get no reply, a short phone call resolves what email cannot, because it is much harder to ignore a person than an inbox.</p>
-  <h2>Make it automatic</h2>
-  <p>The hardest part of reminders is not writing one — it is sending the second and third on time, every time, for every invoice. That is what Invoice Chaser does: you add the invoice once, and the day 7, 14 and 30 reminders go out on schedule in your own words, with your own pay link in every message. The free plan covers 3 active invoices, and you can <a href="/signup">start free here</a>. The full set of default templates is on the <a href="/templates">sample templates page</a>. Or generate a single reminder right now with the <a href="/reminder-email-generator">free reminder email generator</a>.</p>
+  <h2>Keep a follow-up schedule</h2>
+  <p>Invoice Chaser lets you review each follow-up before sending it from your own inbox. Automatic delivery is paused. The free plan covers 3 active invoices, and you can <a href="/signup">start free here</a>. The full set of default templates is on the <a href="/templates">sample templates page</a>. Or generate a single reminder right now with the <a href="/reminder-email-generator">free reminder email generator</a>.</p>
   <p>Related: <a href="/blog/client-not-paying">What to do when a client doesn't pay your invoice</a> · <a href="/blog/invoice-reminder-templates">Invoice reminder email templates for freelancers</a></p>`, path, { description, jsonld: articleJsonld(path, headline, description), breadcrumbs: [['Guides', '/blog'], [headline, path]] });
 }
 
@@ -626,7 +163,7 @@ export function articleClientNotPaying() {
   <h2>Last resorts: mediation and small claims</h2>
   <p>If everything above fails, the remaining routes are mediation or a small-claims process. The rules, limits, and costs vary by country and region, and the effort is only worth it above a certain amount — chasing a small invoice through a court often costs more in time than the invoice is worth. For a large sum, get professional advice before acting rather than relying on general guidance from an article. Keep every email, invoice, and note of every call: a paper trail is what makes any formal route possible.</p>
   <h2>Prevent the next one</h2>
-  <p>The cheapest unpaid invoice is the one that never happens. Ask for a deposit on larger jobs. Put payment terms on every invoice. Include a pay link so paying takes one click. And put reminders on a schedule — day 7, day 14, day 30 — instead of relying on memory, because memory is exactly what fails when you are busy doing the work. Invoice Chaser runs that schedule for you; the <a href="/signup">free plan covers 3 active invoices</a>.</p>
+  <p>The cheapest unpaid invoice is the one that never happens. Ask for a deposit on larger jobs. Put payment terms on every invoice. Include a pay link so paying takes one click. And put reminders on a schedule — day 7, day 14, day 30 — instead of relying on memory, because memory is exactly what fails when you are busy doing the work. Invoice Chaser keeps the schedule in your dashboard. Automatic delivery is paused and the <a href="/signup">free plan covers 3 active invoices</a>.</p>
   <p>Related: <a href="/blog/payment-reminder-email">How to write a payment reminder email that actually gets paid</a> · <a href="/blog/invoice-reminder-templates">Invoice reminder email templates for freelancers</a></p>`, path, { description, jsonld: articleJsonld(path, headline, description), breadcrumbs: [['Guides', '/blog'], [headline, path]] });
 }
 
@@ -648,8 +185,8 @@ export function articleReminderTemplates() {
   <p>Short, direct, and the right place to ask for a payment plan as the alternative to payment. If this gets no reply, the next step is a phone call, not a fourth email — see <a href="/blog/client-not-paying">what to do when a client doesn't pay</a>.</p>
   <h2>How to make them sound like you</h2>
   <p>Swap "Hi" for whatever you normally use. If you are on first-name terms, use the first name; if the client is a company, address the person who approved the work. Keep the facts line intact — amount, due date, pay link — and rewrite the sentences around it in your own voice. One link only: two pay links do not double the chance of payment, they halve the chance the client clicks either. And never send a template without checking the amount and date first; a reminder with the wrong amount destroys your credibility for the whole chase.</p>
-  <h2>Use them automatically</h2>
-  <p>These three templates are the defaults every Invoice Chaser account starts with, and you can rewrite all of them. Add an invoice once and the day 7, 14 and 30 reminders go out on schedule, in your words, with your pay link. The <a href="/signup">free plan covers 3 active invoices</a>, and the full set lives on the <a href="/templates">sample templates page</a>. Need just one reminder? Generate it with the <a href="/reminder-email-generator">free reminder email generator</a>.</p>
+  <h2>Save your templates</h2>
+  <p>These three templates are the defaults every Invoice Chaser account starts with, and you can rewrite all of them. Preview each message and send it from your own email account. Automatic delivery is paused. The <a href="/signup">free plan covers 3 active invoices</a>, and the full set lives on the <a href="/templates">sample templates page</a>. Need just one reminder? Generate it with the <a href="/reminder-email-generator">free reminder email generator</a>.</p>
   <p>Related: <a href="/blog/payment-reminder-email">How to write a payment reminder email that actually gets paid</a> · <a href="/blog/client-not-paying">What to do when a client doesn't pay your invoice</a> · <a href="/invoice-reminder-email-template">Invoice reminder email templates — generator + letter sample</a></p>`, path, { description, jsonld: articleJsonld(path, headline, description), breadcrumbs: [['Guides', '/blog'], [headline, path]] });
 }
 export function articleLateFee() {
@@ -670,7 +207,7 @@ export function articleLateFee() {
   <h2>If the client refuses the fee</h2>
   <p>Do not let the fee become the argument. If a good client pays the invoice but disputes a small fee, waiving the fee once for prompt payment is often worth more than the fee itself. If the client refuses to pay anything, go back to the chase itself: remind, call, set a deadline, pause work. The steps are in <a href="/blog/client-not-paying">what to do when a client does not pay your invoice</a>.</p>
   <h2>Prevent the next one</h2>
-  <p>The cheapest late fee is the one you never need. Ask for a deposit on larger jobs, print payment terms and a due date on every invoice, include a payment link, and run reminders on a schedule — day 7, day 14, day 30 — instead of relying on memory. The <a href="/reminder-email-generator">free reminder email generator</a> writes each reminder for you, and Invoice Chaser sends the whole sequence automatically.</p>
+  <p>The cheapest late fee is the one you never need. Ask for a deposit on larger jobs, print payment terms and a due date on every invoice, include a payment link, and run reminders on a schedule — day 7, day 14, day 30 — instead of relying on memory. The <a href="/reminder-email-generator">free reminder email generator</a> writes each reminder for you, and Invoice Chaser tracks the schedule while automatic delivery is paused.</p>
   <p>This guide is general information, not legal advice. Late fee caps and statutory interest rules vary by country and region, so check the rules where you and your client are before relying on a rate.</p>
   <p>Related: <a href="/blog/client-not-paying">What to do when a client doesn't pay your invoice</a> · <a href="/blog/payment-reminder-email">How to write a payment reminder email that actually gets paid</a></p>`, path, { description, jsonld: articleJsonld(path, headline, description), breadcrumbs: [['Guides', '/blog'], [headline, path]] });
 }
@@ -694,8 +231,8 @@ export function reminderEmailGeneratorPage() {
     + '<label>Your business name<br><input id="g-biz" type="text" placeholder="e.g. Abhi Designs" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Client name<br><input id="g-client" type="text" placeholder="e.g. Priya Sharma" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Invoice number (optional)<br><input id="g-inv" type="text" placeholder="e.g. INV-1042" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
-    + '<label>Amount<br><span style="display:flex;gap:8px"><select id="g-cur" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
-    + '<input id="g-amt" type="text" placeholder="e.g. 250" style="flex:1;padding:10px;margin:0"></span></label>'
+    + '<label>Amount<br><span style="display:flex;gap:8px"><select id="g-cur" aria-label="Currency" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
+    + '<input id="g-amt" aria-label="Invoice amount" type="text" placeholder="e.g. 250" style="flex:1;padding:10px;margin:0"></span></label>'
     + '<label style="display:block;margin-top:12px">Due date<br><input id="g-due" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Payment link (optional)<br><input id="g-link" type="text" placeholder="e.g. https://pay.example.com/inv-1042" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<p><button class="btn" onclick="genDay(7)" id="g-d7">Day 7 — polite nudge</button> '
@@ -706,8 +243,8 @@ export function reminderEmailGeneratorPage() {
     + '<p><button class="btn" onclick="copyEmail()">Copy email</button> <button class="btn" onclick="copySubject()">Copy subject</button></p>'
     + '<p id="g-copied" style="color:#0b6b5e"></p>'
     + '</div>'
-    + '<p style="margin-top:16px">Want all three sent automatically at day 7, 14 and 30, without copying anything? <a href="/signup">Start free with Invoice Chaser</a> — 3 active invoices free. Need the invoice itself first? Use the <a href="/invoice-template">free invoice template</a>. Charging a late fee? Work it out with the <a href="/late-fee-calculator">free late fee calculator</a>. Prefer copy-paste text? See the <a href="/invoice-reminder-email-template">invoice reminder email templates</a>.</p></section>'
-    + '<section><h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This generator writes the email; you copy it and send it. If you want all three sent automatically on schedule, Invoice Chaser does that from your dashboard.</p><h2>Frequently asked questions</h2><h3>Should I send a reminder before the due date?</h3><p>A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30.</p><h3>What if the client replies to my reminder?</h3><p>Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email.</p><h3>How many reminders should I send?</h3><p>Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot.</p><h3>Does this tool send the email for me?</h3><p>No. It generates the text for you to copy into your own mail app. Automatic sending, on schedule, is what the Invoice Chaser app does.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I send a reminder before the due date?","acceptedAnswer":{"@type":"Answer","text":"A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30."}},{"@type":"Question","name":"What if the client replies to my reminder?","acceptedAnswer":{"@type":"Answer","text":"Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email."}},{"@type":"Question","name":"How many reminders should I send?","acceptedAnswer":{"@type":"Answer","text":"Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot."}},{"@type":"Question","name":"Does this tool send the email for me?","acceptedAnswer":{"@type":"Answer","text":"No. It generates the text for you to copy into your own mail app. Automatic sending, on schedule, is what the Invoice Chaser app does."}}]}</script></section>'
+    + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Need the invoice itself first? Use the <a href="/invoice-template">free invoice template</a>. Charging a late fee? Work it out with the <a href="/late-fee-calculator">free late fee calculator</a>. Prefer copy-paste text? See the <a href="/invoice-reminder-email-template">invoice reminder email templates</a>.</p></section>'
+    + '<section><h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This generator writes the email; you copy it and send it. Automatic delivery is paused in Invoice Chaser.</p><h2>Frequently asked questions</h2><h3>Should I send a reminder before the due date?</h3><p>A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30.</p><h3>What if the client replies to my reminder?</h3><p>Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email.</p><h3>How many reminders should I send?</h3><p>Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot.</p><h3>Does this tool send the email for me?</h3><p>No. It generates the text for you to copy into your own mail app. Automatic delivery is paused in Invoice Chaser.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I send a reminder before the due date?","acceptedAnswer":{"@type":"Answer","text":"A short heads-up a day or two before is fine for large invoices, but the sequence that matters starts after the due date: day 7, day 14, day 30."}},{"@type":"Question","name":"What if the client replies to my reminder?","acceptedAnswer":{"@type":"Answer","text":"Pause the sequence and answer them. A reply usually means a query, a cash-flow problem, or a promised date. All three are resolved faster in conversation than with another email."}},{"@type":"Question","name":"How many reminders should I send?","acceptedAnswer":{"@type":"Answer","text":"Three written reminders is the standard: polite, firmer, final. If the third gets no reply, call. A phone call resolves what email cannot."}},{"@type":"Question","name":"Does this tool send the email for me?","acceptedAnswer":{"@type":"Answer","text":"No. It generates the text for you to copy into your own mail app. Automatic delivery is paused in Invoice Chaser."}}]}</script></section>'
     + '<script>'
     + 'function gval(id){return document.getElementById(id).value.trim();}'
     + 'function genDay(day){'
@@ -746,7 +283,7 @@ export function invoiceTemplatePage() {
     + '<label>Client name<br><input id="t-client" type="text" placeholder="e.g. Priya Sharma" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Client address / contact<br><input id="t-clientaddr" type="text" placeholder="e.g. Client company, city · client@example.com" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Invoice number<br><input id="t-inv" type="text" placeholder="INV-1042" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
-    + '<label style="flex:1">Currency<br><select id="t-cur" style="width:100%;padding:10px;margin:6px 0 12px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select></label></span>'
+    + '<label style="flex:1">Currency<br><select id="t-cur" aria-label="Currency" style="width:100%;padding:10px;margin:6px 0 12px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select></label></span>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Issue date<br><input id="t-issue" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Due date<br><input id="t-due" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
     + '<table id="t-items" style="width:100%;border-collapse:collapse"><tr><th style="text-align:left">Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></table>'
@@ -756,17 +293,17 @@ export function invoiceTemplatePage() {
     + '<p><button class="btn" onclick="window.print()">Print / Save as PDF</button> <button class="btn" onclick="downloadInvoice()">Download as file</button></p>'
     + '</div></section>'
     + '<section><div class="card inv" id="t-preview" style="max-width:720px"></div>'
-    + '<p class="no-print" style="margin-top:16px">Invoice sent? If it goes unpaid, generate the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a> — or let <a href="/signup">Invoice Chaser send all three reminders automatically</a>.</p></section>'
+    + '<p class="no-print" style="margin-top:16px">Invoice sent? If it goes unpaid, generate the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a> — or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>.</p></section>'
     + '<section><h2>What a good invoice includes</h2><p>A good invoice has five things: your business name and contact, the client name and contact, an invoice number, issue and due dates, and itemised work with quantities and rates. Add your payment details and one clear instruction for how to pay: bank transfer, payment link, or both. The template above builds all of this in your browser; print it to PDF or download it as a file.</p><p>Two additions prevent most late payments. First, payment terms on the invoice itself: a due date and, if you charge them, a late-fee clause. Work out the fee with the <a href="/late-fee-calculator">free late fee calculator</a> and paste the clause into your terms. Second, a payment link: invoices with one link get paid faster than invoices that ask the client to work out how to pay. If the invoice still goes unpaid, generate the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a>.</p><h2>Frequently asked questions</h2><h3>Do I need to register a business to use this invoice?</h3><p>No. Freelancers and sole traders can invoice under their own name. Tax registration rules, such as GST or VAT, depend on where you are and how much you earn, so check your local rules.</p><h3>What payment terms should I put on my invoice?</h3><p>Net 14 or Net 30 are the most common. Shorter terms get you paid sooner. Whatever you choose, print the due date on the invoice, not just the term.</p><h3>Should I include a late fee clause?</h3><p>Yes, if you intend to charge one. A late fee can usually only be enforced if it was in your agreed terms before the work started. Add the clause now, not after the invoice is already late.</p><h3>Can I use this template for tax invoices?</h3><p>It covers the standard fields, but tax invoices have specific requirements that vary by country. Check what your tax authority requires before relying on it for a tax invoice.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to register a business to use this invoice?","acceptedAnswer":{"@type":"Answer","text":"No. Freelancers and sole traders can invoice under their own name. Tax registration rules, such as GST or VAT, depend on where you are and how much you earn, so check your local rules."}},{"@type":"Question","name":"What payment terms should I put on my invoice?","acceptedAnswer":{"@type":"Answer","text":"Net 14 or Net 30 are the most common. Shorter terms get you paid sooner. Whatever you choose, print the due date on the invoice, not just the term."}},{"@type":"Question","name":"Should I include a late fee clause?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you intend to charge one. A late fee can usually only be enforced if it was in your agreed terms before the work started. Add the clause now, not after the invoice is already late."}},{"@type":"Question","name":"Can I use this template for tax invoices?","acceptedAnswer":{"@type":"Answer","text":"It covers the standard fields, but tax invoices have specific requirements that vary by country. Check what your tax authority requires before relying on it for a tax invoice."}}]}</script></section>'
     + '<section><h2>Related free tools</h2><p>If the invoice goes unpaid, work out the charge with the <a href="/us-late-fee-calculator">US late fee calculator</a> (with state caps) or the <a href="/late-fee-calculator">late fee calculator</a>, then send the follow-up with the <a href="/reminder-email-generator">reminder email generator</a> or the ready-made <a href="/invoice-reminder-email-template">reminder email templates</a>. Planning the money? Try the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a>.</p></section>'
     + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Invoice Chaser Invoice Template","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://paychaserhq.com/invoice-template","description":"Free invoice template for freelancers: build an invoice with live preview, print to PDF or download.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>'
     + '<script>'
     + 'function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}'
     + 'function addRow(d,q,r){var tb=document.getElementById("t-items");var tr=document.createElement("tr");'
-    + 'tr.innerHTML="<td><input class=\\"it-desc\\" type=\\"text\\" placeholder=\\"Work done\\" value=\\""+(d||"")+"\\" style=\\"width:100%;padding:8px\\"></td>"'
-    + '+ "<td><input class=\\"it-qty\\" type=\\"number\\" value=\\""+(q||1)+"\\" min=\\"0\\" style=\\"width:64px;padding:8px\\"></td>"'
-    + '+ "<td><input class=\\"it-rate\\" type=\\"number\\" value=\\""+(r||0)+"\\" min=\\"0\\" style=\\"width:88px;padding:8px\\"></td>"'
-    + '+ "<td class=\\"it-amt\\" style=\\"padding:8px\\"></td><td><button onclick=\\"this.parentNode.parentNode.remove();recalc();\\">×</button></td>";'
+    + 'tr.innerHTML="<td><input aria-label=\\"Item description\\" class=\\"it-desc\\" type=\\"text\\" placeholder=\\"Work done\\" value=\\""+(d||"")+"\\" style=\\"width:100%;padding:8px\\"></td>"'
+    + '+ "<td><input aria-label=\\"Quantity\\" class=\\"it-qty\\" type=\\"number\\" value=\\""+(q||1)+"\\" min=\\"0\\" style=\\"width:64px;padding:8px\\"></td>"'
+    + '+ "<td><input aria-label=\\"Unit price\\" class=\\"it-rate\\" type=\\"number\\" value=\\""+(r||0)+"\\" min=\\"0\\" style=\\"width:88px;padding:8px\\"></td>"'
+    + '+ "<td class=\\"it-amt\\" style=\\"padding:8px\\"></td><td><button aria-label=\\"Remove item\\" onclick=\\"this.parentNode.parentNode.remove();recalc();\\">×</button></td>";'
     + 'tb.appendChild(tr);tr.querySelectorAll("input").forEach(function(el){el.addEventListener("input",recalc);});recalc();}'
     + 'function money(n){var c=document.getElementById("t-cur").value;return c+Number(n).toFixed(2);}'
     + 'function recalc(){var rows=document.querySelectorAll("#t-items tr");var sub=0,itemsHtml="";'
@@ -807,8 +344,8 @@ export function lateFeeCalculatorPage() {
   const body = '<section class="hero"><p class="eyebrow">Free tool</p><h1>Late fee calculator</h1>'
     + '<p style="font-size:19px">Work out what a late-paying client owes. Enter the invoice amount, due date and your late-fee terms — free, no sign-up, nothing leaves your browser.</p></section>'
     + '<section><div class="card" style="max-width:720px">'
-    + '<label>Invoice amount<br><span style="display:flex;gap:8px"><select id="l-cur" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
-    + '<input id="l-amt" type="number" min="0" placeholder="e.g. 2500" style="flex:1;padding:10px;margin:0"></span></label>'
+    + '<label>Invoice amount<br><span style="display:flex;gap:8px"><select id="l-cur" aria-label="Currency" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
+    + '<input id="l-amt" aria-label="Invoice amount" type="number" min="0" placeholder="e.g. 2500" style="flex:1;padding:10px;margin:0"></span></label>'
     + '<label style="display:block;margin-top:12px">Due date<br><input id="l-due" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Late fee (% per month)<br><input id="l-rate" type="number" value="1.5" min="0" step="0.1" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Flat late fee (optional)<br><input id="l-flat" type="number" value="0" min="0" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
@@ -819,7 +356,7 @@ export function lateFeeCalculatorPage() {
     + '<p><button class="btn" onclick="copyClause()">Copy clause</button> <span id="l-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This calculator does the arithmetic only — it is not legal or financial advice. A late fee can usually only be charged if it was in your agreed terms before the work started, and many places cap the rate, so check the limits where you and your client are.</p>'
     + '</div>'
-    + '<p style="margin-top:16px">Fee worked out? Send the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a>, or let <a href="/signup">Invoice Chaser chase it automatically at day 7, 14 and 30</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Charging a US client? Use the <a href="/us-late-fee-calculator">US late fee calculator with state caps and a built-in reminder email</a>.</p></section>'
+    + '<p style="margin-top:16px">Fee worked out? Send the follow-up with the <a href="/reminder-email-generator">free reminder email generator</a>, or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Charging a US client? Use the <a href="/us-late-fee-calculator">US late fee calculator with state caps and a built-in reminder email</a>.</p></section>'
     + '<section><h2>How a late fee is calculated</h2><p>Most freelance late fees have two parts: a monthly percentage on the unpaid balance and, sometimes, a flat fee for being late at all. This calculator charges the monthly rate pro-rated by day: a $2,000 invoice at 1.5% a month that is 45 days late accrues $45 in interest. The flat fee is added once, only if the invoice is past its grace period. Interest here is simple, never compounded: it is always charged on the original invoice amount, never on earlier fees.</p><p>The most common small-business term is 1.5% a month, about 18% a year, often with a flat $25 to $50 on top. Whatever you choose, it only works if it was in your agreed terms before the work started. A fee invented after the invoice is already late usually creates a dispute about the fee instead of payment of the invoice. Caps and statutory interest rules vary by country and, in the US, by state, so check the limits where you and your client are.</p><h2>Frequently asked questions</h2><h3>What is a standard late fee for a freelancer?</h3><p>1.5% per month is the most common term, often with a flat fee of $25 to $50 on top. Some contracts use 1% a month. Higher rates risk being unenforceable where caps apply.</p><h3>Can I charge a late fee if it was not in my terms?</h3><p>Usually not as a contract fee. If your terms said nothing about late fees, ask for payment first and add the term to your next invoice. Some places give statutory interest by law even without a term, so check the rules where you are.</p><h3>Does the late fee compound?</h3><p>In this calculator, no. Interest is simple and always calculated on the original invoice amount. If your contract says interest compounds, the real figure will be higher.</p><h3>What if the client pays part of the invoice?</h3><p>This calculator assumes the whole invoice is unpaid. For a partial payment, enter the remaining balance as the invoice amount to work out the fee on what is still owed.</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a standard late fee for a freelancer?","acceptedAnswer":{"@type":"Answer","text":"1.5% per month is the most common term, often with a flat fee of $25 to $50 on top. Some contracts use 1% a month. Higher rates risk being unenforceable where caps apply."}},{"@type":"Question","name":"Can I charge a late fee if it was not in my terms?","acceptedAnswer":{"@type":"Answer","text":"Usually not as a contract fee. If your terms said nothing about late fees, ask for payment first and add the term to your next invoice. Some places give statutory interest by law even without a term, so check the rules where you are."}},{"@type":"Question","name":"Does the late fee compound?","acceptedAnswer":{"@type":"Answer","text":"In this calculator, no. Interest is simple and always calculated on the original invoice amount. If your contract says interest compounds, the real figure will be higher."}},{"@type":"Question","name":"What if the client pays part of the invoice?","acceptedAnswer":{"@type":"Answer","text":"This calculator assumes the whole invoice is unpaid. For a partial payment, enter the remaining balance as the invoice amount to work out the fee on what is still owed."}}]}</script></section>'
     + '<script>'
     + 'function lnum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
@@ -1029,7 +566,7 @@ export function usLateFeeCalculatorPage() {
     + '<p><button class="btn" onclick="copyEmailUS()">Copy email</button> <span id="u-ecopied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This calculator does the arithmetic only — it is not legal or financial advice. A late fee can usually only be charged if it was in your agreed terms before the work started, and many states cap the rate, so check the table below for where you and your client are.</p>'
     + '</div>'
-    + '<p style="margin-top:16px">Want all three reminders sent automatically at day 7, 14 and 30, without copying anything? <a href="/signup">Start free with Invoice Chaser</a> — 3 active invoices free. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Prefer the plain calculator without state caps? Use the <a href="/late-fee-calculator">free late fee calculator</a>.</p></section>'
+    + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>. Prefer the plain calculator without state caps? Use the <a href="/late-fee-calculator">free late fee calculator</a>.</p></section>'
     + '<section><h2>How to use this calculator</h2><ol><li><strong>Enter the invoice amount and due date.</strong> Type in the unpaid invoice amount in USD and the date it was due.</li><li><strong>Set your late fee rate.</strong> 1.5% a month is the usual term — plus any flat fee and grace days from your payment terms.</li><li><strong>Pick your state to check the cap.</strong> Choose your state to see its maximum contract rate and statutory rate, and whether your rate is above the cap.</li><li><strong>Calculate, copy the clause and generate the email.</strong> Calculate the fee, copy the late-fee clause into your payment terms, and generate the reminder email to send to the client.</li></ol></section>'
     + '<section><h2>How a late fee is calculated</h2><p>Most US freelance late fees have two parts: a monthly percentage on the unpaid balance and, sometimes, a flat fee for being late at all. This calculator shows both common methods. Pro-rated daily divides the monthly rate by 30 and charges for each day late: a $2,400 invoice at 1.5% a month that is 40 days late accrues $48. Per month started charges a full month for any part of a month, so the same invoice costs $72 — that is the method BillGrid uses in its worked example. Interest here is simple, never compounded: it is always charged on the original invoice amount, never on earlier fees. The flat fee is added once, only if the invoice is past its grace period.</p><p>The most common small-business term is 1.5% a month, about 18% a year, often with a flat $25 to $50 on top. Whatever you choose, it only works if it was in your agreed terms before the work started. A fee invented after the invoice is already late usually creates a dispute about the fee instead of payment of the invoice. Caps and statutory interest rules vary by state — pick your state above to check yours.</p>'
     + '<h2>Late fee rules in the most-searched states</h2><p><strong>Florida:</strong> no cap on a flat late fee, and interest is capped at 18% a year (25% is the criminal threshold on loans over $500,000); a 5% delinquency charge is allowed on commercial installment contracts. <strong>Georgia:</strong> up to 1.5% a month (18% a year) on commercial-account balances 30+ days overdue. <strong>Indiana:</strong> no late-fee cap — the interest caps there cover consumer credit only, so a business invoice rate is governed by the contract. Every other state is in the table below, with its cap, statutory rate and what it means.</p>'
@@ -1051,7 +588,6 @@ export function usLateFeeCalculatorPage() {
     + 'var US_CAPS=' + JSON.stringify(US_STATE_CAPS) + ';'
     + 'function unum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
     + 'function umoney(n){return "$"+Number(n).toFixed(2);}'
-    + 'function uEvent(name){try{if(typeof gtag==="function"){gtag("event",name);}}catch(e){}}'
     + 'function uStateCap(){var code=document.getElementById("u-state").value;if(!code)return null;for(var i=0;i<US_CAPS.length;i++){if(US_CAPS[i].code===code)return US_CAPS[i];}return null;}'
     + 'function uShowCap(){var el=document.getElementById("u-capinfo");var s=uStateCap();var rate=unum("u-rate",1.5);if(!s){el.innerHTML="";return;}'
     + 'var html="<p style=\\"font-size:14px\\">";'
@@ -1080,8 +616,8 @@ export function usLateFeeCalculatorPage() {
     + 'res.innerHTML=html;'
     + 'var methodText=method==="monthly"?"per month started":"pro-rated daily";'
     + 'var clause="Payment due within 30 days of the invoice date. Invoices unpaid after the due date incur a late fee of "+rate+"% per month ("+methodText+")"+(flat>0?(" plus a flat fee of "+umoney(flat)):"")+" after a grace period of "+grace+" day(s).";'
-    + 'document.getElementById("u-clause").value=clause;document.getElementById("u-copied").textContent="";uEvent("calculate_late_fee_us");}'
-    + 'function copyClauseUS(){var el=document.getElementById("u-clause");el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("u-copied").textContent="Clause copied — paste it into your payment terms.";uEvent("copy_clause_us");}'
+    + 'document.getElementById("u-clause").value=clause;document.getElementById("u-copied").textContent="";}'
+    + 'function copyClauseUS(){var el=document.getElementById("u-clause");el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("u-copied").textContent="Clause copied — paste it into your payment terms.";}'
     + 'function genReminderUS(){'
     + 'var amt=unum("u-amt",0);var dueStr=document.getElementById("u-due").value;var inv=document.getElementById("u-inv").value||"[invoice number]";'
     + 'var stage=document.getElementById("u-stage").value;var res=document.getElementById("u-results").innerText||"";'
@@ -1091,8 +627,8 @@ export function usLateFeeCalculatorPage() {
     + 'if(stage==="friendly"){email="Subject: Reminder: invoice "+inv+" due "+(dueStr||"[due date]")+"\\n\\nHi,\\n\\nJust a quick reminder that invoice "+inv+" for "+umoney(amt)+" is due on "+(dueStr||"[due date]")+". I have attached a copy for your convenience.\\n\\nIf you have already sent payment, please ignore this note.\\n\\nThanks,";}'
     + 'else if(stage==="firm"){email="Subject: Second notice: invoice "+inv+" is overdue\\n\\nHi,\\n\\nI am following up on invoice "+inv+" for "+umoney(amt)+", which was due on "+(dueStr||"[due date]")+" and is now overdue. "+feeLine+totalLine+"\\n\\nPlease arrange payment by [date, 5 working days away]. If there is a problem with the invoice, please tell me today so we can fix it.\\n\\nThanks,";}'
     + 'else{email="Subject: Final notice: invoice "+inv+"\\n\\nHi,\\n\\nDespite my earlier reminders, invoice "+inv+" for "+umoney(amt)+" (due "+(dueStr||"[due date]")+") remains unpaid. "+feeLine+totalLine+"\\n\\nPlease arrange payment in full by [date, 7 days away]. If I do not receive payment by then, I will have to pause further work and consider next steps.\\n\\nThanks,";}'
-    + 'document.getElementById("u-email").value=email;document.getElementById("u-ecopied").textContent="";uEvent("generate_reminder_us");}'
-    + 'function copyEmailUS(){var el=document.getElementById("u-email");el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("u-ecopied").textContent="Email copied — paste it into your mail app.";uEvent("copy_reminder_us");}'
+    + 'document.getElementById("u-email").value=email;document.getElementById("u-ecopied").textContent="";}'
+    + 'function copyEmailUS(){var el=document.getElementById("u-email");el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("u-ecopied").textContent="Email copied — paste it into your mail app.";}'
     + 'document.getElementById("u-state").addEventListener("change",uShowCap);'
     + 'function uprefill(id,key){var v=new URLSearchParams(window.location.search).get(key);if(v){document.getElementById(id).value=v;}}uprefill("u-amt","amt");uprefill("u-due","due");uprefill("u-rate","rate");uprefill("u-flat","flat");uprefill("u-grace","grace");uprefill("u-state","state");uprefill("u-method","method");calcLateUS();'
     + '</script>';
@@ -1134,8 +670,8 @@ export function invoiceReminderEmailTemplatePage() {
     + '<label>Your business name<br><input id="t-biz" type="text" placeholder="e.g. Abhi Designs" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Client name<br><input id="t-client" type="text" placeholder="e.g. Priya Sharma" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label>Invoice number (optional)<br><input id="t-inv" type="text" placeholder="e.g. INV-1042" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
-    + '<label>Amount<br><span style="display:flex;gap:8px"><select id="t-cur" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
-    + '<input id="t-amt" type="text" placeholder="e.g. 250" style="flex:1;padding:10px;margin:0"></span></label>'
+    + '<label>Amount<br><span style="display:flex;gap:8px"><select id="t-cur" aria-label="Currency" style="padding:10px"><option value="$">$ USD</option><option value="£">£ GBP</option><option value="€">€ EUR</option><option value="₹">₹ INR</option></select>'
+    + '<input id="t-amt" aria-label="Invoice amount" type="text" placeholder="e.g. 250" style="flex:1;padding:10px;margin:0"></span></label>'
     + '<label style="display:block;margin-top:12px">Due date<br><input id="t-due" type="date" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<span style="display:flex;gap:8px"><label style="flex:1">Late fee (optional)<br><input id="t-fee" type="text" placeholder="e.g. $25" style="width:100%;padding:10px;margin:6px 0 12px"></label>'
     + '<label style="flex:1">Total now due (optional)<br><input id="t-total" type="text" placeholder="e.g. $275" style="width:100%;padding:10px;margin:6px 0 12px"></label></span>'
@@ -1150,7 +686,7 @@ export function invoiceReminderEmailTemplatePage() {
     + '<label>Your reminder letter — copy and send or print<br><textarea id="t-letter" rows="14" readonly style="width:100%;padding:10px;margin:6px 0 12px;background:#f4f6f8"></textarea></label>'
     + '<p><button class="btn" onclick="copyTplField(\'t-letter\',\'Letter copied — paste it into your document and print.\')">Copy letter</button></p>'
     + '</div>'
-    + '<p style="margin-top:16px">Want all three reminders sent automatically at day 7, 14 and 30, without copying anything? <a href="/signup">Start free with Invoice Chaser</a> — 3 active invoices free. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>.</p></section>'
+    + '<p style="margin-top:16px">Track up to three invoices with <a href="/how-it-works">Invoice Chaser</a>. Automatic email delivery is paused. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>. Need the invoice itself? Use the <a href="/invoice-template">free invoice template</a>.</p></section>'
     + '<section><h2>How to use these templates</h2><ol><li><strong>Fill in your invoice details.</strong> Enter your business name, the client name, invoice number, amount, due date and payment link.</li><li><strong>Pick the stage.</strong> Choose before the due date, day 7 polite, day 14 firmer, or day 30 final — or copy any of the 9 templates below.</li><li><strong>Copy the email and subject.</strong> Copy the generated email and subject line, check the amount and date, then paste them into your mail app.</li><li><strong>Send it and stop when paid.</strong> Send the reminder. When the client pays, mark the invoice paid so no further reminders go out.</li></ol></section>'
     + '<section><h2>The templates</h2><p>Placeholders: <code>{{client}}</code> is the client name, <code>{{invoice_number}}</code> is the invoice number, <code>{{amount}}</code> is the invoice amount, <code>{{due_date}}</code> is the original due date, <code>{{pay_link}}</code> is your payment link, <code>{{business_name}}</code> is your business name, <code>{{late_fee}}</code> is the late fee, <code>{{total_due}}</code> is the total now due. Replace every placeholder before sending — a reminder with the wrong amount destroys your credibility for the whole chase.</p><p id="t-tpl-copied" style="color:#0b6b5e"></p>'
     + tpl(1, 'Before the due date — friendly heads-up', 'Heads-up: invoice {{invoice_number}} for {{amount}} due {{due_date}}', 'Hi {{client}},<br><br>Just a quick heads-up that invoice {{invoice_number}} for {{amount}} is due on {{due_date}}.<br><br>You can pay here: {{pay_link}}<br><br>Thanks so much,<br>{{business_name}}')
@@ -1165,11 +701,10 @@ export function invoiceReminderEmailTemplatePage() {
     + '<h2>Late payment reminder letter sample</h2><p>Use a formal letter when email gets no reply, for larger amounts, or when you need a paper trail. Send it on your letterhead if you have one, keep a copy, and note the date you sent it.</p>'
     + '<div class="card" id="tpl-letter"><p>{{business_name}}<br>[Your address]<br>[City, State ZIP]<br>[Email] | [Phone]</p><p>[Date]</p><p>{{client}}<br>[Client address]</p><p><strong>Re: Overdue invoice {{invoice_number}} — {{amount}} due {{due_date}}</strong></p><p>Dear {{client}},</p><p>I am writing about invoice {{invoice_number}} for {{amount}}, which was due on {{due_date}} and remains unpaid. Under our payment terms a late fee of {{late_fee}} applies, bringing the total now due to {{total_due}}.</p><p>Please arrange payment in full within 14 days of this letter. If payment has already been sent, please disregard this letter and accept my thanks.</p><p>If there is a problem with the invoice, please contact me straight away so we can resolve it.</p><p>Yours sincerely,<br><br>[Your name]<br>{{business_name}} | [Phone] | [Email]</p><p><button class="btn ghost" onclick="copyTpl(\'tpl-letter\')">Copy letter sample</button></p></div>'
     + '<h2>What to do when a client ignores your reminder</h2><p>Three reminders with no reply usually means one of three things: the client never saw the invoice, they have a query, or they are stalling. First, re-send the invoice attached to the reminder and double-check the email address — a reminder about an invoice the client never saw reads as a mistake. Second, call: a phone call resolves what email cannot, and a promised payment date is worth more than a fourth email. Third, send the formal letter sample above — it creates a paper trail and is the right step for larger amounts. If that still gets nothing, say so in the final notice: no further work until the balance is paid.</p>'
-    + '<h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Before the due date is a heads-up that assumes nothing is wrong. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This page writes the email or letter; you copy it and send it. If you want all three sent automatically on schedule, Invoice Chaser does that from your dashboard.</p>'
+    + '<h2>How the reminder sequence works</h2><p>One reminder rarely gets an invoice paid; a sequence does. Before the due date is a heads-up that assumes nothing is wrong. Day 7 is a polite nudge that assumes the payment was forgotten. Day 14 is firmer: it states the invoice is overdue and asks for payment or a reply. Day 30 is a final notice that asks for payment now or a payment plan. Each step escalates only as far as needed, so you do not burn a client relationship on the first email or waste weeks being too polite on the last one.</p><p>Three rules make any reminder work. First, put the facts in one place: invoice number, amount, due date. Second, give one clear action: a single payment link, not three ways to pay. Third, check the amount and date before sending: a reminder with the wrong amount destroys your credibility for the whole chase. This page writes the email or letter; you copy it and send it. Automatic delivery is paused in Invoice Chaser.</p>'
     + '<h2>Frequently asked questions</h2><h3>What should an invoice reminder email say?</h3><p>Put the facts in one place — invoice number, amount and due date — and give one clear action, a single payment link. Match the tone to the stage: a polite nudge at day 7, firmer at day 14, final at day 30.</p><h3>How many reminder emails should I send?</h3><p>Three written reminders is the standard: day 7, day 14 and day 30. If the third gets no reply, call. A phone call resolves what email cannot.</p><h3>Should I mention a late fee in the reminder?</h3><p>Only if the late fee was in your agreed payment terms before the work started. Work out the fee with the <a href="/us-late-fee-calculator">US late fee calculator</a> and state the total now due.</p><h3>Is a letter better than an email for chasing an invoice?</h3><p>Email is faster and works for most reminders. A formal letter is right when email gets no reply, for larger amounts, or when you need a paper trail. The sample letter above covers that case.</p><h3>Do these templates work outside the US?</h3><p>Yes — replace the placeholders with your details. Late-fee rules differ by country and, in the US, by state, so check your local rules before adding a fee.</p><h3>When should I send the first reminder?</h3><p>Send a friendly heads-up before the due date, then a polite nudge at day 7 if it is still unpaid, a firmer follow-up at day 14 and a final notice at day 30. If the third gets no reply, call.</p><h3>What if the client says they never got the invoice?</h3><p>Re-send the invoice attached to the reminder, and double-check the email address you have for them. A reminder that references an invoice the client never saw reads as a mistake, not a chase.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Short on cash while you wait? Run the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a> to see when money runs short, or budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>.</p></section>'
     + '<script>'
     + 'function tval(id){return document.getElementById(id).value.trim();}'
-    + 'function tEvent(name){try{if(typeof gtag==="function"){gtag("event",name);}}catch(e){}}'
     + 'function genTpl(stage){'
     + 'var biz=tval("t-biz")||"Your Business";var client=tval("t-client")||"there";var inv=tval("t-inv");'
     + 'var amt=tval("t-amt")||"___";var cur=document.getElementById("t-cur").value;var due=tval("t-due")||"the due date";'
@@ -1184,15 +719,15 @@ export function invoiceReminderEmailTemplatePage() {
     + 'else{subject="Final notice: "+invRef+" for "+amtStr+" — action needed";'
     + 'text="Hi "+client+",\\n\\nThis is a final reminder about "+invRef+" for "+amtStr+", due on "+due+".\\n\\nPlease arrange payment within 7 days, or reply with a date you will pay by. If I do not hear from you, I will have to pause further work and consider next steps."+(link?("\\n\\nPayment link: "+link):"")+"\\n\\nRegards,\\n"+biz;}'
     + 'document.getElementById("t-subject").value=subject;document.getElementById("t-email").value=text;'
-    + 'document.getElementById("t-copied").textContent="";tEvent("generate_reminder_template");}'
+    + 'document.getElementById("t-copied").textContent="";}'
     + 'function genLetter(){'
     + 'var biz=tval("t-biz")||"Your Business";var client=tval("t-client")||"there";var inv=tval("t-inv")||"[invoice number]";'
     + 'var amt=tval("t-amt")||"___";var cur=document.getElementById("t-cur").value;var due=tval("t-due")||"[due date]";'
     + 'var fee=tval("t-fee")||"[late fee]";var total=tval("t-total")||"[total due]";'
     + 'var letter=biz+"\\n[Your address]\\n[City, State ZIP]\\n[Email] | [Phone]\\n\\n[Date]\\n\\n"+client+"\\n[Client address]\\n\\nRe: Overdue invoice "+inv+" — "+cur+amt+" due "+due+"\\n\\nDear "+client+",\\n\\nI am writing about invoice "+inv+" for "+cur+amt+", which was due on "+due+" and remains unpaid. Under our payment terms a late fee of "+fee+" applies, bringing the total now due to "+total+".\\n\\nPlease arrange payment in full within 14 days of this letter. If payment has already been sent, please disregard this letter and accept my thanks.\\n\\nIf there is a problem with the invoice, please contact me straight away so we can resolve it.\\n\\nYours sincerely,\\n\\n[Your name]\\n"+biz+" | [Phone] | [Email]";'
-    + 'document.getElementById("t-letter").value=letter;document.getElementById("t-copied").textContent="";tEvent("generate_reminder_letter");}'
-    + 'function copyTplField(id,msg){var el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("t-copied").textContent=msg;tEvent("copy_reminder_template");}'
-    + 'function copyTpl(id){var el=document.getElementById(id);var txt=el.innerText||el.textContent;try{navigator.clipboard.writeText(txt);}catch(e){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");s.removeAllRanges();}document.getElementById("t-tpl-copied").textContent="Template copied — replace the placeholders and send.";tEvent("copy_reminder_template");}'
+    + 'document.getElementById("t-letter").value=letter;document.getElementById("t-copied").textContent="";}'
+    + 'function copyTplField(id,msg){var el=document.getElementById(id);el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand("copy");}document.getElementById("t-copied").textContent=msg;}'
+    + 'function copyTpl(id){var el=document.getElementById(id);var txt=el.innerText||el.textContent;try{navigator.clipboard.writeText(txt);}catch(e){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");s.removeAllRanges();}document.getElementById("t-tpl-copied").textContent="Template copied — replace the placeholders and send.";}'
     + 'function tprefill(id,key){var v=new URLSearchParams(window.location.search).get(key);if(v){document.getElementById(id).value=v;}}tprefill("t-biz","biz");tprefill("t-client","client");tprefill("t-inv","inv");tprefill("t-amt","amt");tprefill("t-due","due");tprefill("t-fee","fee");tprefill("t-total","total");tprefill("t-link","link");tprefill("t-cur","cur");genTpl(7);'
     + '</script>';
   return layout('Payment reminder letter sample & 9 email templates — free', body, '/invoice-reminder-email-template', {
@@ -1223,11 +758,11 @@ export function cashFlowForecastPage() {
       { '@type': 'Question', name: 'Does this replace my accountant\'s forecast?', acceptedAnswer: { '@type': 'Answer', text: 'No. This is a quick check for freelancers and small businesses. For tax or loan decisions, use your books and your accountant.' } },
       { '@type': 'Question', name: 'Can I download the forecast?', acceptedAnswer: { '@type': 'Answer', text: 'Yes — the Download CSV button saves the 13-week table as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every week.' } },
       { '@type': 'Question', name: 'How often should I re-run the forecast?', acceptedAnswer: { '@type': 'Answer', text: 'Weekly. Invoices get paid, new bills appear and due dates move — re-run it every week with fresh numbers and it stays current.' } },
-      { '@type': 'Question', name: 'What if an invoice is paid late?', acceptedAnswer: { '@type': 'Answer', text: 'The forecast assumes every invoice is paid on its due date, so treat it as the best case. If a client pays late, the shortfall week arrives sooner — chase the invoice with the reminder email templates or let Invoice Chaser chase it automatically at day 7, 14 and 30.' } },
+      { '@type': 'Question', name: 'What if an invoice is paid late?', acceptedAnswer: { '@type': 'Answer', text: 'The forecast assumes every invoice is paid on its due date, so treat it as the best case. If a client pays late, the shortfall week arrives sooner — chase the invoice with the reminder email templates or track follow-ups in Invoice Chaser.' } },
     ],
   });
-  const invRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input type="text" placeholder="Invoice / client" style="flex:2;padding:10px;margin:0"><input type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input type="date" style="flex:1;padding:10px;margin:0"><button type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
-  const outRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input type="text" placeholder="Bill / what it is" style="flex:2;padding:10px;margin:0"><input type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input type="date" style="flex:1;padding:10px;margin:0"><button type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
+  const invRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Invoice or client" type="text" placeholder="Invoice / client" style="flex:2;padding:10px;margin:0"><input aria-label="Invoice amount in dollars" type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input aria-label="Invoice due date" type="date" style="flex:1;padding:10px;margin:0"><button aria-label="Remove invoice" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
+  const outRow = '<div class="c-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Bill description" type="text" placeholder="Bill / what it is" style="flex:2;padding:10px;margin:0"><input aria-label="Bill amount in dollars" type="number" min="0" placeholder="Amount $" style="flex:1;padding:10px;margin:0"><input aria-label="Bill due date" type="date" style="flex:1;padding:10px;margin:0"><button aria-label="Remove bill" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · 13-week planner</p><h1>Small business cash flow forecast template</h1>'
     + '<p style="font-size:19px">A 13-week cash flow forecast shows whether your business will run short of cash in the next quarter. Enter your starting cash, the invoices clients owe you and the bills you have to pay, and this free planner flags the week your balance goes negative. No sign-up, nothing leaves your browser.</p></section>'
     + '<section><div class="card" style="max-width:760px">'
@@ -1248,13 +783,12 @@ export function cashFlowForecastPage() {
     + '<p><button class="btn ghost" onclick="downloadFlowCSV()">Download CSV</button> <button class="btn ghost" onclick="copyFlowSummary()">Copy summary</button> <span id="c-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This is a planning estimate, not financial advice. It assumes every invoice is paid on its due date — in real life some are late, so treat the forecast as the best case and keep a buffer.</p>'
     + '</div>'
-    + '<p style="margin-top:16px">An invoice in the forecast is only money if the client pays it. Chase it with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or let <a href="/signup">Invoice Chaser chase it automatically at day 7, 14 and 30</a>. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>.</p></section>'
+    + '<p style="margin-top:16px">An invoice in the forecast is only money if the client pays it. Chase it with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Charging a late fee? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>.</p></section>'
     + '<section><h2>How to use this forecast</h2><ol><li><strong>Enter your starting cash.</strong> Type in the cash in the bank today, plus any other weekly income.</li><li><strong>Add the invoices clients owe you.</strong> Add each unpaid invoice with its amount and due date — the due date decides which week the money lands in.</li><li><strong>Add your weekly bills and one-off bills.</strong> Add rent, payroll and other weekly bills, plus one-off bills like tax bills or annual subscriptions with their dates.</li><li><strong>Forecast and find the shortfall week.</strong> Run the forecast, read the week your balance goes negative, and download the CSV to reuse next week.</li></ol></section>'
     + '<section><h2>How the 13-week forecast works</h2><p>Thirteen weeks is one quarter. You start with the cash in the bank today. Every invoice you add lands in the week its due date falls in; every weekly bill repeats for all 13 weeks; every one-off bill lands in the week its date falls in. The running balance is last week\'s balance plus this week\'s money in, minus this week\'s money out. A week that ends below zero is flagged — that is the week you run short, and the whole point of the forecast is to see it coming while you can still do something about it.</p><p><strong>Worked example.</strong> Starting cash $5,000. One invoice of $2,400 due in week 2, another of $1,800 due in week 5. Rent $400 a week and pay $900 a week, so $1,300 goes out every week. Week 1 ends at $3,700. Week 2 adds $2,400 and ends at $4,800. Week 5 adds $1,800 and ends at $2,700. By week 7 the balance is $100, and week 8 ends at −$1,200 — the shortfall week. Seeing that in week 1 gives you seven weeks to chase the week-2 invoice early, delay a one-off bill, or arrange a buffer.</p>'
-    + '<h2>Frequently asked questions</h2><h3>Why 13 weeks?</h3><p>Thirteen weeks is one quarter: short enough to forecast accurately, long enough to catch the next rent and payroll cycles and the invoices due after them. Re-run it weekly and it stays current.</p><h3>What counts as money in?</h3><p>Invoices due in that week, using the due date — not the invoice date — plus any other income. Overdue invoices land in week 1: that money should already be in your account, so chase it now.</p><h3>What if my balance goes negative?</h3><p>That is the point of the forecast: it flags the week before it happens. Chase the invoice due before that week, delay a one-off bill, or arrange a short-term buffer before the week arrives.</p><h3>Does this replace my accountant\'s forecast?</h3><p>No. This is a quick check for freelancers and small businesses. For tax or loan decisions, use your books and your accountant.</p><h3>Can I download the forecast?</h3><p>Yes — the Download CSV button saves the 13-week table as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every week.</p><h3>How often should I re-run the forecast?</h3><p>Weekly. Invoices get paid, new bills appear and due dates move — re-run it every week with fresh numbers and it stays current.</p><h3>What if an invoice is paid late?</h3><p>The forecast assumes every invoice is paid on its due date, so treat it as the best case. If a client pays late, the shortfall week arrives sooner — chase the invoice with the <a href="/invoice-reminder-email-template">reminder email templates</a> or let Invoice Chaser chase it automatically at day 7, 14 and 30.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
+    + '<h2>Frequently asked questions</h2><h3>Why 13 weeks?</h3><p>Thirteen weeks is one quarter: short enough to forecast accurately, long enough to catch the next rent and payroll cycles and the invoices due after them. Re-run it weekly and it stays current.</p><h3>What counts as money in?</h3><p>Invoices due in that week, using the due date — not the invoice date — plus any other income. Overdue invoices land in week 1: that money should already be in your account, so chase it now.</p><h3>What if my balance goes negative?</h3><p>That is the point of the forecast: it flags the week before it happens. Chase the invoice due before that week, delay a one-off bill, or arrange a short-term buffer before the week arrives.</p><h3>Does this replace my accountant\'s forecast?</h3><p>No. This is a quick check for freelancers and small businesses. For tax or loan decisions, use your books and your accountant.</p><h3>Can I download the forecast?</h3><p>Yes — the Download CSV button saves the 13-week table as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every week.</p><h3>How often should I re-run the forecast?</h3><p>Weekly. Invoices get paid, new bills appear and due dates move — re-run it every week with fresh numbers and it stays current.</p><h3>What if an invoice is paid late?</h3><p>The forecast assumes every invoice is paid on its due date, so treat it as the best case. If a client pays late, the shortfall week arrives sooner — chase the invoice with the <a href="/invoice-reminder-email-template">reminder email templates</a> or track follow-ups in Invoice Chaser.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Budget the uneven months with the <a href="/irregular-income-budget-template-excel">irregular income budget template</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
     + '<script>'
     + 'var cCSV="";var cSummary="";'
-    + 'function cEvent(name){try{if(typeof gtag==="function"){gtag("event",name);}}catch(e){}}'
     + 'function cmoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function cnum(el,def){var v=parseFloat(el.value);return isNaN(v)?def:v;}'
     + 'function cAddRow(id,kind){var d=document.createElement("div");d.innerHTML=(kind==="inv"?'
@@ -1290,9 +824,9 @@ export function cashFlowForecastPage() {
     + 'summary+="</p>";'
     + 'res.innerHTML=summary+html;cCSV=csv;'
     + 'cSummary="13-week cash flow forecast\\nStarting cash: "+cmoney(cash)+"\\nTotal in: "+cmoney(totIn)+"\\nTotal out: "+cmoney(totOut)+"\\nLowest balance: "+cmoney(lowest)+" (week "+lowestWeek+")\\n"+(firstShort>0?("Cash runs short in week "+firstShort+"."):("No shortfall in 13 weeks."));'
-    + 'document.getElementById("c-copied").textContent="";cEvent("calculate_cash_flow");}'
-    + 'function downloadFlowCSV(){if(!cCSV){document.getElementById("c-copied").textContent="Forecast first, then download.";return;}var blob=new Blob([cCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cash-flow-forecast-13-week.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("c-copied").textContent="CSV downloaded — open it in Excel or Google Sheets.";cEvent("download_cash_flow_csv");}'
-    + 'function copyFlowSummary(){if(!cSummary){document.getElementById("c-copied").textContent="Forecast first, then copy.";return;}try{navigator.clipboard.writeText(cSummary);}catch(e){var ta=document.createElement("textarea");ta.value=cSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("c-copied").textContent="Summary copied.";cEvent("copy_cash_flow_summary");}'
+    + 'document.getElementById("c-copied").textContent="";}'
+    + 'function downloadFlowCSV(){if(!cCSV){document.getElementById("c-copied").textContent="Forecast first, then download.";return;}var blob=new Blob([cCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cash-flow-forecast-13-week.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("c-copied").textContent="CSV downloaded — open it in Excel or Google Sheets.";}'
+    + 'function copyFlowSummary(){if(!cSummary){document.getElementById("c-copied").textContent="Forecast first, then copy.";return;}try{navigator.clipboard.writeText(cSummary);}catch(e){var ta=document.createElement("textarea");ta.value=cSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("c-copied").textContent="Summary copied.";}'
     + 'function cprefill(id,key){var v=new URLSearchParams(window.location.search).get(key);if(v){document.getElementById(id).value=v;}}cprefill("c-cash","cash");calcFlow();'
     + '</script>';
   return layout('Small business cash flow forecast — free 13-week planner', body, '/small-business-cash-flow-forecast-template', {
@@ -1326,7 +860,7 @@ export function irregularIncomeBudgetPage() {
       { '@type': 'Question', name: 'What if my income is seasonal?', acceptedAnswer: { '@type': 'Answer', text: 'Budgeting from the lowest month is made for seasonal income: the plan survives the quiet months, and in the busy months everything above the baseline goes into the buffer that carries you through.' } },
     ],
   });
-  const incRow = (m) => '<div class="b-row" style="display:flex;gap:8px;margin-bottom:8px"><input type="text" value="' + m + '" placeholder="Month" style="flex:1;padding:10px;margin:0"><input type="number" min="0" placeholder="Income $" style="flex:1;padding:10px;margin:0"><button type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
+  const incRow = (m) => '<div class="b-row" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Month" type="text" value="' + m + '" placeholder="Month" style="flex:1;padding:10px;margin:0"><input aria-label="Income in dollars" type="number" min="0" placeholder="Income $" style="flex:1;padding:10px;margin:0"><button aria-label="Remove month" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · For freelancers</p><h1>Irregular income budget template</h1>'
     + '<p style="font-size:19px">Freelancers should budget from their lowest month, not their average, because bills do not drop in a bad month. This free planner takes your last six months of income, sets the tax money aside first, and splits the rest 50/30/20 — then downloads as a spreadsheet. No sign-up, nothing leaves your browser.</p></section>'
     + '<section><div class="card" style="max-width:760px">'
@@ -1346,13 +880,12 @@ export function irregularIncomeBudgetPage() {
     + '<p><button class="btn ghost" onclick="downloadBudgetCSV()">Download spreadsheet (CSV)</button> <button class="btn ghost" onclick="copyBudgetSummary()">Copy summary</button> <span id="b-copied" style="color:#0b6b5e"></span></p>'
     + '<p style="font-size:14px;color:#555">This is a planning estimate, not tax or financial advice. The tax rate is a rule of thumb — check your real rate against your tax bill or your accountant.</p>'
     + '</div>'
-    + '<p style="margin-top:16px">A budget only works if the money arrives. Chase late invoices with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or let <a href="/signup">Invoice Chaser chase them automatically at day 7, 14 and 30</a>. Planning the next quarter? Use the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a>.</p></section>'
+    + '<p style="margin-top:16px">A budget only works if the money arrives. Chase late invoices with the <a href="/invoice-reminder-email-template">invoice reminder email templates</a> or track your follow-ups with <a href="/how-it-works">Invoice Chaser</a>. Planning the next quarter? Use the <a href="/small-business-cash-flow-forecast-template">13-week cash flow forecast</a>.</p></section>'
     + '<section><h2>How to use this planner</h2><ol><li><strong>Enter your income for the last 6 months.</strong> Type in what you actually earned each month, before tax. The planner budgets from your lowest month, not your average.</li><li><strong>Set your tax set-aside.</strong> 25% is the usual US freelancer rule of thumb. The tax pot comes off first and is never spent.</li><li><strong>Enter your monthly essentials.</strong> Add rent, food, bills, transport and other essentials per month.</li><li><strong>Build your budget and download it.</strong> Build the budget, check your essentials fit inside the needs bucket, and download the spreadsheet to reuse every month.</li></ol></section>'
     + '<section><h2>How the tax-first budget works</h2><p><strong>Step 1 — baseline from your lowest month.</strong> Take the last six months of income and find the lowest. That is the month your budget must survive, so that is the number you plan from. Your average is only used for one thing: working out the buffer.</p><p><strong>Step 2 — tax first.</strong> Take the tax set-aside off the baseline before anything else. At 25%, a $1,800 baseline leaves $1,350 to live on — and the $450 tax pot is never spent on anything else.</p><p><strong>Step 3 — split the rest 50/30/20.</strong> Half for needs (rent, food, bills), 30% for wants, 20% for savings. In a good month, everything above the baseline goes into a buffer that covers the bad months.</p><p><strong>Worked example.</strong> Six months of income: $2,000, $3,500, $1,800, $4,200, $2,600, $3,000. Lowest month $1,800, average $2,850. Tax at 25% is $450, leaving $1,350: needs $675, wants $405, savings $270. In an average month you put the $1,050 above the baseline into the buffer — that is what carries you through the $1,800 months.</p>'
     + '<h2>Frequently asked questions</h2><h3>Why budget from my lowest month instead of my average?</h3><p>Because your bills do not drop in a bad month. Budgeting from the lowest month means the plan works even when income dips; in good months the extra goes into a buffer instead of getting spent.</p><h3>How much should I set aside for tax as a freelancer?</h3><p>25% to 30% of each payment is the usual US rule of thumb: 15.3% self-employment tax plus income tax. Your actual rate depends on your income and state — use 25% as a planning figure and check it against your real tax bill.</p><h3>What is the 50/30/20 rule?</h3><p>After tax, split what is left into 50% needs (rent, food, bills), 30% wants (everything optional) and 20% savings. It is a starting point, not a law — adjust the split to fit your life, but keep the tax pot untouched.</p><h3>What if my essentials cost more than 50% of my income?</h3><p>Then the 50% bucket cannot cover them, and the planner will show the gap in red. Either cut a fixed cost, raise your baseline income, or run a leaner split (for example 60/20/20) until the essentials fit — do not cover the gap from the tax pot.</p><h3>Can I download this as an Excel spreadsheet?</h3><p>Yes — the Download CSV button saves your income history and your budget plan as a spreadsheet you can open in Excel or Google Sheets, edit and reuse every month.</p><h3>What if I have less than 6 months of income history?</h3><p>Enter the months you have. The planner budgets from the lowest month you entered — with one month, the lowest and the average are the same, so add more months as they pass and the buffer figure gets more useful.</p><h3>What if my income is seasonal?</h3><p>Budgeting from the lowest month is made for seasonal income: the plan survives the quiet months, and in the busy months everything above the baseline goes into the buffer that carries you through.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">See the next 13 weeks with the <a href="/small-business-cash-flow-forecast-template">cash flow forecast</a>, or track what you spend with the <a href="/business-expense-tracker-excel">business expense tracker</a>.</p></section>'
     + '<script>'
     + 'var bCSV="";var bSummary="";'
-    + 'function bEvent(name){try{if(typeof gtag==="function"){gtag("event",name);}}catch(e){}}'
     + 'function bmoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function bnum(id,def){var v=parseFloat(document.getElementById(id).value);return isNaN(v)?def:v;}'
     + 'function bAddRow(){var rows=document.getElementById("b-income").querySelectorAll(".b-row");if(rows.length>=12){document.getElementById("b-copied").textContent="12 months is enough — use your most recent year.";return;}var d=document.createElement("div");d.innerHTML='
@@ -1388,9 +921,9 @@ export function irregularIncomeBudgetPage() {
     + 'csv+="Buffer (average minus lowest),"+buffer.toFixed(2)+"\\n";'
     + 'bCSV=csv;'
     + 'bSummary="Irregular income budget\\nLowest month: "+bmoney(lowest)+"\\nAverage month: "+bmoney(avg)+"\\nTax set-aside ("+rate+"%): "+bmoney(tax)+"\\nNeeds: "+bmoney(needs)+"\\nWants: "+bmoney(wants)+"\\nSavings: "+bmoney(savings)+"\\nEssentials: "+bmoney(ess)+(gap>0?(" — "+bmoney(gap)+" OVER the needs bucket"):(" — fits the needs bucket"))+"\\nBuffer in a good month: "+bmoney(buffer);'
-    + 'document.getElementById("b-copied").textContent="";bEvent("calculate_budget");}'
-    + 'function downloadBudgetCSV(){if(!bCSV){document.getElementById("b-copied").textContent="Build your budget first, then download.";return;}var blob=new Blob([bCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="irregular-income-budget.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("b-copied").textContent="Spreadsheet downloaded — open it in Excel or Google Sheets.";bEvent("download_budget_csv");}'
-    + 'function copyBudgetSummary(){if(!bSummary){document.getElementById("b-copied").textContent="Build your budget first, then copy.";return;}try{navigator.clipboard.writeText(bSummary);}catch(e){var ta=document.createElement("textarea");ta.value=bSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("b-copied").textContent="Summary copied.";bEvent("copy_budget_summary");}'
+    + 'document.getElementById("b-copied").textContent="";}'
+    + 'function downloadBudgetCSV(){if(!bCSV){document.getElementById("b-copied").textContent="Build your budget first, then download.";return;}var blob=new Blob([bCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="irregular-income-budget.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("b-copied").textContent="Spreadsheet downloaded — open it in Excel or Google Sheets.";}'
+    + 'function copyBudgetSummary(){if(!bSummary){document.getElementById("b-copied").textContent="Build your budget first, then copy.";return;}try{navigator.clipboard.writeText(bSummary);}catch(e){var ta=document.createElement("textarea");ta.value=bSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("b-copied").textContent="Summary copied.";}'
     + 'calcBudget();'
     + '</script>';
   return layout('Irregular income budget template — free Excel planner', body, '/irregular-income-budget-template-excel', {
@@ -1447,7 +980,7 @@ export function expenseTrackerPage() {
     ],
   });
   const catOptions = EXPENSE_CATS.map((c) => '<option value="' + c.name + '">' + c.name + ' (' + c.line + ')</option>').join('');
-  const expRow = '<div class="e-row" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input type="date" style="padding:10px;margin:0;flex:1;min-width:140px"><input type="text" placeholder="What was it?" style="padding:10px;margin:0;flex:2;min-width:140px"><select style="padding:10px;margin:0;flex:1;min-width:150px">' + catOptions + '</select><input type="number" min="0" placeholder="Amount $" style="padding:10px;margin:0;flex:1;min-width:110px"><button type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
+  const expRow = '<div class="e-row" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input aria-label="Expense date" type="date" style="padding:10px;margin:0;flex:1;min-width:140px"><input aria-label="Expense description" type="text" placeholder="What was it?" style="padding:10px;margin:0;flex:2;min-width:140px"><select aria-label="Expense category" style="padding:10px;margin:0;flex:1;min-width:150px">' + catOptions + '</select><input aria-label="Expense amount in dollars" type="number" min="0" placeholder="Amount $" style="padding:10px;margin:0;flex:1;min-width:110px"><button aria-label="Remove expense" type="button" class="btn ghost" style="padding:10px 14px" onclick="this.parentNode.remove()">×</button></div>';
   const body = '<section class="hero"><p class="eyebrow">Free tool · With Schedule C mapping</p><h1>Business expense tracker</h1>'
     + '<p style="font-size:19px">A business expense tracker records what you spent, maps each expense to its IRS Schedule C line, and totals what is deductible. This free tracker counts business meals at 50% automatically and downloads as a spreadsheet. No sign-up, nothing leaves your browser.</p></section>'
     + '<section><div class="card" style="max-width:760px">'
@@ -1465,7 +998,6 @@ export function expenseTrackerPage() {
     + '<h2>Frequently asked questions</h2><h3>What counts as a business expense?</h3><p>An expense that is ordinary and necessary for your business: software, office supplies, advertising, travel, rent, insurance, professional fees. Personal expenses do not count, and mixed-use items count only for the business share.</p><h3>Are business meals really only 50% deductible?</h3><p>Yes. Under IRS rules only 50% of business meals are deductible, and the meal must have a business purpose with a record of who was there. This tracker applies the 50% automatically when you pick Meals.</p><h3>What is Schedule C?</h3><p>Schedule C is the IRS form sole proprietors and single-member LLCs use to report business income and expenses. Each expense category on it has a line number — this tracker shows you which line each of your expenses belongs on.</p><h3>Do I need to keep receipts?</h3><p>Yes. Keep the receipt or invoice for every expense, plus a note of what it was for. This tracker is a record of the amounts and categories, not a replacement for the receipts themselves.</p><h3>Can I download this as an Excel spreadsheet?</h3><p>Yes — the Download CSV button saves every expense with its category and Schedule C line as a spreadsheet you can open in Excel or Google Sheets.</p><h3>What if an expense is partly personal?</h3><p>Only the business share counts. Enter the business share as the amount — for example, if a $100 phone bill is 60% business, enter $60. Personal expenses do not count at all.</p><h3>Which expense categories does the tracker use?</h3><p>Sixteen Schedule C categories, from office expense (Line 18) and supplies (Line 22) to advertising (Line 8), travel (Line 24a), meals (Line 24b, 50%) and rent (Line 20b). Each expense shows its line when you total them.</p><script type="application/ld+json">' + faqJsonld + '</script><p style="margin-top:16px">Charging a late fee on an unpaid invoice? Work it out with the <a href="/us-late-fee-calculator">US late fee calculator with state caps</a>.</p></section>'
     + '<script>'
     + 'var E_CATS=' + JSON.stringify(EXPENSE_CATS) + ';var eCSV="";var eSummary="";'
-    + 'function eEvent(name){try{if(typeof gtag==="function"){gtag("event",name);}}catch(e){}}'
     + 'function emoney(n){return "$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}'
     + 'function eCat(name){for(var i=0;i<E_CATS.length;i++){if(E_CATS[i].name===name)return E_CATS[i];}return E_CATS[E_CATS.length-1];}'
     + 'function eAddRow(){var d=document.createElement("div");d.innerHTML='
@@ -1495,9 +1027,9 @@ export function expenseTrackerPage() {
     + 'csv+="\\nTotal spent,"+totSpent.toFixed(2)+"\\nTotal deductible,"+totDed.toFixed(2)+"\\n";'
     + 'eCSV=csv;'
     + 'eSummary="Business expenses\\nTotal spent: "+emoney(totSpent)+"\\nTotal deductible: "+emoney(totDed);'
-    + 'document.getElementById("e-copied").textContent="";eEvent("calculate_expenses");}'
-    + 'function downloadExpensesCSV(){if(!eCSV){document.getElementById("e-copied").textContent="Total your expenses first, then download.";return;}var blob=new Blob([eCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="business-expenses.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("e-copied").textContent="Spreadsheet downloaded — open it in Excel or Google Sheets.";eEvent("download_expenses_csv");}'
-    + 'function copyExpensesSummary(){if(!eSummary){document.getElementById("e-copied").textContent="Total your expenses first, then copy.";return;}try{navigator.clipboard.writeText(eSummary);}catch(e){var ta=document.createElement("textarea");ta.value=eSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("e-copied").textContent="Summary copied.";eEvent("copy_expenses_summary");}'
+    + 'document.getElementById("e-copied").textContent="";}'
+    + 'function downloadExpensesCSV(){if(!eCSV){document.getElementById("e-copied").textContent="Total your expenses first, then download.";return;}var blob=new Blob([eCSV],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="business-expenses.csv";document.body.appendChild(a);a.click();a.remove();document.getElementById("e-copied").textContent="Spreadsheet downloaded — open it in Excel or Google Sheets.";}'
+    + 'function copyExpensesSummary(){if(!eSummary){document.getElementById("e-copied").textContent="Total your expenses first, then copy.";return;}try{navigator.clipboard.writeText(eSummary);}catch(e){var ta=document.createElement("textarea");ta.value=eSummary;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}document.getElementById("e-copied").textContent="Summary copied.";}'
     + 'calcExpenses();'
     + '</script>';
   return layout('Business expense tracker (Excel) — free Schedule C', body, '/business-expense-tracker-excel', {

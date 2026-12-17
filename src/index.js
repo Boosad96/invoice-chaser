@@ -2,8 +2,7 @@
 // Serves public pages, the private dashboard app, a JSON API, and a daily
 // cron job that sends due reminders via Resend. The app never touches a
 // customer's clients' money: reminders only carry a pay link the user pasted.
-// The one payment the app itself takes is its own plan subscription, paid in
-// USDT on BNB Smart Chain and verified on-chain before any upgrade.
+// New payments and automatic activation are suspended pending Phase C.
 
 import {
   newId, hashPassword, verifyPassword, createSession, getSessionUser,
@@ -14,10 +13,12 @@ import {
 } from './email.js';
 import {
   layout, homePage, howItWorksPage, pricingPage, templatesPage, faqPage,
-  aboutPage, contactPage, privacyPage, loginPage, signupPage, payPage,
+  aboutPage, contactPage, privacyPage, termsPage, loginPage, signupPage, payPage,
   blogIndexPage, articlePaymentReminderEmail, articleClientNotPaying, articleReminderTemplates, articleLateFee,
   reminderEmailGeneratorPage, invoiceTemplatePage, lateFeeCalculatorPage, usLateFeeCalculatorPage, invoiceReminderEmailTemplatePage, cashFlowForecastPage, irregularIncomeBudgetPage, expenseTrackerPage,
 } from './pages.js';
+import { categories } from './catalogue.js';
+import { categoryPage } from './directory.js';
 import { appPage } from './app.js';
 import { diyIndexPage, DIY_ROUTES, DIY_PATHS } from './diy.js';
 import { OG_IMAGE_B64 } from './og-image.js';
@@ -56,7 +57,7 @@ const REDIRECTS = {
   '/team': '/about',
   '/help': '/faq',
   '/legal': '/privacy',
-  '/terms': '/privacy',
+  '/diy/us-late-fee-calculator': '/us-late-fee-calculator',
   '/impressum': '/about',
   '/imprint': '/about',
 };
@@ -274,12 +275,18 @@ export default {
     const db = env.DB;
 
     // Public pages
+    if (method === 'GET') {
+      const category = categories.find(c => c.path === path);
+      if (category) return html(categoryPage(category));
+      if (path === '/terms') return html(termsPage());
+      if (path === '/favicon.png') return new Response(null, {status:301, headers:{Location:'/favicon.ico'}});
+    }
     if (method === 'GET' && path === '/') return html(homePage());
     if (method === 'GET' && path === '/how-it-works') return html(howItWorksPage());
     if (method === 'GET' && path === '/pricing') return html(pricingPage());
     if (method === 'GET' && path === '/pay') {
       const plan = url.searchParams.get('plan');
-      return html(payPage(plan === 'pro' ? 'pro' : 'starter'));
+      return html(payPage(plan === 'pro' ? 'pro' : 'starter'), 200, { 'Cache-Control': 'no-store' });
     }
     if (method === 'GET' && path === '/templates') return html(templatesPage());
     if (method === 'GET' && path === '/reminder-email-generator') return html(reminderEmailGeneratorPage());
@@ -316,9 +323,9 @@ export default {
     if (method === 'GET' && path === '/' + INDEXNOW_KEY + '.txt') {
       return new Response(INDEXNOW_KEY + '\n', { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
     }
-    // Q8: ads.txt — the AdSense publisher id, so the ad inventory verifies.
+    // Preserve the endpoint with an explicit no-authorized-sellers declaration.
     if (method === 'GET' && path === '/ads.txt') {
-      return new Response('google.com, pub-7184553836000476, DIRECT, f08c47fec0942fa0\n', { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
+      return new Response('placeholder.example.com, placeholder, DIRECT, placeholder\n', { headers: { 'Content-Type': 'text/plain', ...SEC_HEADERS } });
     }
     // Q10: favicon (generated, on-brand teal + white check).
     if (method === 'GET' && path === '/favicon.ico') {
@@ -330,7 +337,7 @@ export default {
       return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/sitemap.xml') {
-      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', ...DIY_PATHS];
+      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms', ...categories.map(c => c.path), ...DIY_PATHS];
       const urls = pages.map((p) => '  <url><loc>https://paychaserhq.com' + p + '</loc></url>').join('\n');
       return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>', { headers: { 'Content-Type': 'application/xml', ...SEC_HEADERS } });
     }
@@ -340,7 +347,13 @@ export default {
     // Placed before the /api/ block below, which requires a session.
     if (path === '/mcp') return handleMcpRequest(request, method);
     // Plugin Directory domain verification (token empty until submission).
-    if (method === 'GET' && path === '/.well-known/openai-apps-challenge') return openaiAppsChallengeResponse();
+    if (method === 'GET' && path === '/.well-known/openai-apps-challenge') return openaiAppsChallengeResponse(env.OPENAI_APPS_CHALLENGE || env.OPENAI_APPS_CHALLENGE_TOKEN);
+
+    if (method === 'GET' && path === '/.well-known/google-connected-apps') {
+      const token = env.GOOGLE_CONNECTED_APPS || env.GOOGLE_CONNECTED_APPS_TOKEN;
+      return new Response(token || 'Not found', { status: token ? 200 : 404,
+        headers: { 'Content-Type':'text/plain', 'Cache-Control':'no-store' } });
+    }
 
     // Contact form (public, stores the message for the site owner)
     if (method === 'POST' && path === '/api/contact') {
@@ -381,74 +394,10 @@ export default {
       return json({ ok: true }, 200, { 'Set-Cookie': clearSessionCookie() });
     }
 
-    // USDT plan payments: the customer pays first, then submits the BSC
-    // transaction hash. The plan upgrades ONLY after the payment is verified
-    // on-chain (exact USDT amount to the site wallet). Every confirmed or
-    // flagged payment is emailed to the site owner as the payment report.
+    // Phase B is preview-only. Never read a submission, query RPC, or grant a plan.
+    // The archived verifier assumes six decimals. Owner verified 18 on BSC.
     if (method === 'POST' && path === '/api/payments/submit') {
-      if (!requireSameOrigin(request)) return html(payPage('starter', { type: 'error', text: 'Cross-origin request refused.' }), 403);
-      const user = await getSessionUser(db, request);
-      if (!user) return html(payPage('starter', { type: 'error', text: 'Sign in first, then submit your payment.' }), 401);
-      const body = await readBody(request);
-      const plan = body.plan === 'pro' ? 'pro' : (body.plan === 'starter' ? 'starter' : null);
-      const txHash = String(body.tx_hash || '').trim();
-      if (!plan) return html(payPage('starter', { type: 'error', text: 'Choose a plan: Starter or Pro.' }), 400);
-      if (!validTxHash(txHash)) return html(payPage(plan, { type: 'error', text: 'That does not look like a BSC transaction hash. It should start with 0x and be 66 characters long.' }), 400);
-      try {
-        const existing = await db.prepare('SELECT status FROM payments WHERE tx_hash = ?').bind(txHash.toLowerCase()).first();
-        if (existing) {
-          return html(payPage(plan, { type: 'error', text: existing.status === 'confirmed'
-            ? 'This transaction was already claimed and the plan was upgraded.'
-            : 'This transaction was already submitted and is under review by the site owner.' }), 400);
-        }
-        const result = await verifyUsdtPayment(txHash, planUnits(plan));
-        if (result.state === 'confirmed') {
-          const now = new Date();
-          let base = now;
-          if (user.plan === plan && user.plan_until && new Date(user.plan_until).getTime() > now.getTime()) {
-            base = new Date(user.plan_until); // renewing early: extend from the current expiry
-          }
-          const until = new Date(base.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-          await db.batch([
-            db.prepare('INSERT INTO payments (id, user_id, plan, amount_usdt, tx_hash, from_address, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-              .bind(newId(), user.id, plan, String(PLAN_PRICES[plan]), txHash.toLowerCase(), result.from || '', 'confirmed', now.toISOString()),
-            db.prepare('UPDATE users SET plan = ?, plan_until = ? WHERE id = ?').bind(plan, until, user.id),
-          ]);
-          if (env.OWNER_EMAIL) {
-            try {
-              await sendEmail(env, { to: env.OWNER_EMAIL,
-                subject: 'Invoice Chaser: ' + plan + ' payment confirmed — $' + PLAN_PRICES[plan] + ' USDT',
-                text: 'A customer just paid for the ' + plan + ' plan.\n\nAmount: $' + PLAN_PRICES[plan] + ' USDT\nTransaction: ' + txHash + '\nFrom: ' + (result.from || 'unknown') + '\nCustomer: ' + user.email + ' (' + user.business_name + ')\nPlan valid until: ' + until + '\n\nThe plan has been upgraded automatically. No action needed.' });
-            } catch { /* owner email must never block the upgrade */ }
-          }
-          return html(payPage(plan, { type: 'success', text: 'Payment confirmed on-chain. Your ' + plan + ' plan is active until ' + until.slice(0, 10) + '. <a href="/app">Go to your dashboard</a>.' }));
-        }
-        if (result.state === 'wrong_amount') {
-          await db.prepare('INSERT INTO payments (id, user_id, plan, amount_usdt, tx_hash, from_address, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-            .bind(newId(), user.id, plan, formatUsdt(result.amountUnits), txHash.toLowerCase(), result.from || '', 'flagged', new Date().toISOString()).run();
-          if (env.OWNER_EMAIL) {
-            try {
-              await sendEmail(env, { to: env.OWNER_EMAIL,
-                subject: 'Invoice Chaser: payment flagged — wrong amount for ' + plan,
-                text: 'A customer sent USDT but not the exact plan amount.\n\nExpected: $' + PLAN_PRICES[plan] + ' USDT\nReceived: ' + formatUsdt(result.amountUnits) + ' USDT\nTransaction: ' + txHash + '\nFrom: ' + (result.from || 'unknown') + '\nCustomer: ' + user.email + ' (' + user.business_name + ')\n\nThe plan was NOT upgraded. Decide manually: refund, or upgrade by hand.' });
-            } catch { /* never block the response */ }
-          }
-          return html(payPage(plan, { type: 'error', text: 'We found your payment, but it was ' + formatUsdt(result.amountUnits) + ' USDT instead of exactly $' + PLAN_PRICES[plan] + '. The plan was not upgraded. The site owner has been notified and will handle it — if you sent the wrong amount by mistake, contact us from the contact page with this transaction hash.' }), 400);
-        }
-        const reasons = {
-          not_found: 'We could not find that transaction on BNB Smart Chain yet. Wait for it to confirm (usually under a minute) and submit again.',
-          failed: 'That transaction failed on-chain, so no payment arrived. Check it on BscScan and try a new payment.',
-          wrong_recipient: 'That transaction is real, but its USDT did not go to the Invoice Chaser wallet. Check the wallet address on the payment page and send again.',
-          not_usdt: 'That transaction does not contain a USDT transfer. Only USDT on BNB Smart Chain (BEP-20) is accepted.',
-          rpc_unavailable: 'BNB Smart Chain could not be reached right now. Nothing was charged or changed — try submitting again in a few minutes.',
-        };
-        return html(payPage(plan, { type: 'error', text: reasons[result.state] || 'Payment could not be verified. Nothing was changed — try again.' }), 400);
-      } catch (e) {
-        if (/no such table|no such column/i.test(String(e && e.message))) {
-          return html(payPage(plan, { type: 'error', text: 'Payments are not set up yet — the database update has not been applied. Please try again later.' }), 503);
-        }
-        return html(payPage(plan, { type: 'error', text: 'Something went wrong while verifying the payment. Nothing was changed — please try again.' }), 500);
-      }
+      return html(payPage('starter'), 503, { 'Cache-Control': 'no-store' });
     }
 
     // Everything below needs a session.
@@ -604,3 +553,71 @@ export default {
     await runDailyJob(env);
   },
 };
+
+// Historical reference for Phase C only. Unexported and unreachable from the Worker.
+// Unsafe for activation even with corrected decimals because the hash does not establish payer identity.
+async function legacyPaymentSubmission(request, env, db) {
+  if (!requireSameOrigin(request)) return html(payPage('starter', { type: 'error', text: 'Cross-origin request refused.' }), 403);
+  const user = await getSessionUser(db, request);
+  if (!user) return html(payPage('starter', { type: 'error', text: 'Sign in first, then submit your payment.' }), 401);
+  const body = await readBody(request);
+  const plan = body.plan === 'pro' ? 'pro' : (body.plan === 'starter' ? 'starter' : null);
+  const txHash = String(body.tx_hash || '').trim();
+  if (!plan) return html(payPage('starter', { type: 'error', text: 'Choose a plan: Starter or Pro.' }), 400);
+  if (!validTxHash(txHash)) return html(payPage(plan, { type: 'error', text: 'That does not look like a BSC transaction hash. It should start with 0x and be 66 characters long.' }), 400);
+  try {
+    const existing = await db.prepare('SELECT status FROM payments WHERE tx_hash = ?').bind(txHash.toLowerCase()).first();
+    if (existing) {
+      return html(payPage(plan, { type: 'error', text: existing.status === 'confirmed'
+        ? 'This transaction was already claimed and the plan was upgraded.'
+        : 'This transaction was already submitted and is under review by the site owner.' }), 400);
+    }
+    const result = await verifyUsdtPayment(txHash, planUnits(plan));
+    if (result.state === 'confirmed') {
+      const now = new Date();
+      let base = now;
+      if (user.plan === plan && user.plan_until && new Date(user.plan_until).getTime() > now.getTime()) {
+        base = new Date(user.plan_until); // renewing early: extend from the current expiry
+      }
+      const until = new Date(base.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      await db.batch([
+        db.prepare('INSERT INTO payments (id, user_id, plan, amount_usdt, tx_hash, from_address, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(newId(), user.id, plan, String(PLAN_PRICES[plan]), txHash.toLowerCase(), result.from || '', 'confirmed', now.toISOString()),
+        db.prepare('UPDATE users SET plan = ?, plan_until = ? WHERE id = ?').bind(plan, until, user.id),
+      ]);
+      if (env.OWNER_EMAIL) {
+        try {
+          await sendEmail(env, { to: env.OWNER_EMAIL,
+            subject: 'Invoice Chaser: ' + plan + ' payment confirmed — $' + PLAN_PRICES[plan] + ' USDT',
+            text: 'A customer just paid for the ' + plan + ' plan.\n\nAmount: $' + PLAN_PRICES[plan] + ' USDT\nTransaction: ' + txHash + '\nFrom: ' + (result.from || 'unknown') + '\nCustomer: ' + user.email + ' (' + user.business_name + ')\nPlan valid until: ' + until + '\n\nThe plan has been upgraded automatically. No action needed.' });
+        } catch { /* owner email must never block the upgrade */ }
+      }
+      return html(payPage(plan, { type: 'success', text: 'Payment confirmed on-chain. Your ' + plan + ' plan is active until ' + until.slice(0, 10) + '. <a href="/app">Go to your dashboard</a>.' }));
+    }
+    if (result.state === 'wrong_amount') {
+      await db.prepare('INSERT INTO payments (id, user_id, plan, amount_usdt, tx_hash, from_address, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(newId(), user.id, plan, formatUsdt(result.amountUnits), txHash.toLowerCase(), result.from || '', 'flagged', new Date().toISOString()).run();
+      if (env.OWNER_EMAIL) {
+        try {
+          await sendEmail(env, { to: env.OWNER_EMAIL,
+            subject: 'Invoice Chaser: payment flagged — wrong amount for ' + plan,
+            text: 'A customer sent USDT but not the exact plan amount.\n\nExpected: $' + PLAN_PRICES[plan] + ' USDT\nReceived: ' + formatUsdt(result.amountUnits) + ' USDT\nTransaction: ' + txHash + '\nFrom: ' + (result.from || 'unknown') + '\nCustomer: ' + user.email + ' (' + user.business_name + ')\n\nThe plan was NOT upgraded. Decide manually: refund, or upgrade by hand.' });
+        } catch { /* never block the response */ }
+      }
+      return html(payPage(plan, { type: 'error', text: 'We found your payment, but it was ' + formatUsdt(result.amountUnits) + ' USDT instead of exactly $' + PLAN_PRICES[plan] + '. The plan was not upgraded. The site owner has been notified and will handle it — if you sent the wrong amount by mistake, contact us from the contact page with this transaction hash.' }), 400);
+    }
+    const reasons = {
+      not_found: 'We could not find that transaction on BNB Smart Chain yet. Wait for it to confirm (usually under a minute) and submit again.',
+      failed: 'That transaction failed on-chain, so no payment arrived. Check it on BscScan and try a new payment.',
+      wrong_recipient: 'That transaction is real, but its USDT did not go to the Invoice Chaser wallet. Check the wallet address on the payment page and send again.',
+      not_usdt: 'That transaction does not contain a USDT transfer. Only USDT on BNB Smart Chain (BEP-20) is accepted.',
+      rpc_unavailable: 'BNB Smart Chain could not be reached right now. Nothing was charged or changed — try submitting again in a few minutes.',
+    };
+    return html(payPage(plan, { type: 'error', text: reasons[result.state] || 'Payment could not be verified. Nothing was changed — try again.' }), 400);
+  } catch (e) {
+    if (/no such table|no such column/i.test(String(e && e.message))) {
+      return html(payPage(plan, { type: 'error', text: 'Payments are not set up yet — the database update has not been applied. Please try again later.' }), 503);
+    }
+    return html(payPage(plan, { type: 'error', text: 'Something went wrong while verifying the payment. Nothing was changed — please try again.' }), 500);
+  }
+}
