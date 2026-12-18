@@ -270,4 +270,61 @@ with sync_playwright() as pw:
         assert not requests and not errors, (requests,errors)
         page.context.close()
     print("Passed Phase C calculations, library controls and rendered tool checks")
+    additions = sorted(path for path in tools if path.startswith("/tools/"))
+    assert len(additions) == 58
+    for width,height in [(320,700),(390,844),(1360,960)]:
+        page = open_page(browser,width,height)
+        page.goto(origin+"/")
+        for query,slug in [("net 30","invoice-due-date-calculator"),("baseboard","skirting-board-calculator"),
+                           ("labor cost","material-labour-cost-calculator")]:
+            page.fill("#find",query)
+            assert page.locator(f'#all a[href="/tools/{slug}"]').is_visible()
+        examples = ["invoice-tracker","profit-margin-markup-calculator","tile-grout-calculator"]
+        for path in additions if width==320 else ["/tools/"+slug for slug in examples]:
+            page.goto(origin+path)
+            check_layout(page,width)
+            if page.locator("#workspace").count():
+                result=page.locator("#answer dl")
+                assert result.is_visible(), path
+                before=result.inner_text()
+                assert before and page.evaluate("""() => {
+                  const ids = Array.from(document.querySelectorAll('[id]'),el=>el.id)
+                  return ids.length===new Set(ids).size
+                }"""),path
+                page.evaluate("""() => {
+                  const el=document.querySelector('#workspace input')
+                  el.value=''
+                  el.dispatchEvent(new Event('input',{bubbles:true}))
+                  document.querySelector('#reset-example').click()
+                  document.querySelector('#workspace').requestSubmit()
+                }""")
+                assert result.is_visible() and result.inner_text()==before,path
+            if shots and width!=320:
+                page.evaluate("window.scrollTo(0,0)")
+                page.screenshot(path=shots / (path.split('/')[-1]+'-'+str(width)+'.png'), full_page=True)
+        page.goto(origin+"/tools/invoice-tracker")
+        page.click("#workspace .add")
+        row=page.locator("#workspace .entry").last
+        for key,value in {"code":"INV-104","due":"2026-01-01","amount":"123.45","paid":"23.45"}.items():
+            row.locator(f'[data-field="{key}"]').fill(value)
+        page.click('#workspace [type=submit]')
+        assert "different ID" in page.inner_text("#notice")
+        row.locator('[data-field="code"]').fill("INV-NEW")
+        page.click('#workspace [type=submit]')
+        assert page.locator("#answer dd").first.inner_text()=="USD 800.00"
+        row.locator(".remove").click()
+        assert page.locator("#answer").is_hidden()
+        page.click("#reset-example")
+        assert page.locator("#answer dd").first.inner_text()=="USD 700.00"
+        assert page.locator(".entry").count()==2
+        page.goto(origin+"/tools/profit-margin-markup-calculator")
+        page.select_option('[data-field="mode"]',"Margin %")
+        page.fill('[data-field="value"]',"40")
+        page.keyboard.press("Enter")
+        assert page.locator("#answer dd").first.inner_text()=="USD 100.00"
+        page.emulate_media(media="print")
+        assert page.locator("#workspace").is_hidden() and page.locator("#answer").is_visible()
+        assert not requests and not errors,(requests,errors)
+        page.context.close()
+    print("Passed Phase D search, narrow layout, reset, validation, row editing and printing")
     browser.close()

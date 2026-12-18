@@ -1,4 +1,4 @@
-// Run after the Phase B status comparison. No network or database access.
+// Run after the Phase C status comparison. No network or database access.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
@@ -12,9 +12,11 @@ const base='https://paychaserhq.com';
 const load=async p=>worker.fetch(new Request(new URL(p,base)),{});
 const images=new Set(), sizes=[];
 const checklist=['path,category,kind,http,steps,method,worked_example,faq_questions,related,web_app,faq_schema,breadcrumbs,canonical,og,twitter,max_image_preview,share_png,share_bytes,html_bytes,gzip6_bytes'];
-const status=['path,phase_b_status,phase_c_status,location,raw_bytes,gzip6_bytes'];
-for(const line of readFileSync('docs/phase-b/urls.csv','utf8').trim().split('\n').slice(1)){
+const previous=new Set();
+const status=['path,phase_c_status,phase_d_status,location,raw_bytes,gzip6_bytes'];
+for(const line of readFileSync('docs/phase-c/urls.csv','utf8').trim().split('\n').slice(1)){
   const [path,,code,location]=line.split(',');
+  previous.add(path);
   const r=await load(path);
   assert.equal(r.status,+code,path);
   assert.equal(r.headers.get('location')||'',location,path);
@@ -62,13 +64,16 @@ for(const p of toolPaths){
   assert.equal(buf.readUInt32BE(16),1200);
   assert.equal(buf.readUInt32BE(20),630);
   images.add(createHash('sha256').update(buf).digest('hex'));
-  status.push([image,'',200,'',buf.length,gzipSync(buf).length].join(','));
-  if(p.startsWith('/tools/'))status.push([p,'',res.status,'',Buffer.byteLength(html),gzipSync(html).length].join(','));
+  if(!previous.has(image))status.push([image,'',200,'',buf.length,gzipSync(buf).length].join(','));
+  assert.equal(res.status,200,p);
+  if(!previous.has(p))status.push([p,'',res.status,'',Buffer.byteLength(html),gzipSync(html).length].join(','));
   const kind=p==='/templates'?'library':html.includes('Free document')?'generator':p.startsWith('/diy/')||p.startsWith('/tools/')?'calculator':'standalone';
   sizes.push(gzipSync(html).length);
   checklist.push([p,category.name,kind,res.status,3,'yes','yes',faq.length,related.length,...Array(7).fill('yes'),image,buf.length,Buffer.byteLength(html),sizes.at(-1)].join(','));
 }
+assert.equal(previous.size,262);
 assert.equal(images.size,toolPaths.length);
+assert.equal(new Set(status.slice(1).map(r=>r.split(',')[0])).size,378);
 sizes.sort((a,b)=>a-b);
 if(process.argv.includes('--csv')) console.log(checklist.join('\n'));
 else if(process.argv.includes('--urls')) console.log(status.join('\n'));

@@ -74,7 +74,12 @@ function client(schema,compute,calculate,title){
     e.preventDefault();render();
     (out.hidden?note:out).focus();
   };
-  $('#reset-example').onclick=()=>location.reload();
+  const initial=form.querySelector('.inputs').cloneNode(true);
+  $('#reset-example').onclick=()=>{
+    form.querySelector('.inputs').replaceWith(initial.cloneNode(true));
+    sync();render();
+    form.querySelector('[data-field]').focus();
+  };
   $('#print-result').onclick=()=>window.print();
   $('#copy').onclick=async e=>{
     try{await navigator.clipboard.writeText(title+'\n'+out.querySelector('dl').innerText);e.target.textContent='Copied';}

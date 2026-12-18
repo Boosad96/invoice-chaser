@@ -1,0 +1,121 @@
+path,category,kind,http,steps,method,worked_example,faq_questions,related,web_app,faq_schema,breadcrumbs,canonical,og,twitter,max_image_preview,share_png,share_bytes,html_bytes,gzip6_bytes
+/invoice-template,Invoices & reminders,standalone,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/invoice-template.png,12778,30335,9701
+/reminder-email-generator,Invoices & reminders,standalone,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/reminder-email-generator.png,14653,24890,8062
+/invoice-reminder-email-template,Invoices & reminders,standalone,200,3,yes,yes,7,3,yes,yes,yes,yes,yes,yes,yes,/share/invoice-reminder-email-template.png,15733,37403,10473
+/late-fee-calculator,Invoices & reminders,standalone,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/late-fee-calculator.png,13342,28078,9332
+/us-late-fee-calculator,Invoices & reminders,standalone,200,3,yes,yes,8,3,yes,yes,yes,yes,yes,yes,yes,/share/us-late-fee-calculator.png,13653,70221,18516
+/diy/receipt-maker,Invoices & reminders,generator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/receipt-maker.png,12584,33182,9945
+/diy/late-payment-demand-letter-generator,Invoices & reminders,generator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/late-payment-demand-letter-generator.png,17308,32866,9976
+/templates,Invoices & reminders,library,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/templates.png,15311,24869,7814
+/tools/invoice-due-date-calculator,Invoices & reminders,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/invoice-due-date-calculator.png,15169,26323,8760
+/tools/invoice-number-generator,Invoices & reminders,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/invoice-number-generator.png,14941,26793,8894
+/tools/invoice-tracker,Invoices & reminders,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/invoice-tracker.png,12560,28667,9236
+/tools/invoice-reconciliation,Invoices & reminders,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/invoice-reconciliation.png,14527,29091,9168
+/tools/customer-statement-generator,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/customer-statement-generator.png,16140,29341,9245
+/tools/partial-payment-invoice,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/partial-payment-invoice.png,16444,28508,9143
+/tools/timesheet-invoice-generator,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/timesheet-invoice-generator.png,15194,29123,9358
+/tools/proforma-invoice-generator,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/proforma-invoice-generator.png,15313,28524,9256
+/tools/commercial-invoice-generator,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/commercial-invoice-generator.png,16561,29917,9447
+/tools/tax-invoice-generator,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/tax-invoice-generator.png,13802,29311,9356
+/tools/quote-to-invoice,Invoices & reminders,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/quote-to-invoice.png,15266,28859,9306
+/tools/paypal-invoice-fee-calculator,Invoices & reminders,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/paypal-invoice-fee-calculator.png,15399,26801,8844
+/diy/freelance-rate-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-rate-calculator.png,14441,32632,10075
+/diy/freelance-rate-by-profession-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-rate-by-profession-calculator.png,17431,35288,10939
+/diy/hourly-to-salary-converter,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/hourly-to-salary-converter.png,14935,31495,9791
+/diy/retainer-rate-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/retainer-rate-calculator.png,14050,32489,9973
+/diy/freelance-timesheet-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-timesheet-calculator.png,15166,32121,9883
+/diy/freelance-platform-comparison-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-platform-comparison-calculator.png,17115,35333,10498
+/diy/freelance-platform-fee-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-platform-fee-calculator.png,15320,31515,9734
+/diy/1099-vs-w2-calculator,Rates & earnings,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/1099-vs-w2-calculator.png,14248,32335,10300
+/tools/profit-margin-markup-calculator,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/profit-margin-markup-calculator.png,15787,26748,8867
+/tools/sales-commission-calculator,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/sales-commission-calculator.png,15135,26553,8776
+/tools/tip-pool-calculator,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/tip-pool-calculator.png,12526,28092,9174
+/tools/booth-rent-vs-commission,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/booth-rent-vs-commission.png,16067,26770,8884
+/tools/take-home-pay-calculator,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/take-home-pay-calculator.png,14361,27050,8944
+/tools/international-payment-fees,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/international-payment-fees.png,16664,29336,9277
+/tools/menu-recipe-pricing,Rates & earnings,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/menu-recipe-pricing.png,16242,28773,9138
+/diy/project-quote-calculator,Quotes & contracts,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/project-quote-calculator.png,15156,31833,9905
+/diy/freelance-quote-generator,Quotes & contracts,generator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-quote-generator.png,15602,38573,11180
+/diy/freelance-proposal-generator,Quotes & contracts,generator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-proposal-generator.png,16502,37759,11128
+/diy/freelance-contract-generator,Quotes & contracts,generator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-contract-generator.png,15858,35316,10614
+/diy/freelance-nda-generator,Quotes & contracts,generator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-nda-generator.png,15572,31235,9648
+/diy/freelance-scope-of-work-generator,Quotes & contracts,generator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-scope-of-work-generator.png,16924,38462,11386
+/tools/work-order-generator,Quotes & contracts,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/work-order-generator.png,14531,28445,9209
+/tools/client-onboarding-checklist,Quotes & contracts,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/client-onboarding-checklist.png,15927,28447,9130
+/tools/electronic-signature-maker,Quotes & contracts,generator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/electronic-signature-maker.png,15446,22088,7273
+/tools/material-labour-cost-calculator,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/material-labour-cost-calculator.png,16866,28875,9048
+/tools/pressure-washing-estimate,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/pressure-washing-estimate.png,17620,28296,9020
+/tools/window-cleaning-estimate,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/window-cleaning-estimate.png,17713,27845,8997
+/tools/house-cleaning-estimate,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/house-cleaning-estimate.png,16809,28868,9233
+/tools/junk-removal-pricing,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/junk-removal-pricing.png,16377,27566,9047
+/tools/painting-contractor-estimate,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/painting-contractor-estimate.png,15405,27599,9030
+/tools/dimensional-weight-calculator,Quotes & contracts,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/dimensional-weight-calculator.png,16279,27115,8886
+/small-business-cash-flow-forecast-template,Cash flow & expenses,standalone,200,3,yes,yes,7,3,yes,yes,yes,yes,yes,yes,yes,/share/small-business-cash-flow-forecast-template.png,16498,35997,10851
+/irregular-income-budget-template-excel,Cash flow & expenses,standalone,200,3,yes,yes,7,3,yes,yes,yes,yes,yes,yes,yes,/share/irregular-income-budget-template-excel.png,16417,36418,10760
+/business-expense-tracker-excel,Cash flow & expenses,standalone,200,3,yes,yes,7,3,yes,yes,yes,yes,yes,yes,yes,/share/business-expense-tracker-excel.png,14966,38419,10871
+/tools/business-bill-tracker,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/business-bill-tracker.png,13355,28983,9255
+/tools/invoice-factoring-calculator,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/invoice-factoring-calculator.png,15586,27502,9097
+/tools/business-vehicle-loan,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/business-vehicle-loan.png,15585,27910,9224
+/tools/implied-interest-rate,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/implied-interest-rate.png,15412,27164,9035
+/tools/liquidity-ratio-calculator,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/liquidity-ratio-calculator.png,14478,27104,8916
+/tools/business-debt-ratio,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/business-debt-ratio.png,15547,26523,8796
+/tools/break-even-profit-target,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/break-even-profit-target.png,17309,27067,8913
+/tools/employee-labour-cost,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/employee-labour-cost.png,15953,27412,9056
+/tools/restaurant-prime-cost,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/restaurant-prime-cost.png,15942,27076,8936
+/tools/menu-engineering-matrix,Cash flow & expenses,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/menu-engineering-matrix.png,14512,29041,9290
+/diy/tax-set-aside-calculator,Taxes & retirement,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/tax-set-aside-calculator.png,16188,34038,10819
+/diy/1099-quarterly-tax-calculator,Taxes & retirement,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/1099-quarterly-tax-calculator.png,15451,37810,11847
+/diy/home-office-deduction-calculator,Taxes & retirement,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/home-office-deduction-calculator.png,15808,32377,10032
+/diy/freelance-mileage-calculator,Taxes & retirement,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-mileage-calculator.png,14872,32810,10264
+/diy/freelance-tax-deductions-calculator,Taxes & retirement,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/freelance-tax-deductions-calculator.png,16665,35818,10641
+/diy/solo-401k-contribution-calculator,Taxes & retirement,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/solo-401k-contribution-calculator.png,16174,34182,10442
+/tools/vat-calculator,Taxes & retirement,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/vat-calculator.png,12284,26323,8800
+/tools/sales-tax-calculator,Taxes & retirement,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/sales-tax-calculator.png,13706,26765,8867
+/tools/retirement-savings-calculator,Taxes & retirement,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/retirement-savings-calculator.png,15157,27341,9033
+/diy/concrete-slab-calculator,Building materials,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/concrete-slab-calculator.png,14237,31008,9726
+/diy/concrete-block-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/concrete-block-calculator.png,14358,31274,9957
+/diy/concrete-mix-calculator,Building materials,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/concrete-mix-calculator.png,13916,30908,9562
+/diy/brick-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/brick-calculator.png,11741,32426,10155
+/diy/lumber-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/lumber-calculator.png,12364,30599,9472
+/diy/stair-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/stair-calculator.png,11786,31707,10048
+/diy/roofing-shingle-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/roofing-shingle-calculator.png,13889,32348,10220
+/diy/siding-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/siding-calculator.png,12342,33034,10267
+/diy/insulation-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/insulation-calculator.png,12489,36821,11729
+/diy/gutter-calculator,Building materials,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/gutter-calculator.png,11892,34260,10715
+/diy/diy-checklist-generator,Building materials,generator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/diy-checklist-generator.png,13894,50303,15300
+/tools/pipe-bedding-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/pipe-bedding-calculator.png,13748,27066,8899
+/tools/roof-batten-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/roof-batten-calculator.png,13296,26902,8916
+/tools/mortar-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/mortar-calculator.png,13079,27707,9134
+/tools/soffit-fascia-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/soffit-fascia-calculator.png,14452,27132,8910
+/tools/reinforcement-mesh-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/reinforcement-mesh-calculator.png,14888,26929,8857
+/tools/roofing-felt-calculator,Building materials,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/roofing-felt-calculator.png,13129,27272,8988
+/diy/paint-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/paint-calculator.png,11809,31431,9815
+/diy/tile-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/tile-calculator.png,11445,30089,9511
+/diy/drywall-calculator,Floors & finishes,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/drywall-calculator.png,12449,32778,10341
+/diy/laminate-flooring-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/laminate-flooring-calculator.png,14225,30817,9635
+/diy/vinyl-plank-flooring-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/vinyl-plank-flooring-calculator.png,15032,32292,10138
+/diy/carpet-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/carpet-calculator.png,12681,32278,10187
+/diy/wallpaper-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/wallpaper-calculator.png,13404,33749,10474
+/diy/deck-stain-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/deck-stain-calculator.png,13053,30263,9584
+/diy/fence-stain-calculator,Floors & finishes,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/fence-stain-calculator.png,13040,31453,10009
+/tools/skirting-board-calculator,Floors & finishes,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/skirting-board-calculator.png,15523,29632,9340
+/tools/wall-render-calculator,Floors & finishes,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/wall-render-calculator.png,13166,29044,9285
+/tools/tile-backer-board-calculator,Floors & finishes,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/tile-backer-board-calculator.png,14513,27049,8904
+/tools/tile-grout-calculator,Floors & finishes,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/tile-grout-calculator.png,12491,27041,8933
+/tools/self-levelling-compound,Floors & finishes,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/self-levelling-compound.png,15280,27936,9008
+/diy/fence-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/fence-calculator.png,13058,31874,9990
+/diy/gravel-driveway-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/gravel-driveway-calculator.png,15462,32114,10091
+/diy/topsoil-calculator-raised-beds,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/topsoil-calculator-raised-beds.png,16657,32550,10315
+/diy/deck-board-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/deck-board-calculator.png,14170,32883,10493
+/diy/paver-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/paver-calculator.png,13208,33043,10438
+/diy/driveway-sealer-calculator,Outdoor projects,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/driveway-sealer-calculator.png,15712,32277,10373
+/diy/asphalt-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/asphalt-calculator.png,13604,34343,10533
+/diy/retaining-wall-calculator,Outdoor projects,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/retaining-wall-calculator.png,14971,33987,10735
+/diy/bulk-gravel-calculator,Outdoor projects,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/bulk-gravel-calculator.png,14194,31823,10123
+/diy/sand-calculator,Outdoor projects,calculator,200,3,yes,yes,5,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/sand-calculator.png,13145,32536,10305
+/diy/paver-base-calculator,Outdoor projects,calculator,200,3,yes,yes,4,3,yes,yes,yes,yes,yes,yes,yes,/share/diy/paver-base-calculator.png,14001,31358,9859
+/tools/turf-sod-calculator,Outdoor projects,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/turf-sod-calculator.png,14463,27892,9222
+/tools/grass-seed-calculator,Outdoor projects,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/grass-seed-calculator.png,14337,26692,8823
+/tools/french-drain-gravel-calculator,Outdoor projects,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/french-drain-gravel-calculator.png,15734,28359,9323
+/tools/snow-removal-pricing,Outdoor projects,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/snow-removal-pricing.png,16912,27602,9068
+/tools/lawn-mowing-cost-calculator,Outdoor projects,calculator,200,3,yes,yes,2,3,yes,yes,yes,yes,yes,yes,yes,/share/tools/lawn-mowing-cost-calculator.png,15888,28355,9310
