@@ -30,7 +30,7 @@ buttons = {
     "/reminder-email-generator": "Day 14 — firmer follow-up",
 }
 samples = {
-    "/": "home", "/pay?plan=pro": "checkout", "/tools/invoices-reminders": "category",
+    "/tools/": "directory", "/": "home", "/pay?plan=pro": "checkout", "/tools/invoices-reminders": "category",
     "/pricing": "pricing", "/contact": "support", "/privacy": "privacy", "/about": "about",
     "/terms": "terms", "/invoice-template": "invoice", "/diy/solo-401k-contribution-calculator": "table",
 }
@@ -124,6 +124,22 @@ with sync_playwright() as pw:
                 check_layout(page, width)
             if shots and width in [390, 1360] and path in ["/", "/pay?plan=pro", "/tools/invoices-reminders"]:
                 page.screenshot(path=shots / f"{samples[path]}-{width}.png", full_page=True)
+        page.goto(origin + "/tools/")
+        assert page.locator('.catalog a.toolLink:visible').count()==120
+        assert page.locator(".jumps span").evaluate_all('''items => items.length===8 && items.every(
+          el=>el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))''')
+        if shots and width in [390,1360]:
+            page.screenshot(path=shots / f"directory-{width}.png")
+        page.fill("#filter","grout")
+        assert page.locator('.catalog a.toolLink:visible').count()==1
+        page.keyboard.press("Tab")
+        page.keyboard.press("Enter")
+        assert page.locator('.catalog a.toolLink:visible').count()==120
+        page.fill("#filter","zzzz missing")
+        assert "No matches" in page.inner_text('#summary')
+        page.click("#clear")
+        page.click('.jumps a[href="#finish"]')
+        assert page.url==origin+'/tools/#finish'
         page.goto(origin + "/")
         page.keyboard.press("/")
         assert page.locator("#find").evaluate("el=>el===document.activeElement")
@@ -163,12 +179,15 @@ with sync_playwright() as pw:
         print("Passed viewport", width, flush=True)
 
     page = open_page(browser, 390, 844, False)
-    for path in ["/", "/privacy", "/terms", "/contact", "/about", "/invoice-template",
+    for path in ["/", "/tools/", "/privacy", "/terms", "/contact", "/about", "/invoice-template",
                  "/pay?plan=starter"] + [c["path"] for c in site["categories"]]:
         page.goto(origin + path)
         assert page.locator("h1").is_visible()
         if path == "/":
             assert page.locator("#groups a:visible").count() == 8
+        if path=="/tools/":
+            assert page.locator(".catalog a.toolLink:visible").count()==120
+            assert page.locator("#filter").is_hidden()
         if path == "/invoice-template":
             assert "Enable JavaScript" in page.inner_text("main")
     for path in site["toolPaths"]:

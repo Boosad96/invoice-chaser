@@ -1,3 +1,4 @@
+import {answers} from './category-answers.js';
 import { categories, toolPaths } from './catalogue.js';
 import { LLMS_ENTRIES } from './llms.js';
 import { layout, esc, SITE_URL } from './site.js';
@@ -136,6 +137,7 @@ export function homePage() {
     <div id="groups" class="categoryGrid">${categoryCards()}</div>
     <div class="results" id="all" hidden>${sorted.map(p=>toolLink(p,true)).join('')}</div>
     <div id="empty" class="note" hidden><p>Try a shorter term like “invoice”, “tax” or “tile”.</p><button class="link" id="reset">Clear search</button></div>
+    <p><a class="link" href="/tools/">Browse the full tool directory ${icon('arrow',16)}</a></p>
   </section>${search}
   <div class="wrap">
     <section class="product" id="invoice-chaser">
@@ -159,17 +161,33 @@ export function homePage() {
 
 export function categoryPage(category) {
   const {path,name,intro,paths}=category;
-  const title=`${name} tools for freelancers and trades`;
+  const faq=answers[category.icon];
+  const questions={'@context':'https://schema.org','@type':'FAQPage',
+    mainEntity:faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))};
+  const title={
+    invoice:'Free invoice templates, receipts and payment reminders',
+    rates:'Freelance rates, earnings and fee calculators',
+    quote:'Free quote, estimate and contract tools',
+    cash:'Cash flow, expense and business finance calculators',
+    tax:'Tax, deduction and retirement calculators',
+    building:'Building material calculators for construction jobs',
+    finish:'Flooring, tile and wall finish calculators',
+    outdoor:'Outdoor project and landscaping calculators'
+  }[category.icon];
   return layout(title,`<div class="wrap">
     <section class="hub">
       <span class="tileIcon">${icon(category.icon,26)}</span>
       <h1>${esc(name)}</h1><p class="lead">${esc(intro)}</p>
     </section>
     <section><div class="sectionHead"><h2>${paths.length} free ${category.icon==='invoice'?'tools and templates':'tools'}</h2>
-      <a class="link" href="/#categories">All categories ${icon('arrow',18)}</a></div>
+      <a class="link" href="/tools/">All tools ${icon('arrow',18)}</a></div>
       <div class="results">${paths.map(p=>toolLink(p)).join('')}</div></section>
+    <section class="content"><h2>Frequently asked questions</h2>
+      ${faq.map(([q,a])=>`<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+      <script type="application/ld+json">${JSON.stringify(questions).replaceAll('<','\\u003c')}</script>
+    </section>
     <h2>More categories</h2><div class="categoryGrid">${categoryCards(category)}</div>
-  </div>`,path,{wide:true,styles:directoryCSS,description:intro+' Free to use in your browser. No sign-up.',
+  </div>`,path,{wide:true,styles:directoryCSS,description:intro+` Browse ${paths.length} free tools.`,
     breadcrumbs:[[name,path]],jsonld:JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',
       name,url:SITE_URL+path,description:intro,mainEntity:listSchema(paths,name)})});
 }
@@ -193,4 +211,68 @@ export function legacyDirectory(paths) {
   </div>`, '/diy', {wide:true,styles:directoryCSS+`.results{margin-bottom:36px}`,
     description:LLMS_ENTRIES['/diy'].short,breadcrumbs:[['DIY tools','/diy']],
     jsonld:JSON.stringify({'@context':'https://schema.org',...listSchema(paths,title)})});
+}
+
+// A static directory first. Filtering is local and only exposed when JS runs.
+export function toolsIndex() {
+  const title='All '+count+' free calculators, generators and templates';
+  const description='Browse '+count+' free browser tools by task, from invoicing and job quotes to tax estimates, flooring and garden projects. No sign-up or file uploads.';
+  const ordered=categories.map(c=>({...c,paths:[...c.paths].sort((a,b)=>LLMS_ENTRIES[a].title.localeCompare(LLMS_ENTRIES[b].title,'en'))}));
+  const groups=ordered.map(c=>`<section id="${c.icon}" class="catalog">
+    <div class="sectionHead"><h2>${esc(c.name)}</h2><a class="link" href="${c.path}">View category ${icon('arrow',16)}</a></div>
+    <div class="results">${c.paths.map(p=>toolLink(p,true)).join('')}</div>
+    <a class="return" href="#main">Back to top</a></section>`).join('');
+  return layout(title,`<div class="wrap">
+    <section class="hub"><p class="eyebrow">Tool directory</p>
+      <h1>All ${count} free tools and templates</h1>
+      <p class="lead">Choose a task below. Calculations and documents stay in your browser. No account required.</p>
+      <div class="searchBox" role="search" hidden>
+        ${icon('search',24)}<label class="sr" for="filter">Filter tools by name or task</label>
+        <input id="filter" type="search" autocomplete="off" placeholder="Find a tool" aria-controls="catalogue">
+        <button type="button" class="link" id="clear">Clear</button></div>
+      <nav class="jumps" aria-label="Jump to a category">${ordered.map(c=>`<a href="#${c.icon}">${esc(c.name)} <span>${c.paths.length}</span></a>`).join('')}</nav>
+      <p role="status" id="summary"></p>
+    </section>
+    <div id="catalogue">${groups}</div>
+    <p class="note">Already sent an invoice? <a href="/how-it-works">Track unpaid invoices with Invoice Chaser</a>.</p>
+  </div>
+  <script>
+  (function(){
+    const input=document.querySelector('#filter'),jumps=document.querySelector('.jumps');
+    const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const groups=Array.from(document.querySelectorAll('.catalog'),section=>({
+      section,items:Array.from(section.querySelectorAll('.toolLink'),a=>[a,normalize(a.textContent+' '+a.pathname+' '+a.dataset.terms)])
+    }));
+    function filter(){
+      const query=input.value.trim(),terms=normalize(query).split(' ').filter(Boolean);
+      let total=0;
+      for(const {section,items} of groups){
+        let shown=0;
+        for(const [a,key] of items){
+          a.hidden=!!query&&(!terms.length||!terms.every(t=>key.includes(t)));
+          if(!a.hidden)shown++;
+        }
+        section.hidden=!shown;
+        total+=shown;
+      }
+      jumps.hidden=!!query;
+      document.querySelector('#summary').textContent=!query?'':total?total+(total===1?' match':' matches'):'No matches. Try a shorter term or clear the filter.';
+    }
+    input.addEventListener('input',filter);
+    document.querySelector('#clear').onclick=()=>{input.value='';filter();input.focus();};
+    input.closest('.searchBox').hidden=false;
+    filter();
+  })();
+  </script>`,'/tools/',{wide:true,description,breadcrumbs:[['All tools','/tools/']],
+    styles:directoryCSS+`.hub{padding:28px 0 4px}.hub h1{margin-top:4px}.hub .lead{max-width:60ch}
+    .searchBox{margin:22px 0}.searchBox .link{padding:10px 16px}
+    .jumps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    @media(max-width:900px){.jumps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .jumps a{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:8px 12px;background:var(--wash);border:1px solid var(--line);border-radius:10px;text-decoration:none;font-size:.94rem}
+    .jumps a:hover{background:var(--mint)}@media(max-width:475px){.jumps a{padding:8px 10px;font-size:.88rem;line-height:1.3}}.jumps span{flex:none;white-space:nowrap;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+    .catalog{padding:24px 0;scroll-margin-top:10px}.catalog+.catalog{border-top:1px solid var(--line)}
+    .catalog h2{margin:0}.catalog .sectionHead{flex-wrap:wrap}.return{display:inline-block;margin:16px 0 0;font-size:.95rem}#summary:empty{display:none}
+    .catalog .toolLink{padding:14px 18px}.catalog .toolLink b{font-size:1rem}`,
+    jsonld:JSON.stringify({'@context':'https://schema.org','@type':'CollectionPage',name:title,url:SITE_URL+'/tools/',description,
+      mainEntity:listSchema(ordered.flatMap(c=>c.paths),title)})});
 }

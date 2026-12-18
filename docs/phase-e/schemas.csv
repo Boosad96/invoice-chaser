@@ -1,0 +1,156 @@
+path,blocks,types,faq_pairs,visible_faq_match,breadcrumb_items,list_items,status
+/,1,WebSite + Organization + ItemList,0,n/a,0,120,pass
+/tools/,2,CollectionPage + BreadcrumbList,0,n/a,2,120,pass
+/how-it-works,1,WebPage,0,n/a,0,0,pass
+/pricing,1,WebPage,0,n/a,0,0,pass
+/templates,3,FAQPage + BreadcrumbList + WebApplication,4,yes,4,0,pass
+/reminder-email-generator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/invoice-template,3,BreadcrumbList + FAQPage + WebApplication,4,yes,4,0,pass
+/late-fee-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/us-late-fee-calculator,3,WebApplication + BreadcrumbList + FAQPage,8,yes,4,0,pass
+/invoice-reminder-email-template,3,WebApplication + BreadcrumbList + FAQPage,7,yes,4,0,pass
+/small-business-cash-flow-forecast-template,3,WebApplication + BreadcrumbList + FAQPage,7,yes,4,0,pass
+/irregular-income-budget-template-excel,3,WebApplication + BreadcrumbList + FAQPage,7,yes,4,0,pass
+/business-expense-tracker-excel,3,WebApplication + BreadcrumbList + FAQPage,7,yes,4,0,pass
+/blog,1,Blog + ItemList,0,n/a,0,4,pass
+/blog/payment-reminder-email,2,Article + BreadcrumbList,0,n/a,3,0,pass
+/blog/client-not-paying,2,Article + BreadcrumbList,0,n/a,3,0,pass
+/blog/invoice-reminder-templates,2,Article + BreadcrumbList,0,n/a,3,0,pass
+/blog/late-fee,2,Article + BreadcrumbList,0,n/a,3,0,pass
+/faq,2,FAQPage + BreadcrumbList,10,yes,2,0,pass
+/about,1,AboutPage,0,n/a,0,0,pass
+/contact,1,ContactPage,0,n/a,0,0,pass
+/privacy,1,WebPage,0,n/a,0,0,pass
+/terms,1,WebPage,0,n/a,0,0,pass
+/tools/invoices-reminders,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,20,pass
+/tools/rates-earnings,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,15,pass
+/tools/quotes-contracts,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,16,pass
+/tools/cash-flow-expenses,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,13,pass
+/tools/taxes-retirement,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,9,pass
+/tools/building-materials,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,17,pass
+/tools/floors-finishes,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,14,pass
+/tools/outdoor-projects,3,CollectionPage + BreadcrumbList + FAQPage,2,yes,3,16,pass
+/diy,2,ItemList + BreadcrumbList,0,n/a,2,65,pass
+/diy/fence-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/concrete-slab-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/gravel-driveway-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/topsoil-calculator-raised-beds,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/tax-set-aside-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/freelance-rate-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/paint-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/tile-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-platform-fee-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/project-quote-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/drywall-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/laminate-flooring-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/concrete-block-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/deck-stain-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/deck-board-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/paver-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/hourly-to-salary-converter,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/fence-stain-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/concrete-mix-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/retainer-rate-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/roofing-shingle-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/siding-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/driveway-sealer-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/insulation-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/1099-vs-w2-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/lumber-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/1099-quarterly-tax-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/brick-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/stair-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-contract-generator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/receipt-maker,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/late-payment-demand-letter-generator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-nda-generator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/asphalt-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/wallpaper-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-proposal-generator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/vinyl-plank-flooring-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/gutter-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-scope-of-work-generator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/carpet-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/retaining-wall-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-timesheet-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/bulk-gravel-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/sand-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/paver-base-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/home-office-deduction-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-mileage-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/solo-401k-contribution-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/freelance-quote-generator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/freelance-tax-deductions-calculator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/freelance-platform-comparison-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/diy-checklist-generator,3,WebApplication + BreadcrumbList + FAQPage,5,yes,4,0,pass
+/diy/freelance-rate-by-profession-calculator,3,WebApplication + BreadcrumbList + FAQPage,4,yes,4,0,pass
+/diy/how-to-chase-a-late-payment,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/template-library-by-trade,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/diy-project-cost-guides,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/how-to-write-an-invoice,3,Article + BreadcrumbList + FAQPage,4,yes,3,0,pass
+/diy/late-fees-virginia,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-new-jersey,3,Article + BreadcrumbList + FAQPage,4,yes,3,0,pass
+/diy/late-fees-oregon,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-district-of-columbia,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-mississippi,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-montana,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-nebraska,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/diy/late-fees-oklahoma,3,Article + BreadcrumbList + FAQPage,5,yes,3,0,pass
+/tools/invoice-due-date-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/invoice-number-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/invoice-tracker,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/invoice-reconciliation,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/customer-statement-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/partial-payment-invoice,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/timesheet-invoice-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/proforma-invoice-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/commercial-invoice-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/tax-invoice-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/quote-to-invoice,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/paypal-invoice-fee-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/profit-margin-markup-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/sales-commission-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/tip-pool-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/booth-rent-vs-commission,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/take-home-pay-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/international-payment-fees,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/menu-recipe-pricing,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/work-order-generator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/client-onboarding-checklist,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/electronic-signature-maker,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/material-labour-cost-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/pressure-washing-estimate,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/window-cleaning-estimate,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/house-cleaning-estimate,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/junk-removal-pricing,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/painting-contractor-estimate,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/dimensional-weight-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/business-bill-tracker,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/invoice-factoring-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/business-vehicle-loan,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/implied-interest-rate,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/liquidity-ratio-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/business-debt-ratio,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/break-even-profit-target,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/employee-labour-cost,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/restaurant-prime-cost,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/menu-engineering-matrix,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/vat-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/sales-tax-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/retirement-savings-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/pipe-bedding-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/roof-batten-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/mortar-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/soffit-fascia-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/reinforcement-mesh-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/roofing-felt-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/skirting-board-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/wall-render-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/tile-backer-board-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/tile-grout-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/self-levelling-compound,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/turf-sod-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/grass-seed-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/french-drain-gravel-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/snow-removal-pricing,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass
+/tools/lawn-mowing-cost-calculator,3,WebApplication + BreadcrumbList + FAQPage,2,yes,4,0,pass

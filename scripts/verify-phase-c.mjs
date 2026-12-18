@@ -18,10 +18,11 @@ for(const line of readFileSync('docs/phase-c/urls.csv','utf8').trim().split('\n'
   const [path,,code,location]=line.split(',');
   previous.add(path);
   const r=await load(path);
-  assert.equal(r.status,+code,path);
-  assert.equal(r.headers.get('location')||'',location,path);
+  const index=path==='/tools/', alias=path==='/tools';
+  assert.equal(r.status,index?200:alias?301:+code,path);
+  assert.equal(r.headers.get('location')||'',alias?'/tools/':index?'':location,path);
   const bytes=Buffer.from(await r.arrayBuffer());
-  status.push([path,code,r.status,location,bytes.length,bytes.length?gzipSync(bytes).length:0].join(','));
+  status.push([path,code,r.status,r.headers.get('location')||'',bytes.length,bytes.length?gzipSync(bytes).length:0].join(','));
 }
 for(const p of toolPaths){
   const res=await load(p), html=await res.text();

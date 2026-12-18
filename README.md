@@ -1,3 +1,12 @@
+# PayChaser
+
+120 free tools and templates for freelancers and trades, plus the separate Invoice Chaser account service. See the [Phase E review](docs/phase-e/README.md) and [owner launch checklist](docs/phase-e/release.md) for the current branch.
+
+Install the locked dependencies with `npm ci` on Node 24 and run `npm test` locally. Public tools work in the browser. Account features use Cloudflare Workers and D1. **Automatic reminders, paid checkout and automatic activation remain paused.** The historical setup instructions below describe the initial product and must not be used as the release procedure for this branch.
+
+<details>
+<summary>Historical v1 notes</summary>
+
 # Invoice Chaser — production app for Cloudflare Workers
 
 An invoice-chasing web app for freelancers and solo trades. Visitors sign up,
@@ -109,3 +118,5 @@ wrangler dev
 - No payment-link webhooks or accounting sync (mark paid manually).
 - No password reset email (needs a verified sending domain first).
 - No real payment processing or checkout (pricing is display-only).
+
+</details>

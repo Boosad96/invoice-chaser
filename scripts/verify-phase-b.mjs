@@ -21,11 +21,11 @@ const previous = new Map(readFileSync(new URL('../docs/phase-a/urls.csv',import.
     return [p,Number(status)];
   }));
 assert.equal(previous.size,192);
-const changes = new Map([['/terms',200],['/diy/us-late-fee-calculator',301],['/favicon.png',301]]);
+const changes = new Map([['/tools/',200],['/tools',301],['/terms',200],['/diy/us-late-fee-calculator',301],['/favicon.png',301]]);
 const xml = await (await call('/sitemap.xml')).text();
 const sitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
-assert.equal(sitemap.length,34+toolPaths.length);
-assert.equal(new Set(sitemap).size,34+toolPaths.length);
+assert.equal(sitemap.length,35+toolPaths.length);
+assert.equal(new Set(sitemap).size,35+toolPaths.length);
 assert.equal(categories.length,8);
 assert.equal(toolPaths.length,120);
 assert.equal(new Set(toolPaths).size,toolPaths.length);
@@ -96,7 +96,7 @@ for (const p of seen) {
 }
 assert.deepEqual(sitemap.filter(p=>!seen.has(p)),[]);
 assert.equal(Object.keys(DIY_ROUTES).filter(p=>pages[p+'?embed=1']).length,65);
-for(const [path,expected] of Object.entries({'/support':'/contact','/diy/us-late-fee-calculator':'/us-late-fee-calculator',
+for(const [path,expected] of Object.entries({'/tools':'/tools/','/tools?ref=test':'/tools/?ref=test','/support':'/contact','/diy/us-late-fee-calculator':'/us-late-fee-calculator',
     '/favicon.png':'/favicon.ico','/templates/':'/templates'}))
   assert.equal((await call(path)).headers.get('location'),expected);
 for(const [path,key] of [['/.well-known/openai-apps-challenge','OPENAI_APPS_CHALLENGE'],

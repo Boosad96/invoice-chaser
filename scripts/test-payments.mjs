@@ -190,6 +190,21 @@ test('release lock, paused cron and owner-only view and export',async()=>{
   assert.equal((await call('/admin/payments',false)).status,401);
   assert.equal((await call('/admin/payments')).status,403);
   env.PAYMENT_OWNER_ID='u';
+  env.OWNER_EMAIL='other@example.invalid';
+  assert.equal((await call('/admin/payments')).status,403);
+  env.OWNER_EMAIL='user@example.invalid';
+  for(const view of ['orders','payments','review','history','credits','receipts','legacy','cursor']){
+    const url='/admin/payments?view='+view;
+    const page=await call(url);
+    assert.equal(page.status,200,view);
+    assert.equal(page.headers.get('x-robots-tag'),'noindex');
+    assert.match(page.headers.get('cache-control'),/no-store/);
+    assert.ok((await page.text()).includes('<h2>'+view+'</h2>'));
+    const file=await call(url+'&csv=1');
+    assert.equal(file.status,200,view);
+    assert.match(file.headers.get('content-type'),/^text\/csv/);
+    assert.ok(file.headers.get('content-disposition').includes(view+'-0.csv'));
+  }
   assert.match(await (await call('/admin/payments?view=review')).text(),/18\.999999999999999999/);
   assert.match(await (await call('/admin/payments?view=payments&csv')).text(),/underpayment/);
   for(const p of ['order','proof','status']) assert.equal((await call('/api/payments/'+p)).status,503);

@@ -40,9 +40,10 @@ export function diyGuidePage(def, opts) {
     '@type': 'Article',
     headline: def.h1,
     description: def.description,
-    author: { '@type': 'Organization', name: 'Invoice Chaser', url: 'https://paychaserhq.com/' },
-    publisher: { '@type': 'Organization', name: 'Invoice Chaser', url: 'https://paychaserhq.com/' },
+    author: { '@type': 'Organization', name: 'PayChaser', url: 'https://paychaserhq.com/' },
+    publisher: { '@type': 'Organization', name: 'PayChaser', url: 'https://paychaserhq.com/' },
     mainEntityOfPage: 'https://paychaserhq.com' + def.path,
+    image: 'https://paychaserhq.com/share' + def.path + '.png',
   });
   const sources = def.sources.map((s) =>
     '<li><a href="' + esc(s.url) + '">' + esc(s.text) + '</a>' + (s.note ? ' — ' + esc(s.note) : '') + '</li>').join('');

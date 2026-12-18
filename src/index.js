@@ -18,13 +18,13 @@ import {
   reminderEmailGeneratorPage, invoiceTemplatePage, lateFeeCalculatorPage, usLateFeeCalculatorPage, invoiceReminderEmailTemplatePage, cashFlowForecastPage, irregularIncomeBudgetPage, expenseTrackerPage,
 } from './pages.js';
 import { categories } from './catalogue.js';
-import { categoryPage } from './directory.js';
+import { categoryPage, toolsIndex } from './directory.js';
 import { appPage } from './app.js';
 import { diyIndexPage, DIY_ROUTES, DIY_PATHS } from './diy.js';
 import {expandedRoutes} from './expansion/index.js';
 import {expansionPage} from './expansion/page.js';
 import { cards } from './tool-cards.js';
-import { OG_IMAGE_B64 } from './og-image.js';
+import { pageCards } from './og-image.js';
 import { FAVICON_B64 } from './favicon.js';
 import { buildLlmsTxt, buildLlmsFullTxt } from './llms.js';
 import {enabled,paymentCron,paymentRequest} from './payments/runtime.js';
@@ -91,7 +91,7 @@ function html(body, status = 200, headers = {}) {
 // (ChatGPT-User, Claude-User, Perplexity-User). /app, /api/ and /pay stay
 // disallowed for everyone.
 const ROBOTS_TXT = ['*', 'GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'Applebot-Extended', 'PerplexityBot', 'OAI-SearchBot', 'Claude-SearchBot', 'Googlebot', 'Applebot', 'ChatGPT-User', 'Claude-User', 'Perplexity-User']
-  .map((ua) => 'User-agent: ' + ua + '\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /pay\n')
+  .map((ua) => 'User-agent: ' + ua + '\nAllow: /\nDisallow: /admin/\nDisallow: /app\nDisallow: /api/\nDisallow: /pay\n')
   .join('\n') + '\nSitemap: https://paychaserhq.com/sitemap.xml\n';
 
 function redirect(location, cookie) {
@@ -264,6 +264,11 @@ export default {
     // Trailing-slash canonicalisation: /templates/ -> /templates (301).
     // GET/HEAD only, never /api/ (the dashboard API) and never the root '/'.
     const rawPath = url.pathname;
+    // The directory is the only canonical page with a trailing slash besides home.
+    if (method === 'GET' && /^\/tools\/*$/.test(rawPath)) {
+      if (rawPath !== '/tools/') return new Response(null,{status:301,headers:{Location:'/tools/'+url.search}});
+      return html(toolsIndex());
+    }
     if ((method === 'GET' || method === 'HEAD') && rawPath.length > 1 && rawPath.endsWith('/') && !rawPath.startsWith('/api/')) {
       return new Response(null, { status: 301, headers: { Location: rawPath.replace(/\/+$/, '') + url.search } });
     }
@@ -336,17 +341,18 @@ export default {
     }
     if (method === 'GET' && path.startsWith('/share/') && path.endsWith('.png')) {
       const key=path.slice(6,-4);
-      if(Object.hasOwn(cards,key)) {
-        return new Response(Uint8Array.from(atob(cards[key]),c=>c.charCodeAt(0)), {
+      const source=Object.hasOwn(cards,key)?cards:pageCards;
+      if(Object.hasOwn(source,key) && key!=='/') {
+        return new Response(Uint8Array.from(atob(source[key]),c=>c.charCodeAt(0)), {
           headers:{...SEC_HEADERS,'Content-Type':'image/png','Cache-Control':'public, max-age=86400'}});
       }
     }
     if (method === 'GET' && path === '/og-image.png') {
-      const bytes = Uint8Array.from(atob(OG_IMAGE_B64), (c) => c.charCodeAt(0));
+      const bytes = Uint8Array.from(atob(pageCards['/']), (c) => c.charCodeAt(0));
       return new Response(bytes, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', ...SEC_HEADERS } });
     }
     if (method === 'GET' && path === '/sitemap.xml') {
-      const pages = ['/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms', ...categories.map(c => c.path), ...DIY_PATHS, ...expandedRoutes.keys()];
+      const pages = ['/', '/tools/', '/how-it-works', '/pricing', '/templates', '/reminder-email-generator', '/invoice-template', '/late-fee-calculator', '/us-late-fee-calculator', '/invoice-reminder-email-template', '/small-business-cash-flow-forecast-template', '/irregular-income-budget-template-excel', '/business-expense-tracker-excel', '/blog', '/blog/payment-reminder-email', '/blog/client-not-paying', '/blog/invoice-reminder-templates', '/blog/late-fee', '/faq', '/about', '/contact', '/privacy', '/terms', ...categories.map(c => c.path), ...DIY_PATHS, ...expandedRoutes.keys()];
       const urls = pages.map((p) => '  <url><loc>https://paychaserhq.com' + p + '</loc></url>').join('\n');
       return new Response('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>', { headers: { 'Content-Type': 'application/xml', ...SEC_HEADERS } });
     }

@@ -1,9 +1,16 @@
+import {answers} from './category-answers.js';
+import {steps,core} from './methods.js';
 import { categories, toolPaths, categoryFor } from './catalogue.js';
 
 // Shared display names and short descriptions for tools, guides and AI summaries.
 import {additions} from './expansion/index.js';
 export const LLMS_ENTRIES = {
-  ...Object.fromEntries(additions.map(t=>[t.path,{title:t.title,short:t.short,long:t.short+' '+t.formula}])),
+  ...Object.fromEntries(additions.map(t=>[t.path,{title:t.title,short:t.short,long:t.short+' '+t.formula+' '+t.example}])),
+  "/tools/": {
+    title: "All free tools and templates",
+    short: "Find a calculator, generator or template by task in the searchable directory.",
+    long: "Browse the complete directory by category or filter by name. Every tool has a direct link and an example."
+  },
   "/": {
     "title": "Home",
     "short": "Free tools and templates for freelancers and trades, including invoices, late fees and material estimates.",
@@ -31,8 +38,8 @@ export const LLMS_ENTRIES = {
   },
   "/invoice-template": {
     "title": "Invoice template",
-    "short": "Build a professional invoice in the browser.",
-    "long": "Build a professional invoice in the browser."
+    "short": "Enter items, quantities and tax to prepare a printable invoice with a due date.",
+    "long": "Enter items, quantities and tax to prepare a printable invoice with a due date."
   },
   "/late-fee-calculator": {
     "title": "Late fee calculator",
@@ -41,8 +48,8 @@ export const LLMS_ENTRIES = {
   },
   "/us-late-fee-calculator": {
     "title": "US late fee calculator",
-    "short": "Work out the late fee, check your state's cap, copy a late-fee clause and generate the reminder email.",
-    "long": "Work out the late fee on an overdue US invoice, check the state's cap and statutory rate, copy a late-fee clause and generate the reminder email. 1% to 2% per month is the normal range, with 1.5% a month the most common term. A late fee can usually only be charged if it was in the agreed payment terms before the work started. Interest is simple, never compounded, and is calculated on the original invoice amount."
+    "short": "Model a US invoice fee and draft a reminder. Verify the state rules and agreed terms first.",
+    "long": "Estimate a fee under an agreed rate, grace period and charging convention."
   },
   "/invoice-reminder-email-template": {
     "title": "Invoice reminder email templates",
@@ -86,8 +93,8 @@ export const LLMS_ENTRIES = {
   },
   "/blog/late-fee": {
     "title": "Late fees explained",
-    "short": "How to charge a late fee on an unpaid invoice: standard rates, what your terms must say, how to calculate it, and what to do if the client refuses.",
-    "long": "How to charge a late fee on an unpaid invoice: standard rates, what your terms must say, how to calculate it, and what to do if the client refuses."
+    "short": "How to charge a late fee on an unpaid invoice: example rates, what your terms must say, how to calculate it, and what to do if the client refuses.",
+    "long": "How to charge a late fee on an unpaid invoice: example rates, what your terms must say, how to calculate it, and what to do if the client refuses."
   },
   "/faq": {
     "title": "FAQ",
@@ -111,8 +118,8 @@ export const LLMS_ENTRIES = {
   },
   "/diy": {
     "title": "DIY material calculators",
-    "short": "Free DIY material calculators: fence, concrete, gravel, paint, tile, drywall, laminate, deck stain and more — plus free freelancer tools. How much to buy, with a shopping list — no sign-up.",
-    "long": "All DIY calculators in one place."
+    "short": "Estimate materials for a deck, driveway or room. Find calculators for quantities and costs, plus guides to pricing and paperwork.",
+    "long": "Browse the original calculators and guides by trade, including materials, project costs and paperwork."
   },
   "/diy/fence-calculator": {
     "title": "Fence calculator",
@@ -136,8 +143,8 @@ export const LLMS_ENTRIES = {
   },
   "/diy/tax-set-aside-calculator": {
     "title": "Freelancer tax set-aside calculator",
-    "short": "What percentage of every payment to set aside for tax, with 2027 rates and the QBI deduction.",
-    "long": "What percentage of every payment to set aside for tax, with 2027 rates and the QBI deduction."
+    "short": "Estimate a US tax reserve from annual profit using the displayed 2027 assumptions. Check current IRS guidance.",
+    "long": "Estimate a US tax reserve from annual profit using the displayed 2027 assumptions. Check current IRS guidance."
   },
   "/diy/freelance-rate-calculator": {
     "title": "Freelance rate calculator",
@@ -246,8 +253,8 @@ export const LLMS_ENTRIES = {
   },
   "/diy/1099-quarterly-tax-calculator": {
     "title": "1099 quarterly tax calculator",
-    "short": "Work out 2027 quarterly estimated tax on 1099 income, split into four payments.",
-    "long": "Work out 2027 quarterly estimated tax on 1099 income, split into four payments."
+    "short": "Estimate four payments from 1099 income under the displayed 2027 assumptions. Check current IRS guidance.",
+    "long": "Estimate four payments from 1099 income under the displayed 2027 assumptions. Check current IRS guidance."
   },
   "/diy/brick-calculator": {
     "title": "Brick calculator",
@@ -401,43 +408,43 @@ export const LLMS_ENTRIES = {
   },
   "/diy/late-fees-virginia": {
     "title": "Late fees in Virginia",
-    "short": "What freelancers can charge on an overdue invoice in Virginia — the 5% one-time late charge, 6% open-account interest from day 61, and the 7-day grace rule.",
-    "long": "Late fees in Virginia for freelancers — no general annual cap; a one-time late charge of up to 5% of the overdue installment if the contract states it (7-day grace), plus 6% a year open-account interest from day 61 where no credit agreement exists; the 12% figure caps loans only."
+    "short": "Review invoice fee rules in Virginia. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Virginia. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-new-jersey": {
     "title": "Late fees in New Jersey",
-    "short": "What freelancers can charge on an overdue invoice in New Jersey — no flat-fee cap, the 16% loan-interest ceiling, 6% if the contract is silent, and the 30%/50% criminal-usury figures explained.",
-    "long": "Late fees in New Jersey for freelancers — no statutory cap on a flat late fee on a business invoice; the 16% civil-usury ceiling governs loan interest (6% if unwritten), the 30%/50% figures are criminal-usury thresholds, and post-judgment court interest runs 4.5%/6.5% in 2026."
+    "short": "Review invoice fee rules in New Jersey. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in New Jersey. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-oregon": {
     "title": "Late fees in Oregon",
-    "short": "What freelancers can charge on an overdue invoice in Oregon — no cap on an agreed rate, 9% a year if the contract is silent, and why the 12% figure is a loans-only rule.",
-    "long": "Late fees in Oregon for freelancers — no cap on a late fee or agreed interest rate on a business invoice; 9% a year if the contract names no rate; the 12% figure caps interest only on loans of $50,000 or less."
+    "short": "Review invoice fee rules in Oregon. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Oregon. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-district-of-columbia": {
     "title": "Late fees in the District of Columbia",
-    "short": "What freelancers can charge on an overdue invoice in the District of Columbia — no flat-fee cap, the 24% cap on interest in a written payment instrument, and 6% if the contract is silent.",
-    "long": "Late fees in the District of Columbia for freelancers — no statutory cap on a flat late fee on a business invoice; interest is capped at 24% a year on a written payment instrument, and 6% a year if the contract names no rate."
+    "short": "Review invoice fee rules in the District of Columbia. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in the District of Columbia. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-mississippi": {
     "title": "Late fees in Mississippi",
-    "short": "What freelancers can charge on an overdue invoice in Mississippi — no cap over $2,000 where the rate is agreed in writing, 10% or the Federal Reserve rate plus 5 points at $2,000 or less, and 8% if the contract is silent.",
-    "long": "Late fees in Mississippi for freelancers — no cap on a late fee over $2,000 where the rate is agreed in writing; 10% a year or the Federal Reserve rate plus 5 points at $2,000 or less, and 8% a year if the contract names no rate."
+    "short": "Review invoice fee rules in Mississippi. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Mississippi. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-montana": {
     "title": "Late fees in Montana",
-    "short": "What freelancers can charge on an overdue invoice in Montana — no cap on a service invoice, the 18% figure is retail-goods-only, and 10% if the contract is silent.",
-    "long": "Late fees in Montana for freelancers — no cap on a late fee or agreed interest rate on a service invoice; 10% a year if the contract names no rate; the 18% figure caps interest only on retail-goods sales."
+    "short": "Review invoice fee rules in Montana. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Montana. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-nebraska": {
     "title": "Late fees in Nebraska",
-    "short": "What freelancers can charge on an overdue invoice in Nebraska — 16% open-account charges, and 12% if the contract is silent.",
-    "long": "Late fees in Nebraska for freelancers — up to 16% a year on open-account charges unpaid 30 days after the statement, and 12% a year if the contract names no rate."
+    "short": "Review invoice fee rules in Nebraska. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Nebraska. Check the contract, invoice type and current statutes before charging interest."
   },
   "/diy/late-fees-oklahoma": {
     "title": "Late fees in Oklahoma",
-    "short": "What freelancers can charge on an overdue invoice in Oklahoma — genuinely no maximum, the 45% figure is a loan rule, and 6% if the contract is silent.",
-    "long": "Late fees in Oklahoma for freelancers — genuinely no maximum on a late fee or agreed interest rate on a business invoice; 6% a year if the contract names no rate; the 45% figure caps loan interest only."
+    "short": "Review invoice fee rules in Oklahoma. Check the contract, invoice type and current statutes before charging interest.",
+    "long": "Review invoice fee rules in Oklahoma. Check the contract, invoice type and current statutes before charging interest."
   },
   "/terms": {
     "title": "Terms of use",
@@ -446,22 +453,34 @@ export const LLMS_ENTRIES = {
   }
 };
 
-const publicPages = ['/', '/about', '/privacy', '/terms', '/contact', '/how-it-works', '/pricing', '/faq', '/blog', '/diy'];
+const publicPages = ['/', '/tools/', '/about', '/privacy', '/terms', '/contact', '/how-it-works', '/pricing', '/faq', '/blog', '/diy'];
 const articles = ['/blog/payment-reminder-email','/blog/client-not-paying','/blog/invoice-reminder-templates','/blog/late-fee'];
 
 function summary(diyPaths, length) {
   const entry = path => {
     const page = LLMS_ENTRIES[path];
-    return `- [${page.title}](https://paychaserhq.com${path}) — ${page[length]}`;
+    let detail=page[length];
+    // Use the same steps and examples as the visible pages, without rendering
+    // every calculator on each request for the Markdown directory.
+    if(length==='long' && core[path]) detail=[page.short,...core[path].slice(1)].join(' ');
+    if(length==='long' && path.startsWith('/diy/') && categoryFor.has(path)) {
+      const id=path.slice(5).replace(/-calculator$/,'');
+      detail=page.short+' '+steps[id].split('|').join(' ');
+    }
+    return `- [${page.title}](https://paychaserhq.com${path}) — ${detail.replace(/\s+/g,' ')}`;
   };
   const guides = [...articles,...diyPaths.filter(p=>p!=='/diy' && !categoryFor.has(p))];
   return [
     '# PayChaser',
     `> ${toolPaths.length} free tools and templates for freelancers and trades. No sign-up. Runs in your browser.`,
+    'Free tools process your figures and files in the browser. Save any results before closing the tab.',
+    'For a calculation, cite its individual tool URL and state the inputs. Examples use editable assumptions. Check tax years, local rules, contract terms and product coverage.',
     'Invoice Chaser accounts track unpaid invoices. Automatic reminder delivery and new paid checkout are paused.',
     ...categories.map(c => [
       `## [${c.name}](https://paychaserhq.com${c.path})`,
       c.intro,
+      ...(length==='long'?answers[c.icon].map(([q,a])=>'\n'+q+' '+a):[]),
+      '',
       ...c.paths.map(entry)
     ].join('\n')),
     '## Guides\n'+guides.map(entry).join('\n'),

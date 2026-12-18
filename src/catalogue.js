@@ -53,7 +53,7 @@ export const categories = [
   },
   {
     path: '/tools/taxes-retirement', name: 'Taxes & retirement', icon: 'tax',
-    intro: 'Estimate US tax payments, deductions and retirement contributions. Check your local rules and the tax year before filing.',
+    intro: 'Estimate VAT, sales tax, US deductions and retirement savings. Check your tax year and local rules.',
     paths: [
       '/diy/tax-set-aside-calculator',
       '/diy/1099-quarterly-tax-calculator',

@@ -15,7 +15,7 @@ const links = (items, active) => items.map(([href,label]) =>
   `<a href="${href}"${href===active?' aria-current="page"':''}>${esc(label)}</a>`).join('');
 
 function header(active) {
-  const menu = links([['/#categories','All categories'],...categories.map(c=>[c.path,c.name])],active);
+  const menu = links([['/tools/','All tools'],['/#categories','All categories'],...categories.map(c=>[c.path,c.name])],active);
   const nav = links(navigation,active);
   return `<a class="skip" href="#main">Skip to content</a><header><div class="wrap navrow">
     ${brand}<nav class="links" aria-label="Main">
@@ -23,7 +23,7 @@ function header(active) {
       ${nav}</nav>
     <a class="sign" href="/login">Sign in ${icon('arrow',18)}</a>
     <nav class="mobile" aria-label="Mobile"><details><summary aria-label="Menu">${icon('menu')}</summary>
-    <div class="pop"><a href="/#categories">Free tools</a>${nav}<a href="/contact">Support</a></div></details></nav>
+    <div class="pop"><a href="/tools/">Free tools</a>${nav}<a href="/contact">Support</a></div></details></nav>
   </div></header>
   <script>
   document.querySelectorAll('header details').forEach(function(menu){
@@ -43,7 +43,7 @@ function footer(active) {
   return `<footer id="more-tools"><div class="wrap foot">
     <div>${brand}<p>Free tools for freelancers and trades.</p>
     <span class="inline">${icon('cup',18)} Coffee support · inactive</span></div>
-    ${group('Tools',[['/#categories','All categories'],['/invoice-template','Invoice template'],['/diy','DIY tools'],['/blog','Guides']])}
+    ${group('Tools',[['/tools/','All tools'],['/#categories','All categories'],['/invoice-template','Invoice template'],['/diy','DIY tools'],['/blog','Guides']])}
     ${group('Invoice Chaser',[['/how-it-works','How it works'],['/pricing','Pricing'],['/templates','Sample reminders'],['/login','Sign in']])}
     ${group('PayChaser',[['/about','About'],['/contact','Support'],['/faq','FAQ'],['/privacy','Privacy'],['/terms','Terms']])}
   </div></footer>`;
@@ -73,7 +73,9 @@ function analytics(path) {
 
 export function layout(title, body, active, meta={}) {
   const category = categoryFor.get(active);
-  const image = SITE_URL+(category ? '/share'+active+'.png' : '/og-image.png');
+  const hub=categories.some(c=>c.path===active);
+  const sharePath=active==='/tools/'?'/tools/index':active;
+  const image = SITE_URL+(active==='/'||meta.robots?.includes('noindex')?'/og-image.png':'/share'+sharePath+'.png');
   if(category && !meta.embed) {
     if(active==='/templates') body+=guide(active);
     body+=related(active);
@@ -89,7 +91,7 @@ export function layout(title, body, active, meta={}) {
   if(category && active!=='/templates') body+=rangeGuard;
   const fallback = category && active!=='/templates' ? '<noscript><p class="note">Enable JavaScript to use this tool. You can still read the instructions and examples below.</p></noscript>' : '';
   if (meta.embed) return head+`</head><body><main class="content">${fallback}${body}<a href="${canonical}">Powered by PayChaser</a></main></body></html>`;
-  const trail = category ? [[category.name,category.path],[meta.breadcrumbs?.at(-1)?.[0] || title,active]] : meta.breadcrumbs;
+  const trail = category ? [['All tools','/tools/'],[category.name,category.path],[meta.breadcrumbs?.at(-1)?.[0] || title,active]] : hub ? [['All tools','/tools/'],...meta.breadcrumbs] : meta.breadcrumbs;
   const crumbs = trail ? [['Home','/'],...trail] : [];
   const breadcrumb = crumbs.length ? `<nav aria-label="Breadcrumb" class="crumb">${crumbs.map(([label,url],i)=>
     i===crumbs.length-1?esc(label):`<a href="${url}">${esc(label)}</a><span aria-hidden="true">/</span>`).join('')}</nav>` : '';
@@ -98,10 +100,10 @@ export function layout(title, body, active, meta={}) {
     itemListElement:crumbs.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:SITE_URL+path}))}));
   return head+`<link rel="icon" href="/favicon.ico"><meta name="directree-verify" content="directree-verify=c27ac50d3ec2e4759ef20037b6eb3168">
     <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}">
-    <meta property="og:type" content="website"><meta property="og:url" content="${canonical}">
-    <meta property="og:image" content="${image}"><meta property="og:image:alt" content="${esc(fullTitle)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="PayChaser"><meta property="og:type" content="${meta.jsonld?.includes('"@type":"Article"')?'article':'website'}"><meta property="og:url" content="${canonical}">
+    <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="${esc(fullTitle)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}">
-    <meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${image}">
+    <meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${esc(fullTitle)}">
     ${schema.filter(Boolean).map(data=>`<script type="application/ld+json">${data.replaceAll('<','\\u003c')}</script>`).join('')}
     </head><body>${header(active)}<main id="main" class="${meta.wide?'':'content'}${['/signup','/login'].includes(active)?' account':''}">
     ${meta.wide && breadcrumb ? '<div class="wrap" style="padding-top:24px">'+breadcrumb+'</div>':breadcrumb}
